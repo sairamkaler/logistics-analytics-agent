@@ -34,7 +34,10 @@ class SQLConfig(BaseSettings):
     # 127.0.0.1 = only this machine can connect. Use 0.0.0.0 inside Docker.
     mcp_host: str = "127.0.0.1"
     mcp_port: int = 8000
+    # Add the Docker service name when running in compose (e.g. "sql-mcp:*").
     mcp_allowed_hosts: tuple[str, ...] = ("127.0.0.1:*", "localhost:*")
+    # Bearer token every client must send to /mcp. The server refuses to start without it.
+    auth_token: str | None = Field(default=None, repr=False)
 
     @model_validator(mode="after")
     def validate_config(self) -> "SQLConfig":

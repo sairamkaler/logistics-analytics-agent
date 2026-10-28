@@ -9,7 +9,9 @@ Resource:
     schema://logistics            -> the same data dictionary as Markdown
 
     MCP client (your agent)
-        |  HTTP POST /mcp   (streamable HTTP transport)
+        |  HTTP POST /mcp   (streamable HTTP, Authorization: Bearer <SQL_AUTH_TOKEN>)
+        v
+    BearerAuthMiddleware   (GET /health and /ready are public)
         v
     MCPServer ──> list_tables / describe_tables ──> SchemaCatalog (loaded once)
               └─> execute_readonly_sql ──> QueryExecutor ──> validator -> pool -> Postgres
@@ -20,7 +22,7 @@ Startup / shutdown is handled by the lifespan:
     stop   -> close the pool
 
 Run:
-    python -m SQL_Agent.server           # http://127.0.0.1:8000/mcp
+    SQL_AUTH_TOKEN=... python -m SQL_Agent.server   # http://127.0.0.1:8000/mcp
 
 Written for mcp >= 2.0 (FastMCP was renamed MCPServer in 2.0).
 """
@@ -36,7 +38,10 @@ from mcp.server.mcpserver import Context, MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import CallToolResult, TextContent, ToolAnnotations
 from pydantic import Field
+from starlette.requests import Request
+from starlette.responses import JSONResponse
 
+from mcp_common.auth import BearerAuthMiddleware
 from SQL_Agent.catalog.schema_catalog import SchemaCatalog
 from SQL_Agent.config import SQLConfig
 from SQL_Agent.database.executor import QueryExecutor
@@ -241,6 +246,18 @@ def create_server() -> MCPServer:
             return "The data dictionary is not loaded yet."
         return holder.state.catalog.to_markdown()
 
+    # ---------------- health (public, no data) ----------------------------
+    @server.custom_route("/health", methods=["GET"])
+    async def health(request: Request) -> JSONResponse:
+        return JSONResponse({"status": "ok"})
+
+    @server.custom_route("/ready", methods=["GET"])
+    async def ready(request: Request) -> JSONResponse:
+        state = holder.state
+        if state is None or not await state.pool.health_check():
+            return JSONResponse({"status": "unavailable"}, status_code=503)
+        return JSONResponse({"status": "ready", "pool": state.pool.stats})
+
     # ---------------- query -----------------------------------------------
     @server.tool(
         name="execute_readonly_sql",
@@ -271,25 +288,34 @@ def transport_security(config: SQLConfig) -> TransportSecuritySettings:
     )
 
 
-def main() -> None:
-    logging.basicConfig(
-        level=logging.INFO,
-        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
-    )
-    config = SQLConfig()
-    server = create_server()
-    logger.info("listening on http://%s:%d/mcp", config.mcp_host, config.mcp_port)
-    server.run(
-        transport="streamable-http",
-        host=config.mcp_host,
-        port=config.mcp_port,
+def create_app(config: SQLConfig, server: MCPServer | None = None):
+    """ASGI app: the MCP endpoint behind bearer auth (/health and /ready stay public)."""
+    if not config.auth_token:
+        raise RuntimeError("SQL_AUTH_TOKEN must be set: refusing to serve /mcp unauthenticated.")
+    server = server or create_server()
+    app = server.streamable_http_app(
         streamable_http_path="/mcp",
         # stateless + JSON: every POST is self-contained -> no sticky sessions,
         # you can run several replicas behind a load balancer later.
         stateless_http=True,
         json_response=True,
         transport_security=transport_security(config),
+        host=config.mcp_host,
     )
+    return BearerAuthMiddleware(app, config.auth_token)
+
+
+def main() -> None:
+    import uvicorn
+
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    )
+    config = SQLConfig()
+    app = create_app(config)
+    logger.info("listening on http://%s:%d/mcp", config.mcp_host, config.mcp_port)
+    uvicorn.run(app, host=config.mcp_host, port=config.mcp_port)
 
 
 if __name__ == "__main__":
