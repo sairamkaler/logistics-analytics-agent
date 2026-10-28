@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: logistics_pg
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres_dev_pw}
+      POSTGRES_DB: logistics_db
+    ports:
+      - "5434:5432"          # host 5434 -> container 5432 (5432 = flipkart-postgres, 5433 = old "postgres" container)
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./sql:/sql:ro        # makes 01/02/03 .sql files visible inside the container
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d logistics_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
