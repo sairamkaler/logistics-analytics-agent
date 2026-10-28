@@ -1,0 +1,8 @@
+# SQL MCP server. Needs mcp 2.x (MCPServer); the RAG server in ../requirements.txt
+# still uses mcp.server.fastmcp (mcp 1.x), so install these in a separate venv.
+mcp>=2
+asyncpg>=0.29
+sqlglot>=25
+pydantic-settings>=2
+pytest>=8
+pytest-asyncio>=0.23
