@@ -26,6 +26,9 @@ class ErrorCode(str, Enum):
     SCHEMA_NOT_ALLOWED = "SCHEMA_NOT_ALLOWED"
     TABLE_NOT_ALLOWED = "TABLE_NOT_ALLOWED"
     QUERY_TOO_COMPLEX = "QUERY_TOO_COMPLEX"
+    # semantic layer (Step 2)
+    UNKNOWN_METRIC = "UNKNOWN_METRIC"
+    INVALID_ARGUMENT = "INVALID_ARGUMENT"    # bad dimension / date range / group_by
     # executor (Step 4)
     QUERY_TIMEOUT = "QUERY_TIMEOUT"
     PERMISSION_DENIED = "PERMISSION_DENIED"

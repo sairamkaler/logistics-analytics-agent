@@ -65,7 +65,8 @@ class QueryExecutor:
         self._validator = validator
         self._config = config
 
-    async def execute(self, sql: str) -> QueryResult:
+    async def execute(self, sql: str, params: tuple = ()) -> QueryResult:
+        """Run one validated SELECT. `params` bind $1, $2 ... (server-built metric SQL)."""
         #############################################################
         # Step 1: Check the SQL is safe before touching the database
         #############################################################
@@ -76,7 +77,7 @@ class QueryExecutor:
         # Step 2: Run the query and time it
         #############################################################
         started = time.perf_counter()
-        columns, records = await self._run_query(validated.sql, limit)
+        columns, records = await self._run_query(validated.sql, limit, params)
         duration_ms = round((time.perf_counter() - started) * 1000, 2)
 
         #############################################################
@@ -121,7 +122,7 @@ class QueryExecutor:
         )
         return result
 
-    async def _run_query(self, sql: str, limit: int) -> tuple[list[str], list]:
+    async def _run_query(self, sql: str, limit: int, params: tuple = ()) -> tuple[list[str], list]:
         """Borrow a connection, run the SQL read-only with a timeout, return (columns, rows)."""
         timeout_ms = int(self._config.query_timeout_seconds * 1000)
         got_connection = False  # lets us tell "pool was busy" apart from "query was slow"
@@ -142,7 +143,7 @@ class QueryExecutor:
                     #############################################################
                     # Fetch only limit + 1 rows instead of the whole table
                     #############################################################
-                    cursor = await stmt.cursor()
+                    cursor = await stmt.cursor(*params)
                     records = await cursor.fetch(limit + 1)
 
             return columns, records

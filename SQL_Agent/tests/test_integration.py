@@ -44,7 +44,9 @@ def _payload(result) -> dict:
 async def test_tool_list():
     async with Client(create_server()) as client:
         names = {t.name for t in (await client.list_tools()).tools}
-        assert names == {"list_tables", "describe_tables", "execute_readonly_sql"}
+        assert names == {
+            "list_tables", "describe_tables", "execute_readonly_sql", "list_metrics", "get_metric",
+        }
 
 
 async def test_list_tables_only_logistics():
