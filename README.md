@@ -30,7 +30,7 @@ flowchart LR
 ├── docs/              design notes and the agent host spec
 ├── .env.example       every setting of every service, documented
 ├── requirements.txt   all services in one venv        requirements-dev.txt   + pytest
-└── pytest.ini         tests: sql_server/tests, agent_host/tests
+└── pytest.ini         tests: sql_server/tests, agent_host/tests, rag_server/tests
 ```
 Each service also has its own `requirements.txt` (the SQL Docker image installs only its own, so it stays small).
 
@@ -41,7 +41,8 @@ Prerequisites: Python 3.11, Docker (for Postgres), [Ollama](https://ollama.com) 
 ```bash
 python3.11 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
-cp .env.example .env            # fill in tokens, DATABASE_URL, Qdrant settings
+cp .env.example .env            # fill in tokens, SQL_DATABASE_URL, RO_PASSWORD, Qdrant settings
+set -a; source .env; set +a     # the psql step below needs RO_PASSWORD in the shell
 
 # 1. database
 docker compose -f sql_server/docker-compose.yml up -d postgres
