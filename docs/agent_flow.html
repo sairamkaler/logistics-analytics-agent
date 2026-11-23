@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agent host: request flow</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; max-width: 1000px; margin: 2rem auto; padding: 0 1rem; color: #1f2328; line-height: 1.55; }
+  h1 { border-bottom: 2px solid #d0d7de; padding-bottom: .3rem; }
+  h2 { margin-top: 2.5rem; border-bottom: 1px solid #d0d7de; padding-bottom: .2rem; }
+  code { background: #f2f4f7; padding: .1rem .3rem; border-radius: 4px; font-size: .92em; }
+  pre.code { background: #f6f8fa; border: 1px solid #d0d7de; border-radius: 6px; padding: .8rem; overflow-x: auto; font-size: .88em; }
+  pre.mermaid { background: #fff; border: 1px solid #d0d7de; border-radius: 6px; padding: 1rem; text-align: center; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: .93em; }
+  th, td { border: 1px solid #d0d7de; padding: .4rem .6rem; text-align: left; vertical-align: top; }
+  th { background: #f6f8fa; }
+  .note { background: #fff8e1; border-left: 4px solid #f0b400; padding: .6rem .9rem; margin: 1rem 0; }
+  nav a { margin-right: 1rem; }
+</style>
+</head>
+<body>
+
+<h1>Agent host: request flow</h1>
+<p>How one user question moves through <code>agent_host/agent/</code>: plan → execute → grade_evidence → (plan again | synthesize).
+Diagrams are written in <a href="https://mermaid.js.org">Mermaid</a>. To change one, edit the text inside its <code>&lt;pre class="mermaid"&gt;</code> block.
+If you are offline, the diagram source text is shown instead.</p>
+
+<nav>
+  <a href="#graph">1. Graph</a>
+  <a href="#execute">2. execute</a>
+  <a href="#extract">3. extract</a>
+  <a href="#grade">4. grade_evidence</a>
+  <a href="#example">5. Worked example</a>
+  <a href="#scenarios">6. Scenarios</a>
+  <a href="#state">7. State fields</a>
+</nav>
+
+<!-- ===================================================================== -->
+<h2 id="graph">1. The LangGraph flow (<code>graph.py</code>)</h2>
+
+<pre class="mermaid">
+flowchart TD
+    START([START]) --> rewrite["rewrite: make the question standalone"]
+    rewrite --> plan["plan: split into PlanSteps (rag / sql / none)"]
+    plan --> AP{"_after_plan"}
+    AP -- "clarification set" --> clarify["clarify: interrupt, ask the user"]
+    clarify --> plan
+    AP -- "some step uses a tool" --> execute["execute: run steps in waves, collect Evidence"]
+    AP -- "only none steps (declined)" --> synth
+    execute --> grade["grade_evidence: is the evidence enough?"]
+    grade --> AG{"_after_grade"}
+    AG -- "sufficient" --> synth["synthesize: answer with [n] citations"]
+    AG -- "limit_hit set" --> synth
+    AG -- "otherwise: retry with critique" --> plan
+    synth --> END([END])
+</pre>
+
+<p><code>Agent._run</code> wraps the whole graph in <code>request_timeout_seconds</code>. On timeout it calls
+<code>synthesize</code> on whatever the last finished node stored, with <code>limit_hit="timeout"</code>.</p>
+
+<!-- ===================================================================== -->
+<h2 id="execute">2. execute: waves of parallel steps (<code>nodes/execute.py</code>)</h2>
+
+<pre class="mermaid">
+flowchart TD
+    S["Copy evidence and errors from state. Budget = max_tool_calls - tool_calls_used"] --> P["pending = all non-none steps"]
+    P --> L{"pending empty?"}
+    L -- yes --> R["used = max_tool_calls - budget.left. Return evidence, errors, tool_calls_used, limit_hit"]
+    L -- no --> RD["ready = steps with no dependency still pending"]
+    RD --> CY{"any ready?"}
+    CY -- "no (cycle)" --> ERR["errors += unresolved dependencies"] --> R
+    CY -- yes --> SK{"for each ready step: did a dependency fail?"}
+    SK -- yes --> SKIP["errors += step skipped. failed_step_ids += step"]
+    SK -- no --> RUN["runnable_steps += step"]
+    SKIP --> G
+    RUN --> G["asyncio.gather(run_step ...) for all runnable steps"]
+    G --> Z["zip(runnable_steps, outcomes)"]
+    Z --> E1["evidence_by_step[id] = step_evidence"]
+    E1 --> E2["errors += new notes only (dedup)"]
+    E2 --> E3{"step_evidence empty?"}
+    E3 -- no --> M["evidence = merge_evidence(evidence, step_evidence)"]
+    E3 -- yes --> F["failed_step_ids += step"]
+    M --> L
+    F --> L
+</pre>
+
+<h3>Inside one step (<code>run_step</code>)</h3>
+<pre class="mermaid">
+flowchart TD
+    RS{"step.tool_domain"} -- sql --> SQL["run_sql_step (sql_path.py): prefer a metric, else describe_tables, one SELECT, execute_readonly_sql. Retries FIXABLE errors"]
+    RS -- "rag / other" --> GEN["run_generic_step"]
+    GEN --> B{"budget.left more than 0?"}
+    B -- no --> LIM["note: tool call limit reached"] --> OUT
+    B -- yes --> LLM["LLM chooses calls (StepDecision)"]
+    LLM --> NEW["drop calls already made, take what the budget allows"]
+    NEW --> NONE{"any calls left?"}
+    NONE -- no --> OUT
+    NONE -- yes --> CALL["run_tools, then extract() each result"]
+    CALL --> MORE{"more_calls_needed or a call failed, and rounds left?"}
+    MORE -- yes --> B
+    MORE -- no --> OUT["return (evidence, notes). Failure notes only if no evidence"]
+</pre>
+
+<p><b>merge_evidence</b> drops an item when <code>(source_type, provenance, content)</code> already exists. <code>step_id</code> is not part of the key.
+So the evidence list only grows with genuinely new data, which the no_progress check in grading relies on.</p>
+
+<!-- ===================================================================== -->
+<h2 id="extract">3. extract: tool result → (evidence, notes) (<code>evidence.py</code>)</h2>
+
+<pre class="mermaid">
+flowchart TD
+    X["extract(result, step_id)"] --> OK{"result.ok?"}
+    OK -- no --> FAIL["return [], ['server.tool failed [code]: reason']"]
+    OK -- yes --> EX{"extractor registered for server.tool?"}
+    EX -- "no (discovery tool, e.g. list_metrics)" --> EMPTY["return [], []"]
+    EX -- "rag.search_documents" --> RAG{"any chunks?"}
+    RAG -- no --> RN["return [], ['rag: no relevant documents for query']"]
+    RAG -- yes --> RE["one Evidence per chunk"]
+    EX -- "sql.get_metric" --> SM["one Evidence: metric, unit, definition and table"]
+    EX -- "sql.execute_readonly_sql" --> SQ["one Evidence: table, provenance = SQL"]
+</pre>
+
+<div class="note">Every extractor returns the same <code>(list[Evidence], list[str])</code> shape so <code>extract()</code> can pass its result straight through.
+Notes cover two cases: the call failed (handled in <code>extract</code>), or it succeeded with nothing useful (handled in the extractor, e.g. RAG with no chunks).</div>
+
+<!-- ===================================================================== -->
+<h2 id="grade">4. grade_evidence: decide stop or retry (<code>nodes/grade_evidence.py</code>)</h2>
+
+<pre class="mermaid">
+flowchart TD
+    I["iterations = iterations + 1"] --> EV{"evidence empty?"}
+    EV -- yes --> NOEV["sufficient = False. critique = 'No evidence was retrieved.' + last 3 errors. No LLM call"]
+    EV -- no --> GL["LLM grader sees question + render_evidence(per_item=1200, total=6000)"]
+    GL -- LLMError --> ACC["sufficient = True (do not discard good evidence)"]
+    GL -- ok --> GR["GradeResult: sufficient, critique"]
+    NOEV --> SUF
+    ACC --> SUF
+    GR --> SUF{"sufficient?"}
+    SUF -- yes --> CLR["limit = None, critique = empty"] --> TOS(["synthesize"])
+    SUF -- no --> KEEP{"execute already set limit_hit?"}
+    KEEP -- yes --> TOS2(["synthesize with limit note"])
+    KEEP -- no --> NP{"iterations more than 1 and evidence count unchanged?"}
+    NP -- yes --> L1["limit = no_progress"] --> TOS2
+    NP -- no --> IT{"iterations ≥ max_iterations?"}
+    IT -- yes --> L2["limit = iterations"] --> TOS2
+    IT -- no --> TC{"tool_calls_used ≥ max_tool_calls?"}
+    TC -- yes --> L3["limit = tool_calls"] --> TOS2
+    TC -- no --> RP(["plan again, with critique"])
+</pre>
+
+<p>Every exit saves <code>last_evidence_count = len(evidence)</code>, so the next round can tell whether anything new was found.
+The checks run in this order, and the first match is the reason shown to the user.</p>
+
+<!-- ===================================================================== -->
+<h2 id="example">5. Worked example</h2>
+
+<p><b>Question:</b> "What was our on-time delivery rate last month, which carriers were late most often, and what does our policy say about late-delivery penalties?"
+Settings: <code>max_iterations=3</code>, <code>max_tool_calls=8</code>.</p>
+
+<table>
+  <tr><th>Step</th><th>Domain</th><th>Sub-question</th><th>depends_on</th></tr>
+  <tr><td>s1</td><td>sql</td><td>On-time delivery rate last month</td><td>–</td></tr>
+  <tr><td>s2</td><td>rag</td><td>Late-delivery penalty policy</td><td>–</td></tr>
+  <tr><td>s3</td><td>sql</td><td>Late deliveries by carrier last month</td><td>s1</td></tr>
+  <tr><td>s4</td><td>rag</td><td>Penalty clauses in carrier contracts</td><td>s2</td></tr>
+</table>
+
+<pre class="mermaid">
+sequenceDiagram
+    participant P as plan
+    participant X as execute
+    participant G as grade_evidence
+    participant S as synthesize
+
+    Note over P,S: Round 1
+    P->>X: plan s1..s4
+    Note over X: Wave 1 runs s1 and s2 in parallel. s1 gives E1 on_time_rate. s2 finds nothing, so it fails
+    Note over X: Wave 2 skips s4 (s2 failed). s3 gives E2 late_by_carrier plus a duplicate of E1, which is dropped
+    X->>G: evidence [E1, E2], tool_calls_used 5, 2 notes
+    Note over G: iterations 1. LLM says not sufficient: nothing on penalties. No limit applies
+    G->>P: critique: search documents for SLA or penalty clauses
+
+    Note over P,S: Round 2
+    P->>X: plan one rag step for penalty clauses
+    X->>G: evidence [E1, E2, E3, E4], tool_calls_used 6
+    Note over G: iterations 2. LLM says sufficient. limit None
+    G->>S: sufficient
+    Note over S: Answer cites [E1] to [E4], no limit note
+</pre>
+
+<h3>State after each node</h3>
+<table>
+  <tr><th>After</th><th>evidence</th><th>errors</th><th>tool_calls_used</th><th>iterations</th><th>last_evidence_count</th><th>sufficient</th><th>limit_hit</th><th>Next</th></tr>
+  <tr><td>execute #1</td><td>E1, E2</td><td>rag no docs; s4 skipped</td><td>5</td><td>0</td><td>0</td><td>False</td><td>None</td><td>grade</td></tr>
+  <tr><td>grade #1</td><td>E1, E2</td><td>(same)</td><td>5</td><td>1</td><td>2</td><td>False</td><td>None</td><td>plan</td></tr>
+  <tr><td>execute #2</td><td>E1–E4</td><td>(same)</td><td>6</td><td>1</td><td>2</td><td>False</td><td>None</td><td>grade</td></tr>
+  <tr><td>grade #2</td><td>E1–E4</td><td>(same)</td><td>6</td><td>2</td><td>4</td><td>True</td><td>None</td><td>synthesize</td></tr>
+</table>
+
+<!-- ===================================================================== -->
+<h2 id="scenarios">6. Grading scenarios</h2>
+
+<table>
+  <tr><th>#</th><th>Situation</th><th>sufficient</th><th>limit_hit</th><th>Next</th><th>What the user sees</th></tr>
+  <tr><td>A</td><td>Enough evidence on the first round</td><td>True</td><td>None</td><td>synthesize</td><td>A clean answer</td></tr>
+  <tr><td>B</td><td>Not enough, then enough after a replan (the example above)</td><td>False → True</td><td>None</td><td>plan → synthesize</td><td>A clean answer after one retry</td></tr>
+  <tr><td>C</td><td>No evidence at all. The LLM is skipped and the critique comes from the last 3 errors</td><td>False</td><td>None in round 1, then no_progress in round 2</td><td>plan → synthesize</td><td>"I could not find an answer…" plus the errors</td></tr>
+  <tr><td>D</td><td>The grader LLM failed (LLMError)</td><td>True</td><td>None</td><td>synthesize</td><td>An answer from the evidence that exists</td></tr>
+  <tr><td>E</td><td>The replan found nothing new (evidence count unchanged)</td><td>False</td><td>no_progress</td><td>synthesize</td><td>Partial answer + "Searching again did not turn up anything new"</td></tr>
+  <tr><td>F</td><td>Each round finds a little more, but never enough</td><td>False</td><td>iterations</td><td>synthesize</td><td>Partial answer + limit note</td></tr>
+  <tr><td>G</td><td>The budget was used up exactly, with no call refused</td><td>False</td><td>tool_calls (set by grade)</td><td>synthesize</td><td>Partial answer + "limit of 8 tool calls"</td></tr>
+  <tr><td>H</td><td>execute refused calls because the budget was empty</td><td>False</td><td>tool_calls (kept from execute)</td><td>synthesize</td><td>Same as G</td></tr>
+  <tr><td>I</td><td>A limit was set, but the evidence is still enough</td><td>True</td><td>None (cleared)</td><td>synthesize</td><td>A clean answer, no "partial" note</td></tr>
+</table>
+
+<!-- ===================================================================== -->
+<h2 id="state">7. State fields and who uses them (<code>state.py</code>)</h2>
+
+<table>
+  <tr><th>Field</th><th>Written by</th><th>Read by</th><th>Purpose</th></tr>
+  <tr><td><code>plan</code></td><td>plan</td><td>execute, _after_plan, synthesize</td><td>Steps to run</td></tr>
+  <tr><td><code>evidence</code></td><td>execute (replaces the whole list; started as a copy)</td><td>grade, plan (on replan), synthesize</td><td>Numbered, citable facts</td></tr>
+  <tr><td><code>errors</code></td><td>execute (deduplicated)</td><td>grade (empty-evidence critique), synthesize</td><td>Failures, "not found" notes, skipped steps</td></tr>
+  <tr><td><code>tool_calls_used</code></td><td>execute</td><td>execute (next budget), grade</td><td>Running total across rounds</td></tr>
+  <tr><td><code>iterations</code></td><td>grade</td><td>grade, AgentResult</td><td>Round counter, capped by max_iterations</td></tr>
+  <tr><td><code>last_evidence_count</code></td><td>grade</td><td>grade (next round)</td><td>Detects no_progress</td></tr>
+  <tr><td><code>critique</code></td><td>grade (empty when sufficient)</td><td>plan</td><td>What is missing; steers the replan</td></tr>
+  <tr><td><code>sufficient</code></td><td>grade</td><td>_after_grade</td><td>Go to synthesize</td></tr>
+  <tr><td><code>limit_hit</code></td><td>execute (tool_calls), grade (no_progress / iterations / tool_calls), Agent (timeout)</td><td>_after_grade, synthesize</td><td>Stop reason and the "Note: …" line in the answer</td></tr>
+</table>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  mermaid.initialize({ startOnLoad: true, theme: "neutral", flowchart: { curve: "basis" } });
+</script>
+</body>
+</html>

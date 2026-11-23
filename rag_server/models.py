@@ -1,3 +1,5 @@
+"""Load the models the retriever uses: dense embedder, BM25 sparse embedder and reranker."""
+
 import logging
 from fastembed import SparseTextEmbedding
 from qdrant_client.http import models
@@ -6,16 +8,16 @@ from sentence_transformers import CrossEncoder
 from torch.nn import Sigmoid
 
 logger = logging.getLogger(__name__)
-#####################################################################
-# Loading the CrossEncoder reranker model
-#####################################################################
+# === Cross-encoder reranker ===
 class CrossEncoderReranker:
-    """
-    Reranks texts by how relevant they are to a query.
+    """Rerank texts by how relevant they are to a query.
 
-    Tries the primary model first; if it fails to load, uses the fallback.
     Scores are squashed to the range 0..1 with a sigmoid, so the same
     score threshold works no matter which model is loaded.
+
+    Attributes:
+        model_name: Name of the loaded cross-encoder model.
+        max_length: Maximum token length of a (query, text) pair.
     """
 
     def __init__(self, primary: str, max_length: int = 512):
@@ -45,12 +47,15 @@ class CrossEncoderReranker:
         pairs = [(query, text) for text in texts]
         scores = self.model.predict(pairs)
         return [float(s) for s in scores]
-    
-#####################################################################
-# Loading the Local Embedding model
-#####################################################################
+
+# === Dense embedder ===
 class LocalEmbeddingModel:
-    """Local sentence-transformers embedder exposing embed_query(text)."""
+    """Embed queries locally with a sentence-transformers model.
+
+    Attributes:
+        model_name: Name of the loaded model.
+        dimension: Length of the vectors the model produces.
+    """
 
     def __init__(self, model_name: str) -> None:
         logger.info("Loading embedding model: %s", model_name)
@@ -66,21 +71,16 @@ class LocalEmbeddingModel:
         )
 
     def embed_query(self, text: str) -> list[float]:
+        """Return the normalised dense vector for a query."""
         # Normalised vectors -> cosine distance in Qdrant behaves as expected.
         return self.model.encode(
             text,
             normalize_embeddings=True,
         ).tolist()
-    
-#####################################################################
-# Loading the BM25 Embedding model
-#####################################################################
-class BM25Embedder:
-    """
-    Turns text into BM25 sparse vectors for keyword search in Qdrant.
 
-    - Use embed_document() when storing chunks.
-    - Use embed_query() when searching.
+# === BM25 sparse embedder ===
+class BM25Embedder:
+    """Turn search queries into BM25 sparse vectors for keyword search in Qdrant.
 
     IDF weighting is handled by Qdrant (Modifier.IDF on the collection),
     so nothing here needs updating when new documents are added.
@@ -91,11 +91,6 @@ class BM25Embedder:
         self.model_name = model_name
         self.model = SparseTextEmbedding(model_name=model_name)
         logger.info("BM25 model ready")
-
-    def embed_document(self, text: str) -> models.SparseVector:
-        """Embed a chunk of text for storage."""
-        results = list(self.model.embed([text]))
-        return self._to_qdrant(results[0])
 
     def embed_query(self, text: str) -> models.SparseVector:
         """Embed a search query."""

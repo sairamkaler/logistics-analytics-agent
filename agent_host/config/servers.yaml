@@ -1,0 +1,27 @@
+# One entry per MCP server. Adding a server (e.g. weather) = adding an entry here.
+# auth_env: name of the env var holding the bearer token (the token itself never goes in this file).
+# hint: short, server-specific routing guidance shown to the router LLM.
+servers:
+  - name: sql
+    url: http://127.0.0.1:8002/mcp
+    auth_env: SQL_AUTH_TOKEN
+    timeout_seconds: 30
+    expected_tools: [list_tables, describe_tables, list_metrics, get_metric, execute_readonly_sql]
+    hint: >
+      Structured logistics data (shipments, carriers, customers).
+      For revenue, shipment counts, cancellations, late shipments, on-time rate, transit time or
+      active customers use list_metrics then get_metric; never recompute these with raw SQL.
+      Metric names are unknown until list_metrics is called, so when the metric name is not certain,
+      call list_metrics first. For anything else use describe_tables then execute_readonly_sql.
+      Tables are schema-qualified, e.g. logistics.shipments. Discovery tools (list_tables, describe_tables)
+      are only needed when you do not already know the table or column names; for a simple question about
+      a known table (shipments, carriers, customers) call execute_readonly_sql directly.
+
+  - name: rag
+    url: http://127.0.0.1:8001/mcp
+    auth_env: MCP_AUTH_TOKEN
+    timeout_seconds: 30
+    expected_tools: [search_documents, list_sources]
+    hint: >
+      Unstructured company documents: policies, contracts, manuals, reports.
+      Use search_documents for questions about rules, policies, procedures or document content.

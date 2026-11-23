@@ -1,11 +1,18 @@
+"""Shared configuration dataclasses, populated from environment variables and .env."""
+
 import os
-from dataclasses import dataclass, field, fields
+from dataclasses import dataclass, field
 from dotenv import load_dotenv
 
 load_dotenv()
 
 @dataclass(frozen=True)
 class RagConfig:
+    """Settings for the RAG server: Qdrant connection, models and retrieval limits.
+
+    Defaults are read from the environment once, when this module is imported.
+    """
+
     qdrant_url: str = os.getenv("QDRANT_URL", "")
     qdrant_api_key: str | None = os.getenv("QDRANT_API_KEY")
     collection: str = os.getenv("QDRANT_COLLECTION_NAME", "")
@@ -26,14 +33,16 @@ class RagConfig:
 
 @dataclass(frozen=True)
 class ToolTimeouts:
-    default: float = 30.0
+    """Per-category tool call timeouts, in seconds."""
+
     search: float = 10.0
-    rerank: float = 60.0
     database: float = 20.0
 
 
 @dataclass(frozen=True)
 class CommonConfig:
+    """Settings shared by every MCP server: service name, auth token and timeouts."""
+
     service_name: str = os.getenv("MCP_SERVICE_NAME", "mcp-service")
     auth_token: str | None = os.getenv("MCP_AUTH_TOKEN")
     timeouts: ToolTimeouts = field(default_factory=ToolTimeouts)

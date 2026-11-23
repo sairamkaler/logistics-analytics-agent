@@ -1,6 +1,11 @@
 .venv
 .git
+.claude
 .env
 .env.*
 **/__pycache__
 logs
+**/tests
+agent_host
+rag_server
+docs

@@ -1,7 +1,6 @@
-starlette>=0.37
-anyio>=4
-opentelemetry-sdk>=1.25
-opentelemetry-exporter-otlp-proto-http>=1.25
-pytest>=8
-pytest-asyncio>=0.23
-httpx>=0.27
+# Everything, for one local virtualenv:  pip install -r requirements.txt
+# All services share mcp 2.x. For a single service (e.g. a slim Docker image) install its own file instead.
+-r mcp_common/requirements.txt
+-r sql_server/requirements.txt
+-r rag_server/requirements.txt
+-r agent_host/requirements.txt

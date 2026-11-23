@@ -1,0 +1,8 @@
+# SQL MCP server (runtime only; this is what the Docker image installs).
+-r ../mcp_common/requirements.txt
+mcp>=2,<3
+asyncpg>=0.29
+sqlglot>=25
+pydantic>=2.7
+pydantic-settings>=2.2
+uvicorn>=0.30

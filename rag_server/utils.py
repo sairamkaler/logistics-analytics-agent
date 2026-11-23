@@ -1,5 +1,6 @@
-import logging
-from mcp.server.fastmcp import FastMCP
+"""Build the RAG server's parts: Qdrant client, retriever, MCP server and HTTP app."""
+
+from mcp.server.mcpserver import MCPServer
 from mcp_common.auth import BearerAuthMiddleware
 from mcp_common.config import CommonConfig, RagConfig
 from mcp_common.health import add_health_routes
@@ -8,10 +9,6 @@ from rag_server.models import CrossEncoderReranker,BM25Embedder, LocalEmbeddingM
 from rag_server.retriever import Retriever
 from rag_server.tools import register_tools
 
-logger = logging.getLogger(__name__)
-# -------------------------------------------------------------------
-# Create Qdrant Client
-# -------------------------------------------------------------------
 def create_qdrant_client(config: RagConfig) -> QdrantClient:
     """Create the Qdrant client."""
 
@@ -21,11 +18,20 @@ def create_qdrant_client(config: RagConfig) -> QdrantClient:
         timeout=config.qdrant_timeout,
     )
 
-# -------------------------------------------------------------------
-# Retriever
-# -------------------------------------------------------------------
 def create_retriever(config: RagConfig, qdrant_client: QdrantClient) -> Retriever:
-    """Create and initialise the RAG retriever."""
+    """Load the models and build a retriever checked against the collection.
+
+    Args:
+        config: RAG settings with the model names and collection.
+        qdrant_client: Client for the Qdrant instance that holds the collection.
+
+    Returns:
+        A ready retriever.
+
+    Raises:
+        RuntimeError: If no reranker loads, or the collection was built with
+            another embedding model or has no model metadata.
+    """
 
     dense_embedder = LocalEmbeddingModel(config.embedding_model)
     sparse_embedder = BM25Embedder(config.bm25_model)
@@ -43,29 +49,29 @@ def create_retriever(config: RagConfig, qdrant_client: QdrantClient) -> Retrieve
 
     return retriever
 
-# -------------------------------------------------------------------
-# Create MCP Server
-# -------------------------------------------------------------------
-def create_mcp_server(retriever: Retriever, config: CommonConfig) -> FastMCP:
+def create_mcp_server(retriever: Retriever, config: CommonConfig) -> MCPServer:
     """Create the MCP server and register its tools."""
-    mcp = FastMCP(name=config.service_name, stateless_http=True)
+    mcp = MCPServer(name=config.service_name)
     register_tools(mcp, retriever, config)
     return mcp
 
-# -------------------------------------------------------------------
-# Application
-# -------------------------------------------------------------------
 def create_app(retriever: Retriever, config: CommonConfig):
-    """Create the HTTP application: MCP endpoint, health routes, auth."""
+    """Create the HTTP application: MCP endpoint, health routes, auth.
+
+    Returns:
+        The ASGI app, wrapped in bearer-token auth.
+
+    Raises:
+        RuntimeError: MCP_AUTH_TOKEN is not set.
+    """
+    if not config.auth_token:
+        raise RuntimeError("MCP_AUTH_TOKEN must be set: refusing to serve /mcp unauthenticated.")
+
     mcp = create_mcp_server(retriever, config)
 
-    app = mcp.streamable_http_app()
+    app = mcp.streamable_http_app(stateless_http=True)
     add_health_routes(app, retriever)
 
-    if config.auth_token:
-        return BearerAuthMiddleware(app, token=config.auth_token)
-
-    logger.warning("AUTH_TOKEN is not set; the server accepts requests without auth.")
-    return app
+    return BearerAuthMiddleware(app, token=config.auth_token)
 
 

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Logistics assistant</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">◈</span>
+      <h1>Logistics assistant</h1>
+    </div>
+    <div class="bar-right">
+      <button id="status" class="status" type="button" aria-label="Service status" title="Checking services…">
+        <span class="dot" id="status-dot"></span><span id="status-text">Checking…</span>
+      </button>
+      <button id="new-chat" class="ghost" type="button">New chat</button>
+    </div>
+  </header>
+
+  <div id="status-detail" class="status-detail" hidden></div>
+
+  <main id="scroll" class="scroll">
+    <div id="thread" class="thread" aria-live="polite">
+      <section id="empty" class="empty">
+        <h2>Ask about your shipments or your documents</h2>
+        <p>I can query logistics data (shipments, carriers, customers, revenue, late deliveries) and search company
+          policies, contracts and manuals. Every answer shows where it came from.</p>
+        <div class="examples" id="examples">
+          <button type="button" data-q="Who has to approve a purchase over USD 50,000?">Who has to approve a purchase over USD 50,000?</button>
+          <button type="button" data-q="How many late shipments did we have in September 2026?">How many late shipments did we have in September 2026?</button>
+          <button type="button" data-q="What was freight revenue by transport mode in September 2026?">What was freight revenue by transport mode in September 2026?</button>
+          <button type="button" data-q="Which carrier handled the most shipments?">Which carrier handled the most shipments?</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="composer-wrap">
+    <form id="composer" class="composer" autocomplete="off">
+      <label for="input" class="sr-only">Your question</label>
+      <textarea id="input" rows="1" maxlength="4000" placeholder="Ask a question…  (Enter to send, Shift+Enter for a new line)" autofocus></textarea>
+      <button id="send" type="submit" class="primary">Send</button>
+      <button id="stop" type="button" class="danger" hidden>Stop</button>
+    </form>
+    <p class="hint">Answers come from the connected data and documents only. Check the sources before acting on a number.</p>
+  </footer>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

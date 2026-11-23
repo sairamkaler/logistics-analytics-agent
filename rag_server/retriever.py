@@ -1,5 +1,8 @@
+"""Retrieve document chunks from Qdrant with hybrid search and cross-encoder reranking."""
+
 import logging
 from dataclasses import asdict, dataclass
+from pathlib import Path
 from typing import Any
 
 from qdrant_client import QdrantClient
@@ -8,14 +11,19 @@ from mcp_common.config import RagConfig
 
 logger = logging.getLogger(__name__)
 
-NO_RELEVANT = "no_relevant_documents"
-
 # Public filter key -> payload field written by the ingestion pipeline.
 FILTER_FIELDS = {"source_file": "document_name", "page": "page_number", "type": "type"}
 
 
 @dataclass
 class Chunk:
+    """One retrieved chunk as returned to MCP clients.
+
+    Attributes:
+        source_file: Document id, the same value list_sources returns.
+        rerank_score: Cross-encoder relevance score in the range 0..1.
+    """
+
     text: str
     type: str | None
     source_file: str | None
@@ -23,12 +31,12 @@ class Chunk:
     rerank_score: float
 
     def to_dict(self) -> dict:
+        """Return the chunk as a plain dict."""
         return asdict(self)
 
 
 class Retriever:
-    """
-    Finds the most relevant chunks for a query.
+    """Find the most relevant chunks for a query.
 
     Steps:
       1. Hybrid search: dense vectors + BM25, merged with RRF.
@@ -49,13 +57,14 @@ class Retriever:
         self.sparse_embedder = sparse_embedder
         self.reranker = reranker
 
-    #################################################################
-    # VERIFY EMBEDDING MODEL
-    #################################################################
     def verify_embedding_model(self) -> None:
-        """
-        Check that the collection was built with the same embedding model
-        this server uses. Call once at startup.
+        """Check that the collection was built with this server's embedding model.
+
+        Call once at startup.
+
+        Raises:
+            RuntimeError: If the collection has no `embedding_model` metadata,
+                or it names a different model.
         """
         collection = self.config.collection
         expected_model = self.config.embedding_model
@@ -77,15 +86,28 @@ class Retriever:
             )
 
 
-    #################################################################
-    # SEARCH TOOL DEFINITION
-    #################################################################
     def search(self, query: str, top_k: int = 5, filters: dict | None = None) -> dict:
-        """Find the most relevant chunks for a query."""
+        """Find the most relevant chunks for a query.
+
+        Args:
+            query: Search text in plain language.
+            top_k: Maximum number of chunks to return, 1..config.max_top_k.
+            filters: Payload filters by public key (source_file, page, type).
+                A value is a string or int, or a list of them (matches any).
+
+        Returns:
+            A dict with `chunks` (list of Chunk dicts, best first) and `reason`,
+            which is None when chunks were found and explains an empty result otherwise.
+
+        Raises:
+            ValueError: If the query is empty, top_k is out of range, or a filter
+                has an unknown key or an invalid value.
+        """
         self._validate_search_inputs(query, top_k)
+        query_filter = self._build_filter(filters)
         dense_vector, sparse_vector = self._embed_query(query)
 
-        candidates = self._hybrid_retrieve(dense_vector, sparse_vector)
+        candidates = self._hybrid_retrieve(dense_vector, sparse_vector, query_filter)
         if not candidates:
             return {"chunks": [], "reason": "no candidates found"}
         
@@ -98,12 +120,6 @@ class Retriever:
             "reason": None if chunks else "no_relevant_documents",
         }
 
-        # Next steps (we'll build these one by one):
-        # 1. Retrieve candidates from Qdrant (hybrid search)
-        # 2. Rerank the candidates
-        # 3. Keep the top_k chunks above the score threshold
-        # 4. Return the result
-
 
     def _validate_search_inputs(self, query: str, top_k: int) -> None:
         """Reject empty queries and out-of-range top_k values."""
@@ -115,23 +131,45 @@ class Retriever:
             raise ValueError(f"top_k must be between 1 and {max_top_k}.")
 
 
+    @staticmethod
+    def _build_filter(filters: dict | None) -> models.Filter | None:
+        """Turn public filters into a Qdrant filter; all keys must match."""
+        if not filters:
+            return None
+        conditions = []
+        for key, value in filters.items():
+            if key not in FILTER_FIELDS:
+                raise ValueError(f"Unknown filter key '{key}'. Allowed keys: {', '.join(FILTER_FIELDS)}.")
+            values = value if isinstance(value, list) else [value]
+            all_str = all(isinstance(v, str) for v in values)
+            all_int = all(isinstance(v, int) and not isinstance(v, bool) for v in values)
+            if not values or not (all_str or all_int):
+                raise ValueError(f"Filter '{key}' needs a string or integer, or a non-empty list of them.")
+            conditions.append(models.FieldCondition(key=FILTER_FIELDS[key], match=models.MatchAny(any=values)))
+        return models.Filter(must=conditions)
+
     def _embed_query(self, query: str):
         """Turn the query into a dense vector and a sparse vector."""
         dense_vector = self.embedder.embed_query(query)
         sparse_vector = self.sparse_embedder.embed_query(query)
         return dense_vector, sparse_vector
 
-    def _hybrid_retrieve(self, dense_vector, sparse_vector) -> list:
-        """Run dense + sparse search in Qdrant and merge the results with RRF."""
+    def _hybrid_retrieve(self, dense_vector, sparse_vector, query_filter: models.Filter | None = None) -> list:
+        """Run dense + sparse search in Qdrant and merge the results with RRF.
+
+        The filter is applied to each prefetch, so both searches only see matching points.
+        """
         cfg = self.config
 
         dense_search = models.Prefetch(
             query=dense_vector,
+            filter=query_filter,
             limit=cfg.prefetch_limit,
         )
         sparse_search = models.Prefetch(
             query=sparse_vector,
             using=cfg.sparse_vector_name,
+            filter=query_filter,
             limit=cfg.prefetch_limit,
         )
 
@@ -168,15 +206,15 @@ class Retriever:
         return Chunk(
             text=payload["text"],
             type =payload.get("type"),
-            source_file=payload.get("source_document"),
+            # document_name is the id list_sources returns and the source_file filter matches;
+            # source_document is a local path that should not leave the server.
+            source_file=payload.get("document_name") or Path(payload.get("source_document") or "").stem or None,
             chunk_id=str(point.id),
             rerank_score=float(score),
         )
-    #################################################################
-    # LIST SOURCES TOOL DEFINITION
-    #################################################################
 
     def list_sources(self) -> list[str]:
+        """Return the sorted, unique document ids in the collection."""
         sources: set[str] = set()
         offset = None
         while True:
@@ -189,10 +227,8 @@ class Retriever:
             if offset is None:
                 return sorted(sources)
 
-    #################################################################
-    # COLLECTION INFO TOOL DEFINITION
-    #################################################################
     def collection_info(self) -> dict[str, Any]:
+        """Return the collection's vector config, point count and model names."""
 
         info = self.client.get_collection(self.config.collection)
         vectors = info.config.params.vectors
@@ -209,9 +245,12 @@ class Retriever:
 
 
     def check_ready(self) -> dict:
-        """
-        Check that Qdrant and the collection are reachable.
-        Raises an exception if anything is wrong.
+        """Check that Qdrant and the collection are reachable.
+
+        Qdrant client errors propagate, so the caller treats any exception as not ready.
+
+        Returns:
+            The collection name, point count and model names.
         """
         info = self.client.get_collection(self.config.collection)
         return {

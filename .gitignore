@@ -1,14 +1,14 @@
-# Secrets
+# Secrets: only .env.example is committed
 .env
 .env.*
 !.env.example
 
-# Virtual environment
+# Virtual environments
 .venv/
 venv/
 env/
 
-# Python cache / build
+# Python
 __pycache__/
 *.py[cod]
 *.egg-info/
@@ -18,11 +18,15 @@ build/
 .mypy_cache/
 .ruff_cache/
 
-# Logs
+# Runtime output
 logs/
 *.log
 
-# IDE / OS
+# Editor / OS / tool state
 .vscode/
 .idea/
 .DS_Store
+.claude/
+
+# Local AI-assistant guidance, not part of the project
+CLAUDE.md

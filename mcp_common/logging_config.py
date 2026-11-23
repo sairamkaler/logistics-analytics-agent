@@ -1,3 +1,5 @@
+"""Root logging setup shared by the MCP servers: rotating file plus stderr."""
+
 import logging
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
@@ -5,7 +7,11 @@ import sys
 
 def configure_logging(log_file: Path) -> None:
 
-    """Configure shared handlers and format across all modules."""
+    """Configure shared handlers and format across all modules.
+
+    Args:
+        log_file: Path of the rotating log file; parent directories are created.
+    """
     log_file.parent.mkdir(parents=True, exist_ok=True)
 
     handlers = [
