@@ -4,6 +4,10 @@ Ask questions about logistics data and company documents in plain language and g
 A local LLM plans the work; two MCP servers do it (SQL over Postgres, RAG over Qdrant); every fact in the answer
 points back to its source (a document, the SQL that ran, or a metric with its parameters).
 
+The documents are indexed by a separate repository, [logistics-rag-ingestion](https://github.com/sairamkaler/logistics-rag-ingestion):
+multimodal PDF parsing (Docling + Claude vision for tables and figures), BGE-M3 + BM25 hybrid vectors and incremental,
+versioned re-indexing. Run it first to fill the Qdrant collection that `rag_server` searches.
+
 ```mermaid
 flowchart LR
     U[Browser<br/>web UI] -->|SSE| H
@@ -37,7 +41,8 @@ Each service also has its own `requirements.txt` (the SQL Docker image installs 
 
 ## Quick start
 
-Prerequisites: Python 3.11, Docker (for Postgres), [Ollama](https://ollama.com) with `ollama pull qwen3:8b`, a Qdrant collection.
+Prerequisites: Python 3.11, Docker (for Postgres), [Ollama](https://ollama.com) with `ollama pull qwen3:8b`, a Qdrant collection built by
+[logistics-rag-ingestion](https://github.com/sairamkaler/logistics-rag-ingestion).
 
 ```bash
 python3.11 -m venv .venv && source .venv/bin/activate
