@@ -8,8 +8,8 @@ servers:
     timeout_seconds: 30
     expected_tools: [list_tables, describe_tables, list_metrics, get_metric, execute_readonly_sql]
     hint: >
-      Structured logistics data (shipments, carriers, customers).
-      For revenue, shipment counts, cancellations, late shipments, on-time rate, transit time or
+      Structured logistics data (shipments, carriers, customers): records of what happened.
+      For revenue, shipment counts, cancellation counts, late shipments, on-time rate, transit time or
       active customers use list_metrics then get_metric; never recompute these with raw SQL.
       Metric names are unknown until list_metrics is called, so when the metric name is not certain,
       call list_metrics first. For anything else use describe_tables then execute_readonly_sql.
@@ -23,5 +23,7 @@ servers:
     timeout_seconds: 30
     expected_tools: [search_documents, list_sources]
     hint: >
-      Unstructured company documents: policies, contracts, manuals, reports.
-      Use search_documents for questions about rules, policies, procedures or document content.
+      Company documents: policies, contracts, manuals, and incident and performance reports.
+      Holds rules, terms and commitments, and what each document says.
+      Filter search_documents by source_file only when the question names that document;
+      if a filtered search finds nothing, search again without the filter.

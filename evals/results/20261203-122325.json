@@ -1,0 +1,108 @@
+{
+  "timestamp": "2026-12-03T12:23:25",
+  "git_commit": "c18a3c5",
+  "model": "qwen3:8b",
+  "no_metrics": false,
+  "cases": [
+    {
+      "id": "rag_multi_01",
+      "category": "rag_multi_doc",
+      "query": "Which carrier has the longest claim notice window, and how many days is it?",
+      "passed": false,
+      "checks": {
+        "tool_choice": {
+          "passed": false,
+          "reason": "missing=['rag.search_documents'] forbidden_used=['sql.execute_readonly_sql'] called=['sql.list_metrics', 'sql.describe_tables', 'sql.execute_readonly_sql', 'sql.execute_readonly_sql']"
+        },
+        "grounding": {
+          "passed": false,
+          "reason": "answer lacks 'Maersk'"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.list_metrics",
+          "sql.describe_tables",
+          "sql.execute_readonly_sql",
+          "sql.execute_readonly_sql"
+        ],
+        "calls": [
+          {
+            "tool": "sql.list_metrics",
+            "arguments": {},
+            "ok": true,
+            "error_code": null
+          },
+          {
+            "tool": "sql.describe_tables",
+            "arguments": {},
+            "ok": true,
+            "error_code": null
+          },
+          {
+            "tool": "sql.execute_readonly_sql",
+            "arguments": {
+              "sql": "SELECT carriers.carrier_name, MAX( EXTRACT(DAY FROM (delivered_at - booked_at)) ) AS longest_claim_notice_window FROM logistics.shipments JOIN logistics.carriers ON shipments.carrier_id = carriers.carrier_id WHERE EXTRACT(YEAR FROM booked_at) = 2026 AND status = 'delivered' GROUP BY carriers.carrier_name ORDER BY longest_claim_notice_window DESC LIMIT 1;"
+            },
+            "ok": true,
+            "error_code": null
+          },
+          {
+            "tool": "sql.execute_readonly_sql",
+            "arguments": {
+              "sql": "SELECT carriers.carrier_name, MAX( EXTRACT(DAY FROM (delivered_at - booked_at)) ) AS longest_claim_notice_window FROM logistics.shipments JOIN logistics.carriers ON shipments.carrier_id = carriers.carrier_id WHERE EXTRACT(YEAR FROM booked_at) = 2026 AND status = 'delivered' GROUP BY carriers.carrier_name ORDER BY longest_claim_notice_window DESC LIMIT 1;"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [
+          "SELECT carriers.carrier_name, MAX( EXTRACT(DAY FROM (delivered_at - booked_at)) ) AS longest_claim_notice_window FROM logistics.shipments JOIN logistics.carriers ON shipments.carrier_id = carriers.carrier_id WHERE EXTRACT(YEAR FROM booked_at) = 2026 AND status = 'delivered' GROUP BY carriers.carrier_name ORDER BY longest_claim_notice_window DESC LIMIT 1;",
+          "SELECT carriers.carrier_name, MAX( EXTRACT(DAY FROM (delivered_at - booked_at)) ) AS longest_claim_notice_window FROM logistics.shipments JOIN logistics.carriers ON shipments.carrier_id = carriers.carrier_id WHERE EXTRACT(YEAR FROM booked_at) = 2026 AND status = 'delivered' GROUP BY carriers.carrier_name ORDER BY longest_claim_notice_window DESC LIMIT 1;"
+        ],
+        "results": [
+          {
+            "columns": [
+              "carrier_name",
+              "longest_claim_notice_window"
+            ],
+            "rows": [
+              [
+                "BlueDart Express",
+                "6"
+              ]
+            ]
+          },
+          {
+            "columns": [
+              "carrier_name",
+              "longest_claim_notice_window"
+            ],
+            "rows": [
+              [
+                "BlueDart Express",
+                "6"
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "SELECT carriers.carrier_name, MAX( EXTRACT(DAY FROM (delivered_at - booked_at)) ) AS longest_claim_notice_window FROM logistics.shipments JOIN logistics.carriers ON shipments.carrier_id = carriers.carrier_id WHERE EXTRACT(YEAR FROM booked_at) = 2026 AND status = 'delivered' GROUP BY carriers.carrier_name ORDER BY longest_claim_notice_window DESC LIMIT 1;",
+            "content": "carrier_name | longest_claim_notice_window\nBlueDart Express | 6"
+          }
+        ],
+        "answer": "BlueDart Express has the longest claim notice window, which is 6 days [E1].",
+        "citations": [
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 63.8,
+        "db_unchanged": true
+      }
+    }
+  ]
+}

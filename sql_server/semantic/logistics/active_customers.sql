@@ -5,7 +5,7 @@
 -- param: end_date date required Booking day the window stops BEFORE (exclusive): September 2026 = 2026-09-01 to 2026-10-01.
 -- param: mode text optional Transport mode of the carrier. values=road,rail,air,sea
 -- param: carrier text optional Carrier name, e.g. 'BlueDart Express'.
--- param: segment text optional Customer segment: retail, sme or enterprise.
+-- param: segment text optional Customer segment: retail, sme or enterprise. values=retail,sme,enterprise
 SELECT COUNT(DISTINCT s.customer_id) AS active_customers
 FROM logistics.shipments s
 JOIN logistics.carriers c ON c.carrier_id = s.carrier_id

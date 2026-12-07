@@ -1,0 +1,91 @@
+{
+  "timestamp": "2026-12-04T12:02:17",
+  "git_commit": "c18a3c5",
+  "model": "qwen3:8b",
+  "no_metrics": false,
+  "cases": [
+    {
+      "id": "sql_join_04",
+      "category": "sql_join_groupby",
+      "query": "How many shipments has each customer segment booked in total?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.list_metrics",
+          "sql.get_metric"
+        ],
+        "calls": [
+          {
+            "tool": "sql.list_metrics",
+            "arguments": {},
+            "ok": true,
+            "error_code": null
+          },
+          {
+            "tool": "sql.get_metric",
+            "arguments": {
+              "metric": "shipment_count_by_segment"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [
+          {
+            "columns": [
+              "segment",
+              "shipment_count"
+            ],
+            "rows": [
+              [
+                "enterprise",
+                688
+              ],
+              [
+                "sme",
+                680
+              ],
+              [
+                "retail",
+                632
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "metric=shipment_count_by_segment params=[null, null]",
+            "content": "shipment_count_by_segment (shipments): Number of shipments booked in the window. Includes cancelled shipments. One row per customer segment.\nsegment | shipment_count\nenterprise | 688\nsme | 680\nretail | 632"
+          }
+        ],
+        "answer": "The total shipments booked by each customer segment are as follows:  \n- Enterprise: 688 shipments [E1].  \n- SME: 680 shipments [E1].  \n- Retail: 632 shipments [E1].",
+        "citations": [
+          1,
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 34.4,
+        "db_unchanged": true
+      }
+    }
+  ]
+}

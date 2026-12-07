@@ -124,10 +124,20 @@ async def test_active_customers_trap():
     assert active == await _gold(GOLD["active_customers"])
 
 
+async def test_shipment_count_group_by_adds_up_and_keeps_cancelled():
+    async with Client(create_server()) as client:
+        total = _scalar(await _metric(client, "shipment_count"))
+        grouped = await _metric(client, "shipment_count", group_by="segment")
+    assert not grouped["is_error"], grouped
+    assert grouped["columns"] == ["segment", "shipment_count"]
+    assert sum(Decimal(str(r[1])) for r in grouped["rows"]) == total
+    assert "GROUP BY 1" in grouped["sql"]                        # the response shows the SQL that ran
+
+
 async def test_additivity_by_mode():
     async with Client(create_server()) as client:
         total = _scalar(await _metric(client, "freight_revenue"))
-        grouped = await _metric(client, "freight_revenue_by_mode")
+        grouped = await _metric(client, "freight_revenue", group_by="mode")
     assert not grouped["is_error"]
     by_mode = {r[0]: Decimal(str(r[1])) for r in grouped["rows"]}
     assert sum(by_mode.values()) == total
@@ -156,21 +166,22 @@ async def test_list_metrics():
         res = await client.call_tool("list_metrics", {})
     out = res.structured_content
     by_name = {m["name"]: m for m in out["metrics"]}
-    assert set(HARD) <= set(by_name) and "cancelled_shipments_by_mode" in by_name
+    assert set(HARD) == set(by_name)                             # breakdowns are group_by, not extra metrics
+    assert by_name["cancelled_shipments"]["group_by"] == ["mode"]
     mode = next(p for p in by_name["cancelled_shipments"]["params"] if p["name"] == "mode")
     assert mode["required"] is False and mode["values"] == ["road", "rail", "air", "sea"]
 
 
 async def test_injection_through_mcp_is_just_a_value():
     async with Client(create_server()) as client:
-        p = await _metric(client, "shipment_count", filters={"segment": "x' OR 1=1--"})
+        p = await _metric(client, "shipment_count", filters={"carrier": "x' OR 1=1--"})
     assert not p["is_error"]
     assert p["rows"] == [[0]]
 
 
 async def test_mode_filter_matches_the_breakdown_row():
     async with Client(create_server()) as client:
-        by_mode = await _metric(client, "cancelled_shipments_by_mode")
+        by_mode = await _metric(client, "cancelled_shipments", group_by="mode")
         sea = _scalar(await _metric(client, "cancelled_shipments", filters={"mode": "sea"}))
     assert not by_mode["is_error"]
     assert dict((r[0], Decimal(str(r[1]))) for r in by_mode["rows"])["sea"] == sea
@@ -178,6 +189,6 @@ async def test_mode_filter_matches_the_breakdown_row():
 
 async def test_unknown_filter_is_a_fixable_error():
     async with Client(create_server()) as client:
-        p = await _metric(client, "freight_revenue_by_mode", filters={"mode": "sea"})
+        p = await _metric(client, "freight_revenue", filters={"dest_city": "Pune"})
     assert p["is_error"] and p["error"]["code"] == "INVALID_ARGUMENT"
     assert "start_date" in p["error"]["valid_params"]

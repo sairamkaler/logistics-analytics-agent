@@ -1,0 +1,2586 @@
+{
+  "timestamp": "2026-12-05T16:50:23",
+  "git_commit": "c18a3c5",
+  "model": "claude-haiku-5-5",
+  "no_metrics": false,
+  "paraphrases": true,
+  "cases": [
+    {
+      "id": "rag_fact_02_p",
+      "category": "rag_single_fact",
+      "query": "If freight shipped with Maersk Line is lost, how long do we have to tell them?",
+      "passed": true,
+      "checks": {
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "rag.search_documents"
+        ],
+        "calls": [
+          {
+            "tool": "rag.search_documents",
+            "arguments": {
+              "query": "deadline for notifying Maersk Line when freight shipped with them is lost",
+              "top_k": 5
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [],
+        "evidence": [
+          {
+            "source_type": "rag",
+            "provenance": "POL-CLAIMS",
+            "content": "Table caption:\nTable 1: Claim notice windows and liability limits by carrier (from the carrier agreements).\n\nTable semantic summary:\nTable 1 (claim notice windows and liability limits by carrier) lists five transport carriers across four modes of freight transport, with each carrier's claim notice window and liability limit per kilogram, as stated in the carrier agreements.\n\nColumns:\n- Carrier: carrier or logistics company name (BlueDart Express, Delhivery, Gati, Container Corp, Maersk Line).\n- Mode: transport mode (air, road, rail, sea).\n- Notice window: number of days within which a claim must be notified (7 days, 10 days, 10 days, 14 days, 21 days).\n- Liability limit: maximum carrier liability in Indian Rupees (INR) per kilogram (INR 450, INR 250, INR 250, INR 180, INR 150 per kg).\n\nRow details:\n- BlueDart Express: air mode; 7-day notice window; liability limit INR 450 per kg (shortest notice window and highest liability limit in the table).\n- Delhivery: road mode; 10-day notice window; liability limit INR 250 per kg.\n- Gati: road mode; 10-day notice window; liability limit INR 250 per kg (identical terms to Delhivery).\n- Container Corp: rail mode; 14-day notice window; liability limit INR 180 per kg.\n- Maersk Line: sea mode; 21-day notice window; liability limit INR 150 per kg (longest notice window and lowest liability limit in the table).\n\nKey relationships and trends:\n- Notice windows lengthen and liability limits fall across the modes in the order air \u2192 road \u2192 rail \u2192 sea (7, 10, 14, 21 days; INR 450, 250, 180, 150 per kg), with the two road carriers sharing the same values.\n- Faster modes (air) offer higher per-kg liability and shorter claim deadlines; slower sea freight has the longest claim window and the lowest per-kg liability.\n\nSearch terms: carrier claim notice period, time limit to file freight claim, liability cap per kg, INR per kilogram compensation limit, BlueDart Express air liability, Delhivery road notice days, Gati road carrier, Container Corp rail claims, Maersk Line sea freight liability, carrier agreement terms, cargo damage claim deadline, goods loss compensation per kg."
+          }
+        ],
+        "answer": "You have **21 days** to notify Maersk Line of a lost shipment. The claim notice window for Maersk Line's sea freight is 21 days, per the carrier agreements [E1].\n\nThe evidence does not say whether the 21 days are calendar or business days, or what date the clock starts from. Check the full Maersk Line carrier agreement before relying on the deadline.",
+        "citations": [
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 11.6,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "rag_fact_04_p",
+      "category": "rag_single_fact",
+      "query": "A customer calls off a booking a day and a half before collection. How much do they pay?",
+      "passed": true,
+      "checks": {
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "rag.search_documents"
+        ],
+        "calls": [
+          {
+            "tool": "rag.search_documents",
+            "arguments": {
+              "query": "cancellation fee when customer cancels booking 36 hours before collection",
+              "top_k": 5
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [],
+        "evidence": [
+          {
+            "source_type": "rag",
+            "provenance": "POL-CANCELLATION",
+            "content": "Table caption:\nTable 1: Cancellation fee schedule (applies to all segments unless a contract says otherwise).\n\nTable semantic summary:\nCancellation fee schedule table showing the fee charged to the customer depending on how much notice is given before freight pickup. Two columns: \"Notice before pickup\" (timing categories) and \"Fee charged to the customer\" (fee expressed as a percentage of quoted freight, or as a percentage of quoted freight plus a return leg).\n\nRows, in order of decreasing notice:\n- More than 48 hours before pickup: 0% fee (no cancellation charge; free cancellation).\n- 24 to 48 hours before pickup: 10% of quoted freight.\n- Less than 24 hours before pickup: 25% of quoted freight.\n- After pickup (return to origin): 100% of quoted freight + return leg (full freight charge plus the cost of returning the shipment to origin).\n\nKey relationships and trends: the fee increases monotonically as notice shrinks, from 0% to 10% to 25% to 100%. The thresholds are 48 hours and 24 hours before pickup. The after-pickup case is the most expensive, adding a return leg charge on top of the full quoted freight. The table is the cancellation fee policy for all shipment segments unless a contract specifies otherwise.\n\nRelevant terms for retrieval: cancellation fee, cancellation charge, cancel shipment, freight cancellation, late cancellation, notice period, pickup notice, quoted freight, return leg, return to origin, refund, free cancellation, 0%, 10%, 25%, 100%, 24 hours, 48 hours, segment, contract terms."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "POL-CANCELLATION",
+            "content": "Figure caption:\nFigure 1: Cancellation fee tiers along the time to pickup.\n\nFigure semantic summary:\nTimeline diagram of cancellation fee tiers based on time remaining before vehicle or item pickup (Figure 1).\n\nStructure: A horizontal gray line with four blue circular markers at evenly spaced points, read left to right, representing decreasing time before pickup and increasing cancellation charges.\n\nLabels, from left to right:\n- Left marker, above the line: \"> 48 h free\" (cancellation more than 48 hours before pickup is free of charge).\n- Second marker, below the line: \"24-48 h 10% fee\" (cancellation between 24 and 48 hours before pickup incurs a 10% fee).\n- Third marker, above the line: \"< 24 h 25% fee\" (cancellation less than 24 hours before pickup incurs a 25% fee).\n- Right marker, below the line: \"after pickup 100% + return\" (cancellation after pickup incurs a 100% fee plus return).\n\nKey concepts: cancellation policy, cancellation fee tiers, time to pickup, free cancellation window, 48-hour and 24-hour thresholds, 10% fee, 25% fee, 100% fee, pickup, return, escalating penalties as pickup approaches. Labels alternate above and below the timeline for readability. No arrows or people are shown; the visual purpose is to show a sequential, escalating fee schedule."
+          }
+        ],
+        "answer": "The customer pays **10% of the quoted freight**. A day and a half is 36 hours, which falls in the 24-to-48-hour window before pickup [E1][E2].\n\nThe evidence does not give the quoted freight amount, so I can't state a dollar figure. The schedule applies to all segments unless a contract says otherwise [E1].",
+        "citations": [
+          1,
+          2,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 10.4,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "rag_fact_05_p",
+      "category": "rag_single_fact",
+      "query": "How much does a customer pay if they back out after the carrier has collected the goods?",
+      "passed": true,
+      "checks": {
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "rag.search_documents"
+        ],
+        "calls": [
+          {
+            "tool": "rag.search_documents",
+            "arguments": {
+              "query": "cancellation fee when customer cancels after the carrier has collected the goods",
+              "top_k": 5
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [],
+        "evidence": [
+          {
+            "source_type": "rag",
+            "provenance": "POL-CANCELLATION",
+            "content": "Table caption:\nTable 1: Cancellation fee schedule (applies to all segments unless a contract says otherwise).\n\nTable semantic summary:\nCancellation fee schedule table showing the fee charged to the customer depending on how much notice is given before freight pickup. Two columns: \"Notice before pickup\" (timing categories) and \"Fee charged to the customer\" (fee expressed as a percentage of quoted freight, or as a percentage of quoted freight plus a return leg).\n\nRows, in order of decreasing notice:\n- More than 48 hours before pickup: 0% fee (no cancellation charge; free cancellation).\n- 24 to 48 hours before pickup: 10% of quoted freight.\n- Less than 24 hours before pickup: 25% of quoted freight.\n- After pickup (return to origin): 100% of quoted freight + return leg (full freight charge plus the cost of returning the shipment to origin).\n\nKey relationships and trends: the fee increases monotonically as notice shrinks, from 0% to 10% to 25% to 100%. The thresholds are 48 hours and 24 hours before pickup. The after-pickup case is the most expensive, adding a return leg charge on top of the full quoted freight. The table is the cancellation fee policy for all shipment segments unless a contract specifies otherwise.\n\nRelevant terms for retrieval: cancellation fee, cancellation charge, cancel shipment, freight cancellation, late cancellation, notice period, pickup notice, quoted freight, return leg, return to origin, refund, free cancellation, 0%, 10%, 25%, 100%, 24 hours, 48 hours, segment, contract terms."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "POL-CANCELLATION",
+            "content": "Policy: Shipment Cancellations and Fees\n\nAcme Freight Operations | Document ID: POL-CANCELLATION | Policy\n\n1. When a shipment can be cancelled\n\nA customer can cancel a booked shipment in the portal until the carrier confirms pickup. After pickup a cancellation becomes a return-to-origin request. Cancelled shipments stay in the records with status 'cancelled'; they are excluded from freight revenue and from on-time measurement.\n\n2. Cancellation limits by segment\n\nEach segment has a cancellation-rate ceiling (cancelled shipments as a share of all bookings in a quarter). A customer above the ceiling for two quarters is moved to prepaid booking."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "POL-CANCELLATION",
+            "content": "3. Refunds\n\n- Prepaid freight is refunded minus the fee within 7 business days.\n- If the carrier caused the cancellation (no vehicle, missed pickup window) no fee is charged and the carrier pays Acme the 25% tier as a penalty.\n- Repeated same-day cancellations by one customer are reviewed by the segment owner."
+          }
+        ],
+        "answer": "After pickup, the customer pays **100% of the quoted freight plus the return leg** (the cost of returning the shipment to origin) [E1]. The policy treats a post-pickup cancellation as a return-to-origin request [E2].\n\nIf the customer prepaid, the refund is the prepaid freight minus that fee, paid within 7 business days [E3]. The evidence does not give a dollar amount for the return leg, so the total cannot be calculated. The no-fee exception in [E3] applies only when the carrier caused the cancellation, not when the customer backs out.",
+        "citations": [
+          1,
+          2,
+          3,
+          3
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 10.3,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "rag_fact_06_p",
+      "category": "rag_single_fact",
+      "query": "What share of their bookings can SME customers cancel before it becomes a problem?",
+      "passed": false,
+      "checks": {
+        "tool_choice": {
+          "passed": false,
+          "reason": "missing=[] forbidden_used=['sql.execute_readonly_sql'] called=['sql.list_metrics', 'sql.describe_tables', 'rag.search_documents', 'sql.execute_readonly_sql']"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.list_metrics",
+          "sql.describe_tables",
+          "rag.search_documents",
+          "sql.execute_readonly_sql"
+        ],
+        "calls": [
+          {
+            "tool": "sql.list_metrics",
+            "arguments": {},
+            "ok": true,
+            "error_code": null
+          },
+          {
+            "tool": "sql.describe_tables",
+            "arguments": {},
+            "ok": true,
+            "error_code": null
+          },
+          {
+            "tool": "rag.search_documents",
+            "arguments": {
+              "query": "cancellation terms for SME customers, allowed cancellation window and limit on share of bookings that can be cancelled",
+              "top_k": 5
+            },
+            "ok": true,
+            "error_code": null
+          },
+          {
+            "tool": "sql.execute_readonly_sql",
+            "arguments": {
+              "sql": "SELECT COUNT(*) FILTER (WHERE s.status = 'cancelled')::numeric / NULLIF(COUNT(*), 0) AS cancelled_share FROM logistics.shipments s JOIN logistics.customers c ON c.customer_id = s.customer_id WHERE c.segment = 'sme'"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [
+          "SELECT COUNT(*) FILTER (WHERE s.status = 'cancelled')::numeric / NULLIF(COUNT(*), 0) AS cancelled_share FROM logistics.shipments s JOIN logistics.customers c ON c.customer_id = s.customer_id WHERE c.segment = 'sme'"
+        ],
+        "results": [
+          {
+            "columns": [
+              "cancelled_share"
+            ],
+            "rows": [
+              [
+                "0.11911764705882352941"
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "rag",
+            "provenance": "POL-CANCELLATION",
+            "content": "Table caption:\nTable 2: Cancellation rate by segment, shipments booked 18 Apr 2026 to 15 Oct 2026.\n\nTable semantic summary:\nThis table reports cancellation rates by customer segment (Enterprise, SME, Retail) against a per-segment cancellation ceiling, and flags whether each segment is above or within its ceiling. The associated caption places the bookings in the period 18 Apr 2026 to 15 Oct 2026.\n\nColumns:\n- **Segment**: customer segment (row category): Enterprise, SME, Retail.\n- **Ceiling**: maximum permitted cancellation rate for the segment, as a percentage: Enterprise 12%, SME 13%, Retail 15%.\n- **Bookings**: number of bookings (shipments) per segment: Enterprise 688, SME 680, Retail 632.\n- **Cancelled**: number of cancelled bookings: Enterprise 99, SME 81, Retail 83.\n- **Cancellation rate**: cancelled divided by bookings, as a percentage: Enterprise 14.4%, SME 11.9%, Retail 13.1%.\n- **Status**: compliance against ceiling: Enterprise \"above ceiling\"; SME and Retail \"within ceiling\".\n\nKey findings:\n- Enterprise is the only segment above its ceiling: 14.4% actual vs 12% ceiling, about 2.4 percentage points over. It also has the most bookings (688) and the most cancellations (99).\n- SME is within its 13% ceiling at 11.9%, about 1.1 points below.\n- Retail is within its 15% ceiling at 13.1%, about 1.9 points below. It has the highest ceiling but a higher rate than SME.\n- Derived total across the three segments: 2,000 bookings, 263 cancellations, an overall rate of about 13.2%.\n\nSearchable terms: cancellation rate, cancellation ceiling, threshold, booking cancellations, shipments booked, Enterprise segment above ceiling, SME within ceiling, Retail within ceiling, segment compliance, bookings vs cancelled by segment, 14.4%, 11.9%, 13.1%, 12%, 13%, 15%."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "SEG-SME",
+            "content": "Table caption:\nNo caption available\n\nTable semantic summary:\nThis table is a key-value service-level summary for the SME (Small and Medium Enterprise) customer segment, listing the commitments and terms that apply to that segment. It has two columns: the left column holds the attribute name (row label) and the right column holds the corresponding value. There are no column headers and no numeric time series; it is a single-record specification of segment service terms.\n\nRow categories and values:\n- Segment: SME\n- Segment owner: SME Desk Lead (the role responsible for the segment)\n- On-time commitment: 80% of delivered shipments per month (on-time delivery target, measured monthly against delivered shipments)\n- Cancellation ceiling: 13% (maximum permitted cancellation rate)\n- Service review: quarterly service review (review frequency is once per quarter)\n- Late compensation: INR 500 voucher per late shipment (compensation amount in Indian Rupees, a voucher issued for each late shipment)\n- Note: states that this is a synthetic test document with fictional terms and events, not issued by or affiliated with any carrier named in it\n\nKey relationships and terms: the on-time commitment (80% per month) and the cancellation ceiling (13%) are performance thresholds for shipments, and the late compensation (INR 500 voucher per late shipment) is the remedy triggered when a shipment misses the on-time commitment. The table is useful for queries about SME service level agreement (SLA) terms, on-time delivery percentage, shipment cancellation limits, late delivery compensation or vouchers, quarterly service reviews, SME desk ownership, and fictional or synthetic test documents."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "QBR-2026-Q3",
+            "content": "Table caption:\nNo caption available\n\nTable semantic summary:\nThis table reports Q3 service performance against commitments for three customer segments: Enterprise, SME, and Retail. For each segment it compares the Q3 on-time rate with a committed on-time target and states whether the commitment was met or missed. It also reports the Q3 cancellation rate alongside a cancellation ceiling (maximum allowed rate).\n\nColumns:\n- Segment: row categories Enterprise, SME (small and medium enterprises), Retail.\n- Q3 on-time: actual Q3 on-time percentage.\n- Commitment: target on-time percentage.\n- Result: outcome of the on-time commitment, \"missed\" or \"met\".\n- Q3 cancellation rate: actual Q3 cancellation percentage.\n- Ceiling: maximum permitted cancellation percentage.\n\nRow values:\n- Enterprise: Q3 on-time 78.1%, commitment 85%, result missed (below target by 6.9 percentage points); Q3 cancellation rate 14.9%, ceiling 12% (exceeds ceiling by 2.9 points).\n- SME: Q3 on-time 77.7%, commitment 80%, result missed (below target by 2.3 points); Q3 cancellation rate 12.2%, ceiling 13% (within ceiling by 0.8 points).\n- Retail: Q3 on-time 81.1%, commitment 78%, result met (above target by 3.1 points); Q3 cancellation rate 12.5%, ceiling 15% (within ceiling by 2.5 points).\n\nKey findings: Enterprise is the only segment that missed both its on-time commitment and its cancellation ceiling. SME missed its on-time commitment but stayed within its cancellation ceiling. Retail is the only segment that met its on-time commitment, and it also stayed within its cancellation ceiling. Enterprise has the lowest on-time performance relative to its commitment and the highest cancellation rate.\n\nKeywords: Q3 on-time performance, on-time commitment, service level target, met or missed, cancellation rate, cancellation ceiling, Enterprise, SME, Retail, segment performance, quarterly service results."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "POL-CANCELLATION",
+            "content": "Policy: Shipment Cancellations and Fees\n\nAcme Freight Operations | Document ID: POL-CANCELLATION | Policy\n\n1. When a shipment can be cancelled\n\nA customer can cancel a booked shipment in the portal until the carrier confirms pickup. After pickup a cancellation becomes a return-to-origin request. Cancelled shipments stay in the records with status 'cancelled'; they are excluded from freight revenue and from on-time measurement.\n\n2. Cancellation limits by segment\n\nEach segment has a cancellation-rate ceiling (cancelled shipments as a share of all bookings in a quarter). A customer above the ceiling for two quarters is moved to prepaid booking."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "SEG-SME",
+            "content": "Customer Segment Playbook: SME\n\nAcme Freight Operations | Document ID: SEG-SME | Segment playbook\n\n1. Who is in this segment\n\nThe SME segment has 17 customers across Bengaluru, Chennai, Delhi, Hyderabad and Mumbai. Between 18 Apr 2026 to 15 Oct 2026 they booked 680 shipments (34.0% of all bookings) and generated INR 1,54,51,005 of freight revenue. Their on-time rate was 79.0% against the 80% commitment, and 11.9% of their bookings were cancelled.\n\n2. Service commitments\n\n- On-time commitment: 80% of delivered shipments each month.\n- First response on a late shipment: 4 business hours (POL-ESCALATION).\n- Compensation for late delivery: INR 500 voucher per late shipment.\n- Cancellation ceiling: 13% of bookings per quarter (POL-CANCELLATION).\n- Account governance: quarterly service review."
+          },
+          {
+            "source_type": "sql",
+            "provenance": "SELECT COUNT(*) FILTER (WHERE s.status = 'cancelled')::numeric / NULLIF(COUNT(*), 0) AS cancelled_share FROM logistics.shipments s JOIN logistics.customers c ON c.customer_id = s.customer_id WHERE c.segment = 'sme'",
+            "content": "cancelled_share\n0.11911764705882352941"
+          }
+        ],
+        "answer": "SME customers can cancel up to **13% of their bookings** per quarter before they exceed the ceiling [E2][E5]. The policy defines the ceiling as cancelled shipments as a share of all bookings in a quarter. A customer above it for two quarters is moved to prepaid booking [E4].\n\nSME's actual rate for 18 Apr to 15 Oct 2026 was 11.9%, which is within the ceiling [E1][E5][E6]. In Q3 alone, the SME rate was 12.2%, still under 13% [E3].\n\nCaveat: E1 reports the 13% ceiling without a period, and E4 says the ceiling applies per quarter, so I have treated 13% as the quarterly limit.",
+        "citations": [
+          2,
+          5,
+          4,
+          1,
+          5,
+          6,
+          3
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 14.3,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "rag_fact_08_p",
+      "category": "rag_single_fact",
+      "query": "If an SME customer's delivery arrives late, what do we owe them?",
+      "passed": true,
+      "checks": {
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "rag.search_documents"
+        ],
+        "calls": [
+          {
+            "tool": "rag.search_documents",
+            "arguments": {
+              "query": "compensation, remedies or commitments owed to SME customer when delivery arrives late",
+              "top_k": 5
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [],
+        "evidence": [
+          {
+            "source_type": "rag",
+            "provenance": "SEG-SME",
+            "content": "Table caption:\nNo caption available\n\nTable semantic summary:\nThis table is a key-value service-level summary for the SME (Small and Medium Enterprise) customer segment, listing the commitments and terms that apply to that segment. It has two columns: the left column holds the attribute name (row label) and the right column holds the corresponding value. There are no column headers and no numeric time series; it is a single-record specification of segment service terms.\n\nRow categories and values:\n- Segment: SME\n- Segment owner: SME Desk Lead (the role responsible for the segment)\n- On-time commitment: 80% of delivered shipments per month (on-time delivery target, measured monthly against delivered shipments)\n- Cancellation ceiling: 13% (maximum permitted cancellation rate)\n- Service review: quarterly service review (review frequency is once per quarter)\n- Late compensation: INR 500 voucher per late shipment (compensation amount in Indian Rupees, a voucher issued for each late shipment)\n- Note: states that this is a synthetic test document with fictional terms and events, not issued by or affiliated with any carrier named in it\n\nKey relationships and terms: the on-time commitment (80% per month) and the cancellation ceiling (13%) are performance thresholds for shipments, and the late compensation (INR 500 voucher per late shipment) is the remedy triggered when a shipment misses the on-time commitment. The table is useful for queries about SME service level agreement (SLA) terms, on-time delivery percentage, shipment cancellation limits, late delivery compensation or vouchers, quarterly service reviews, SME desk ownership, and fictional or synthetic test documents."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "SEG-SME",
+            "content": "Customer Segment Playbook: SME\n\nAcme Freight Operations | Document ID: SEG-SME | Segment playbook\n\n1. Who is in this segment\n\nThe SME segment has 17 customers across Bengaluru, Chennai, Delhi, Hyderabad and Mumbai. Between 18 Apr 2026 to 15 Oct 2026 they booked 680 shipments (34.0% of all bookings) and generated INR 1,54,51,005 of freight revenue. Their on-time rate was 79.0% against the 80% commitment, and 11.9% of their bookings were cancelled.\n\n2. Service commitments\n\n- On-time commitment: 80% of delivered shipments each month.\n- First response on a late shipment: 4 business hours (POL-ESCALATION).\n- Compensation for late delivery: INR 500 voucher per late shipment.\n- Cancellation ceiling: 13% of bookings per quarter (POL-CANCELLATION).\n- Account governance: quarterly service review."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "POL-ESCALATION",
+            "content": "Table caption:\nTable 1: Escalation matrix by customer segment.\n\nTable semantic summary:\nTable 1: Escalation matrix by customer segment (customer support escalation and compensation policy).\n\nPurpose: Defines, for each customer segment, the time limit for first response to the customer, the role responsible for handling the case, the point and person to which the case is escalated if unresolved, and the compensation offered for service failures.\n\nColumns:\n- Segment: customer category (row labels): Enterprise, SME, Retail.\n- First response to customer: target time to first response: Enterprise 2 business hours; SME 4 business hours; Retail 1 business day.\n- Owner: role primarily responsible for the case: Enterprise: Key Account Manager; SME: SME Desk Lead; Retail: Retail Support Team.\n- Escalate to: escalation contact and trigger time: Enterprise: Head of Customer Operations after 24 h; SME: Customer Operations Manager after 48 h; Retail: Support Supervisor after 72 h.\n- Compensation: remedy for late or affected service: Enterprise: 5% of the affected shipment's freight; SME: INR 500 voucher per late shipment; Retail: none (refund of express upgrade only).\n\nKey relationships and trends:\n- Response and escalation times increase as segment service level decreases: Enterprise (fastest, 2 business hours response, escalation at 24 h) < SME (4 business hours, escalation at 48 h) < Retail (1 business day, escalation at 72 h). Note that Retail's first response is measured in business days, while the other segments use business hours.\n- Seniority of escalation target decreases with segment tier: Enterprise goes to Head of Customer Operations, SME to Customer Operations Manager, Retail to Support Supervisor.\n- Compensation is highest for Enterprise (percentage of freight, 5%), is a fixed voucher for SME (INR 500 per late shipment), and is absent for Retail (only refund of express upgrade).\n- Ownership moves from named account roles (Key Account Manager, SME Desk Lead) to a team (Retail Support Team) for Retail.\n\nSearchable terms: escalation matrix, customer segment, Enterprise, SME, Retail, first response time, business hours, business day, key account manager, SME desk lead, retail support team, escalation path, Head of Customer Operations, Customer Operations Manager, Support Supervisor, 24 h, 48 h, 72 h, compensation, 5% freight, INR 500 voucher, late shipment, express upgrade refund, service level, SLA, late delivery remedy."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "SEG-ENTERPRISE",
+            "content": "Table caption:\nNo caption available\n\nTable semantic summary:\nThis table is a two-column key-value summary of service-level terms for the \"Enterprise\" customer segment, listing the commitments and review cadence that apply to that segment. Column headers are not explicitly shown; the left column holds term labels and the right column holds the corresponding values.\n\nRow categories and values:\n- Segment: Enterprise\n- Segment owner: Key Account Manager (the role responsible for this segment)\n- On-time commitment: 85% of delivered shipments per month (on-time delivery target, measured monthly on delivered shipments)\n- Cancellation ceiling: 12% (maximum permitted cancellation rate)\n- Service review: monthly service review (review cadence is monthly)\n- Late compensation: 5% of the affected shipment's freight (compensation payable for late shipments, calculated as 5% of the freight charge on each affected shipment)\n- Note: States this is a synthetic test document with fictional terms and events, not issued by or affiliated with any carrier named in it.\n\nKey relationships: the 85% on-time commitment and 12% cancellation ceiling are the two performance thresholds for the Enterprise segment, both expressed monthly or per shipment volume. Late compensation is tied to individual affected shipments rather than the monthly aggregate. The Key Account Manager owns the segment and the monthly service review is the governance mechanism.\n\nSearchable terms: Enterprise segment, service level agreement (SLA) terms, key account manager, on-time delivery commitment, 85% on-time, cancellation ceiling 12%, monthly service review, late delivery compensation, 5% freight refund/credit, affected shipment freight, synthetic test document, fictional carrier terms."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "SEG-ENTERPRISE",
+            "content": "Customer Segment Playbook: Enterprise\n\nAcme Freight Operations | Document ID: SEG-ENTERPRISE | Segment playbook\n\n1. Who is in this segment\n\nThe Enterprise segment has 17 customers across Bengaluru, Chennai, Delhi, Hyderabad and Mumbai. Between 18 Apr 2026 to 15 Oct 2026 they booked 688 shipments (34.4% of all bookings) and generated INR 1,44,85,508 of freight revenue. Their on-time rate was 77.6% against the 85% commitment, and 14.4% of their bookings were cancelled.\n\n2. Service commitments\n\n- On-time commitment: 85% of delivered shipments each month.\n- First response on a late shipment: 2 business hours (POL-ESCALATION).\n- Compensation for late delivery: 5% of the affected shipment's freight.\n- Cancellation ceiling: 12% of bookings per quarter (POL-CANCELLATION).\n- Account governance: monthly service review."
+          }
+        ],
+        "answer": "For an SME customer, a late delivery earns an **INR 500 voucher per late shipment** [E1][E2][E3].\n\nRelated SME handling terms:\n- **First response:** within 4 business hours of a late shipment [E2][E3].\n- **Escalation:** if unresolved, the case goes to the Customer Operations Manager after 48 hours. The SME Desk Lead owns the case [E3].\n- **Service level:** the on-time commitment is 80% of delivered shipments each month [E1][E2].\n\nThe evidence does not state a payment process or any cap on vouchers. It also shows SME on-time performance at 79.0% for 18 Apr to 15 Oct 2026, below the 80% commitment [E2]. The documents are marked as synthetic test documents with fictional terms [E1].",
+        "citations": [
+          1,
+          2,
+          3,
+          2,
+          3,
+          3,
+          1,
+          2,
+          2,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 11.9,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "rag_fact_09_p",
+      "category": "rag_single_fact",
+      "query": "Is there an upper bound on how heavy one shipment can be?",
+      "passed": true,
+      "checks": {
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "rag.search_documents"
+        ],
+        "calls": [
+          {
+            "tool": "rag.search_documents",
+            "arguments": {
+              "query": "maximum weight limit for a single shipment",
+              "top_k": 5
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [],
+        "evidence": [
+          {
+            "source_type": "rag",
+            "provenance": "POL-WEIGHT-BANDS",
+            "content": "Policy: Weight Bands, Handling and Packaging\n\nAcme Freight Operations | Document ID: POL-WEIGHT-BANDS | Policy\n\n1. Weight bands\n\nRates in every carrier contract are set per weight band. The maximum weight for a single shipment is 1,000 kg; heavier consignments are split into several shipments.\n\n2. Mode guidance by band\n\n- Band A and B urgent shipments may use air (BlueDart Express).\n- Band C and D shipments should use road or rail; sea (Maersk Line coastal service) is allowed for Band D on Kochi, Kolkata and Ahmedabad lanes when the customer accepts the standard five-day promise.\n- Any Band D shipment needs a pre-booked dock slot at the origin hub (see HUB documents).\n\n3. Packaging and weight disputes"
+          },
+          {
+            "source_type": "rag",
+            "provenance": "POL-WEIGHT-BANDS",
+            "content": "Table caption:\nTable 1: Weight bands with handling rules, and actual shipments per band (18 Apr 2026 to 15 Oct 2026).\n\nTable semantic summary:\nThis table shows weight bands for freight shipments, with the handling rule required for each band, the number of shipments per band, the average freight charge, and the freight cost per kilogram. It covers shipments from 18 Apr 2026 to 15 Oct 2026, as stated in the caption.\n\n**Columns:** Band (A, B, C, D), Weight (kg range), Handling rule, Shipments (count), Avg freight (INR), Freight per kg (INR).\n\n**Rows and details:**\n- **Band A:** 0 to 250 kg. Manual handling by a single person, using a standard carton or bag. 490 shipments, average freight INR 25,712, freight per kg INR 202.55.\n- **Band B:** 250 to 500 kg. Two-person lift or pallet jack, with corner protection. 513 shipments, average freight INR 25,059, freight per kg INR 67.31.\n- **Band C:** 500 to 750 kg. Palletised, forklift at loading, stretch-wrapped. 500 shipments, average freight INR 25,556, freight per kg INR 41.00.\n- **Band D:** 750 to 1000 kg. Palletised and strapped, forklift and tail-lift vehicle, pre-booked dock slot. 497 shipments, average freight INR 24,518, freight per kg INR 28.04.\n\n**Key relationships and trends:**\n- Handling requirements escalate with weight: from manual single-person handling (Band A) to two-person lift or pallet jack (Band B), then palletising with forklift (Band C), and finally strapping, tail-lift vehicle and pre-booked dock slot (Band D).\n- Average freight per shipment stays in a narrow range, from INR 24,518 to INR 25,712, so it does not rise with weight. Freight per kg therefore falls steeply as weight band increases, from INR 202.55 (Band A) to INR 28.04 (Band D).\n- Shipment counts are similar across bands. Band B has the most (513) and Band A the fewest (490). Total shipments across the four bands sum to 2,000.\n- Highest average freight: Band A (INR 25,712). Lowest average freight: Band D (INR 24,518).\n\n**Search terms:** weight bands, freight per kg, shipments per band, average freight, handling rules, manual handling, pallet jack, forklift, tail-lift, palletised, stretch-wrapped, strapped, corner protection, dock slot, 0 to 250 kg, 250 to 500 kg, 500 to 750 kg, 750 to 1000 kg, INR, freight cost per kilogram, shipment volume by weight, 18 Apr 2026 to 15 Oct 2026."
+          }
+        ],
+        "answer": "Yes. The maximum weight for a single shipment is 1,000 kg. Heavier consignments must be split into several shipments [E1].\n\nThe weight band table matches this: Band D covers 750 to 1000 kg, the highest band [E2].",
+        "citations": [
+          1,
+          2
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 10.1,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "rag_fact_12_p",
+      "category": "rag_single_fact",
+      "query": "What's the latest I can book at the Mumbai hub and still get same-day pickup?",
+      "passed": true,
+      "checks": {
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "rag.search_documents",
+          "rag.list_sources",
+          "rag.search_documents"
+        ],
+        "calls": [
+          {
+            "tool": "rag.search_documents",
+            "arguments": {
+              "query": "Mumbai hub latest booking cutoff time for same-day pickup",
+              "top_k": 5
+            },
+            "ok": false,
+            "error_code": null
+          },
+          {
+            "tool": "rag.list_sources",
+            "arguments": {},
+            "ok": true,
+            "error_code": null
+          },
+          {
+            "tool": "rag.search_documents",
+            "arguments": {
+              "query": "latest booking cutoff time for same-day pickup",
+              "top_k": 5,
+              "filters": {
+                "source_file": "HUB-MUMBAI"
+              }
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [],
+        "evidence": [
+          {
+            "source_type": "rag",
+            "provenance": "HUB-MUMBAI",
+            "content": "Table caption:\nNo caption available\n\nTable semantic summary:\nThis table is a two-column key-value profile (no column headers; left column lists attribute labels, right column gives values) describing the \"Acme Mumbai origin hub,\" a logistics/freight facility located in the Bhiwandi warehousing cluster (Mumbai region, India). It serves as a quick reference sheet for the hub's operating parameters and ownership.\n\nRow categories and values:\n- Hub: Acme Mumbai origin hub\n- Location: Bhiwandi warehousing cluster\n- Operating hours: 24 hours (operates around the clock)\n- Booking cut-off: 19:00 IST for same-day pickup (bookings after 19:00 IST are not eligible for same-day pickup)\n- Dock doors: 22\n- Staff: 78 total, organized into three shifts covering 24-hour operation\n- Owner: Hub Manager, Mumbai\n- Note: States this is a synthetic test document with fictional terms and events, not issued by or affiliated with any carrier named in it.\n\nKey terms for retrieval: Acme Mumbai origin hub, Bhiwandi warehousing cluster, Mumbai hub, origin hub, 24-hour operations, booking cut-off, same-day pickup, 19:00 IST, dock doors (22), staff headcount (78), three shifts, hub manager, logistics facility, warehouse operating hours, pickup scheduling, synthetic test document.\n\nUseful for questions about: hub location, operating hours, pickup cut-off time, number of dock doors, staffing levels and shift structure, who owns or manages the hub, and whether the data is fictional/test data."
+          }
+        ],
+        "answer": "The latest you can book for same-day pickup at the Mumbai hub is **19:00 IST**. Bookings made after 19:00 IST are not eligible for same-day pickup [E1].\n\nThe hub operates 24 hours [E1]. The source is also labeled as a synthetic test document with fictional terms, so confirm the cut-off with the hub before relying on it [E1].",
+        "citations": [
+          1,
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 18.2,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "rag_fact_16_p",
+      "category": "rag_single_fact",
+      "query": "A damage claim is worth INR 3,00,000. Whose sign-off does it need?",
+      "passed": false,
+      "checks": {
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": false,
+          "reason": "no citations"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "rag.search_documents",
+          "rag.search_documents"
+        ],
+        "calls": [
+          {
+            "tool": "rag.search_documents",
+            "arguments": {
+              "query": "sign-off approval authority required for damage claim of INR 3,00,000",
+              "top_k": 5
+            },
+            "ok": true,
+            "error_code": null
+          },
+          {
+            "tool": "rag.search_documents",
+            "arguments": {
+              "query": "approval authority matrix for damage claim settlement amounts, sign-off required for INR 300,000 claim",
+              "top_k": 5
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [],
+        "evidence": [],
+        "answer": "I could not find an answer in the available sources.\n- rag: no relevant documents for 'sign-off approval authority required for damage claim of INR 3,00,000'\n- rag: no relevant documents for 'approval authority matrix for damage claim settlement amounts, sign-off required for INR 300,000 claim'\n\nNote: Searching again did not turn up anything new, so I stopped.",
+        "citations": [],
+        "clarification": null,
+        "errors": [
+          "rag: no relevant documents for 'sign-off approval authority required for damage claim of INR 3,00,000'",
+          "rag: no relevant documents for 'approval authority matrix for damage claim settlement amounts, sign-off required for INR 300,000 claim'"
+        ],
+        "limit_hit": "no_progress",
+        "seconds": 13.7,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "rag_multi_01_p",
+      "category": "rag_multi_doc",
+      "query": "Of all our carriers, which gives us the most time to report loss or damage, and how long is that?",
+      "passed": true,
+      "checks": {
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "rag.search_documents"
+        ],
+        "calls": [
+          {
+            "tool": "rag.search_documents",
+            "arguments": {
+              "query": "carrier time limit for reporting loss or damage claims",
+              "top_k": 10
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [],
+        "evidence": [
+          {
+            "source_type": "rag",
+            "provenance": "SLA-CONCOR",
+            "content": "5. Liability, claims and cancellations\n\n- Liability for loss or damage is limited to INR 180 per kg of the affected shipment, unless the shipper declared a higher value and paid the insurance surcharge.\n- Claims must be notified within 14 calendar days of delivery (or of the promised date for lost shipments), following POL-CLAIMS.\n- Cancellation fees charged to Acme follow the schedule in POL-CANCELLATION; the carrier cannot charge a fee for shipments cancelled more than 48 hours before pickup.\n- The carrier must set the control-tower status to 'delayed' within 6 hours of learning that a shipment will miss its promised date, and give a revised ETA."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "SLA-MAERSK",
+            "content": "5. Liability, claims and cancellations\n\n- Liability for loss or damage is limited to INR 150 per kg of the affected shipment, unless the shipper declared a higher value and paid the insurance surcharge.\n- Claims must be notified within 21 calendar days of delivery (or of the promised date for lost shipments), following POL-CLAIMS.\n- Cancellation fees charged to Acme follow the schedule in POL-CANCELLATION; the carrier cannot charge a fee for shipments cancelled more than 48 hours before pickup.\n- The carrier must set the control-tower status to 'delayed' within 6 hours of learning that a shipment will miss its promised date, and give a revised ETA."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "SLA-DELHIVERY",
+            "content": "5. Liability, claims and cancellations\n\n- Liability for loss or damage is limited to INR 250 per kg of the affected shipment, unless the shipper declared a higher value and paid the insurance surcharge.\n- Claims must be notified within 10 calendar days of delivery (or of the promised date for lost shipments), following POL-CLAIMS.\n- Cancellation fees charged to Acme follow the schedule in POL-CANCELLATION; the carrier cannot charge a fee for shipments cancelled more than 48 hours before pickup.\n- The carrier must set the control-tower status to 'delayed' within 6 hours of learning that a shipment will miss its promised date, and give a revised ETA."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "POL-CLAIMS",
+            "content": "Table caption:\nTable 1: Claim notice windows and liability limits by carrier (from the carrier agreements).\n\nTable semantic summary:\nTable 1 (claim notice windows and liability limits by carrier) lists five transport carriers across four modes of freight transport, with each carrier's claim notice window and liability limit per kilogram, as stated in the carrier agreements.\n\nColumns:\n- Carrier: carrier or logistics company name (BlueDart Express, Delhivery, Gati, Container Corp, Maersk Line).\n- Mode: transport mode (air, road, rail, sea).\n- Notice window: number of days within which a claim must be notified (7 days, 10 days, 10 days, 14 days, 21 days).\n- Liability limit: maximum carrier liability in Indian Rupees (INR) per kilogram (INR 450, INR 250, INR 250, INR 180, INR 150 per kg).\n\nRow details:\n- BlueDart Express: air mode; 7-day notice window; liability limit INR 450 per kg (shortest notice window and highest liability limit in the table).\n- Delhivery: road mode; 10-day notice window; liability limit INR 250 per kg.\n- Gati: road mode; 10-day notice window; liability limit INR 250 per kg (identical terms to Delhivery).\n- Container Corp: rail mode; 14-day notice window; liability limit INR 180 per kg.\n- Maersk Line: sea mode; 21-day notice window; liability limit INR 150 per kg (longest notice window and lowest liability limit in the table).\n\nKey relationships and trends:\n- Notice windows lengthen and liability limits fall across the modes in the order air \u2192 road \u2192 rail \u2192 sea (7, 10, 14, 21 days; INR 450, 250, 180, 150 per kg), with the two road carriers sharing the same values.\n- Faster modes (air) offer higher per-kg liability and shorter claim deadlines; slower sea freight has the longest claim window and the lowest per-kg liability.\n\nSearch terms: carrier claim notice period, time limit to file freight claim, liability cap per kg, INR per kilogram compensation limit, BlueDart Express air liability, Delhivery road notice days, Gati road carrier, Container Corp rail claims, Maersk Line sea freight liability, carrier agreement terms, cargo damage claim deadline, goods loss compensation per kg."
+          }
+        ],
+        "answer": "**Maersk gives the most time: 21 calendar days** to notify a claim for loss or damage. The Maersk SLA states this, counting from delivery (or from the promised date for lost shipments) [E2]. The claims table gives the same 21-day window for Maersk Line and calls it the longest in the table [E4].\n\nFor comparison, the other carriers' windows are:\n- Container Corp: 14 days [E1][E4]\n- Delhivery: 10 days [E3][E4]\n- Gati: 10 days [E4]\n- BlueDart Express: 7 days [E4]\n\nBlueDart and Gati appear only in the summary table [E4], so I could not check them against their own agreements.",
+        "citations": [
+          2,
+          4,
+          1,
+          4,
+          3,
+          4,
+          4,
+          4,
+          4
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 14.0,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "rag_multi_03_p",
+      "category": "rag_multi_doc",
+      "query": "Which customer segment is allowed the fewest cancellations, and what is the limit?",
+      "passed": true,
+      "checks": {
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "rag.search_documents"
+        ],
+        "calls": [
+          {
+            "tool": "rag.search_documents",
+            "arguments": {
+              "query": "cancellation limit allowed per customer segment",
+              "top_k": 10
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [],
+        "evidence": [
+          {
+            "source_type": "rag",
+            "provenance": "POL-CANCELLATION",
+            "content": "Table caption:\nTable 2: Cancellation rate by segment, shipments booked 18 Apr 2026 to 15 Oct 2026.\n\nTable semantic summary:\nThis table reports cancellation rates by customer segment (Enterprise, SME, Retail) against a per-segment cancellation ceiling, and flags whether each segment is above or within its ceiling. The associated caption places the bookings in the period 18 Apr 2026 to 15 Oct 2026.\n\nColumns:\n- **Segment**: customer segment (row category): Enterprise, SME, Retail.\n- **Ceiling**: maximum permitted cancellation rate for the segment, as a percentage: Enterprise 12%, SME 13%, Retail 15%.\n- **Bookings**: number of bookings (shipments) per segment: Enterprise 688, SME 680, Retail 632.\n- **Cancelled**: number of cancelled bookings: Enterprise 99, SME 81, Retail 83.\n- **Cancellation rate**: cancelled divided by bookings, as a percentage: Enterprise 14.4%, SME 11.9%, Retail 13.1%.\n- **Status**: compliance against ceiling: Enterprise \"above ceiling\"; SME and Retail \"within ceiling\".\n\nKey findings:\n- Enterprise is the only segment above its ceiling: 14.4% actual vs 12% ceiling, about 2.4 percentage points over. It also has the most bookings (688) and the most cancellations (99).\n- SME is within its 13% ceiling at 11.9%, about 1.1 points below.\n- Retail is within its 15% ceiling at 13.1%, about 1.9 points below. It has the highest ceiling but a higher rate than SME.\n- Derived total across the three segments: 2,000 bookings, 263 cancellations, an overall rate of about 13.2%.\n\nSearchable terms: cancellation rate, cancellation ceiling, threshold, booking cancellations, shipments booked, Enterprise segment above ceiling, SME within ceiling, Retail within ceiling, segment compliance, bookings vs cancelled by segment, 14.4%, 11.9%, 13.1%, 12%, 13%, 15%."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "QBR-2026-Q3",
+            "content": "Table caption:\nNo caption available\n\nTable semantic summary:\nThis table reports Q3 service performance against commitments for three customer segments: Enterprise, SME, and Retail. For each segment it compares the Q3 on-time rate with a committed on-time target and states whether the commitment was met or missed. It also reports the Q3 cancellation rate alongside a cancellation ceiling (maximum allowed rate).\n\nColumns:\n- Segment: row categories Enterprise, SME (small and medium enterprises), Retail.\n- Q3 on-time: actual Q3 on-time percentage.\n- Commitment: target on-time percentage.\n- Result: outcome of the on-time commitment, \"missed\" or \"met\".\n- Q3 cancellation rate: actual Q3 cancellation percentage.\n- Ceiling: maximum permitted cancellation percentage.\n\nRow values:\n- Enterprise: Q3 on-time 78.1%, commitment 85%, result missed (below target by 6.9 percentage points); Q3 cancellation rate 14.9%, ceiling 12% (exceeds ceiling by 2.9 points).\n- SME: Q3 on-time 77.7%, commitment 80%, result missed (below target by 2.3 points); Q3 cancellation rate 12.2%, ceiling 13% (within ceiling by 0.8 points).\n- Retail: Q3 on-time 81.1%, commitment 78%, result met (above target by 3.1 points); Q3 cancellation rate 12.5%, ceiling 15% (within ceiling by 2.5 points).\n\nKey findings: Enterprise is the only segment that missed both its on-time commitment and its cancellation ceiling. SME missed its on-time commitment but stayed within its cancellation ceiling. Retail is the only segment that met its on-time commitment, and it also stayed within its cancellation ceiling. Enterprise has the lowest on-time performance relative to its commitment and the highest cancellation rate.\n\nKeywords: Q3 on-time performance, on-time commitment, service level target, met or missed, cancellation rate, cancellation ceiling, Enterprise, SME, Retail, segment performance, quarterly service results."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "SEG-SME",
+            "content": "Table caption:\nNo caption available\n\nTable semantic summary:\nThis table is a key-value service-level summary for the SME (Small and Medium Enterprise) customer segment, listing the commitments and terms that apply to that segment. It has two columns: the left column holds the attribute name (row label) and the right column holds the corresponding value. There are no column headers and no numeric time series; it is a single-record specification of segment service terms.\n\nRow categories and values:\n- Segment: SME\n- Segment owner: SME Desk Lead (the role responsible for the segment)\n- On-time commitment: 80% of delivered shipments per month (on-time delivery target, measured monthly against delivered shipments)\n- Cancellation ceiling: 13% (maximum permitted cancellation rate)\n- Service review: quarterly service review (review frequency is once per quarter)\n- Late compensation: INR 500 voucher per late shipment (compensation amount in Indian Rupees, a voucher issued for each late shipment)\n- Note: states that this is a synthetic test document with fictional terms and events, not issued by or affiliated with any carrier named in it\n\nKey relationships and terms: the on-time commitment (80% per month) and the cancellation ceiling (13%) are performance thresholds for shipments, and the late compensation (INR 500 voucher per late shipment) is the remedy triggered when a shipment misses the on-time commitment. The table is useful for queries about SME service level agreement (SLA) terms, on-time delivery percentage, shipment cancellation limits, late delivery compensation or vouchers, quarterly service reviews, SME desk ownership, and fictional or synthetic test documents."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "POL-CANCELLATION",
+            "content": "Policy: Shipment Cancellations and Fees\n\nAcme Freight Operations | Document ID: POL-CANCELLATION | Policy\n\n1. When a shipment can be cancelled\n\nA customer can cancel a booked shipment in the portal until the carrier confirms pickup. After pickup a cancellation becomes a return-to-origin request. Cancelled shipments stay in the records with status 'cancelled'; they are excluded from freight revenue and from on-time measurement.\n\n2. Cancellation limits by segment\n\nEach segment has a cancellation-rate ceiling (cancelled shipments as a share of all bookings in a quarter). A customer above the ceiling for two quarters is moved to prepaid booking."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "SEG-ENTERPRISE",
+            "content": "Customer Segment Playbook: Enterprise\n\nAcme Freight Operations | Document ID: SEG-ENTERPRISE | Segment playbook\n\n1. Who is in this segment\n\nThe Enterprise segment has 17 customers across Bengaluru, Chennai, Delhi, Hyderabad and Mumbai. Between 18 Apr 2026 to 15 Oct 2026 they booked 688 shipments (34.4% of all bookings) and generated INR 1,44,85,508 of freight revenue. Their on-time rate was 77.6% against the 85% commitment, and 14.4% of their bookings were cancelled.\n\n2. Service commitments\n\n- On-time commitment: 85% of delivered shipments each month.\n- First response on a late shipment: 2 business hours (POL-ESCALATION).\n- Compensation for late delivery: 5% of the affected shipment's freight.\n- Cancellation ceiling: 12% of bookings per quarter (POL-CANCELLATION).\n- Account governance: monthly service review."
+          }
+        ],
+        "answer": "**Enterprise has the fewest cancellations allowed, at a 12% cancellation-rate ceiling.** SME is allowed 13% [E1][E3], and Retail is allowed 15% [E1]. The Enterprise ceiling is confirmed in the segment playbook [E5] and the Q3 review [E2].\n\nThe ceiling is a percentage of bookings, not a fixed count. The policy measures it per quarter [E4][E5]. Enterprise is currently over its limit at 14.4% [E1][E5]. The policy says a customer above the ceiling for two quarters is moved to prepaid booking [E4].",
+        "citations": [
+          1,
+          3,
+          1,
+          5,
+          2,
+          4,
+          5,
+          1,
+          5,
+          4
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 10.7,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_metric_01_p",
+      "category": "sql_metric",
+      "query": "How much did we bill in freight during September 2026?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.get_metric"
+        ],
+        "calls": [
+          {
+            "tool": "sql.get_metric",
+            "arguments": {
+              "metric": "freight_revenue",
+              "start_date": "2026-09-01",
+              "end_date": "2026-10-01"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [
+          {
+            "columns": [
+              "freight_revenue"
+            ],
+            "rows": [
+              [
+                "6763059.55"
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "metric=freight_revenue params=[\"2026-09-01\", \"2026-10-01\", null, null, null]",
+            "content": "freight_revenue (INR): Total freight charged (INR) for shipments booked in the window. Excludes cancelled shipments.\nfreight_revenue\n6763059.55"
+          }
+        ],
+        "answer": "Freight charged for September 2026 was **INR 6,763,059.55** [E1].\n\nThis is the total freight charged for shipments booked between 2026-09-01 and 2026-10-01, excluding cancelled shipments [E1]. It is based on booking date, not invoice or billing date, so it may differ from what was invoiced in September. The query had no customer, lane, or other filters, so it covers all shipments in the window [E1].",
+        "citations": [
+          1,
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 8.1,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_metric_03_p",
+      "category": "sql_metric",
+      "query": "Of the September 2026 bookings, how many ended up called off?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.get_metric"
+        ],
+        "calls": [
+          {
+            "tool": "sql.get_metric",
+            "arguments": {
+              "metric": "cancelled_shipments",
+              "start_date": "2026-09-01",
+              "end_date": "2026-10-01"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [
+          {
+            "columns": [
+              "cancelled_shipments"
+            ],
+            "rows": [
+              [
+                48
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "metric=cancelled_shipments params=[\"2026-09-01\", \"2026-10-01\", null, null, null]",
+            "content": "cancelled_shipments (shipments): Number of shipments booked in the window that are now cancelled.\ncancelled_shipments\n48"
+          }
+        ],
+        "answer": "**48 September 2026 bookings are now cancelled** [E1].\n\nThe metric counts shipments booked in the 2026-09-01 to 2026-10-01 window that are now cancelled [E1]. The query had no other filters, so this is the total for that window.",
+        "citations": [
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 7.0,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_metric_06_p",
+      "category": "sql_metric",
+      "query": "How many September 2026 bookings missed their promised date?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.get_metric",
+          "sql.execute_readonly_sql"
+        ],
+        "calls": [
+          {
+            "tool": "sql.get_metric",
+            "arguments": {
+              "metric": "late_shipments",
+              "start_date": "2026-09-01",
+              "end_date": "2026-10-01"
+            },
+            "ok": true,
+            "error_code": null
+          },
+          {
+            "tool": "sql.execute_readonly_sql",
+            "arguments": {
+              "sql": "SELECT COUNT(*) AS late_bookings FROM logistics.shipments s WHERE s.booked_at >= TIMESTAMPTZ '2026-09-01 00:00:00+05:30' AND s.booked_at < TIMESTAMPTZ '2026-10-01 00:00:00+05:30' AND s.status <> 'cancelled' AND ((s.delivered_at IS NOT NULL AND (s.delivered_at AT TIME ZONE 'Asia/Kolkata')::date > s.promised_date) OR (s.delivered_at IS NULL AND s.promised_date < DATE '2026-12-05'))"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [
+          "SELECT COUNT(*) AS late_bookings FROM logistics.shipments s WHERE s.booked_at >= TIMESTAMPTZ '2026-09-01 00:00:00+05:30' AND s.booked_at < TIMESTAMPTZ '2026-10-01 00:00:00+05:30' AND s.status <> 'cancelled' AND ((s.delivered_at IS NOT NULL AND (s.delivered_at AT TIME ZONE 'Asia/Kolkata')::date > s.promised_date) OR (s.delivered_at IS NULL AND s.promised_date < DATE '2026-12-05'))"
+        ],
+        "results": [
+          {
+            "columns": [
+              "late_shipments"
+            ],
+            "rows": [
+              [
+                116
+              ]
+            ]
+          },
+          {
+            "columns": [
+              "late_bookings"
+            ],
+            "rows": [
+              [
+                116
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "metric=late_shipments params=[\"2026-09-01\", \"2026-10-01\", null, null, null, null]",
+            "content": "late_shipments (shipments): Shipments that missed their promised date: delivered after it, or still undelivered with the promised date before as_of. Excludes cancelled shipments. Ignores the manual 'delayed' status flag, which is not the same as late.\nlate_shipments\n116"
+          },
+          {
+            "source_type": "sql",
+            "provenance": "SELECT COUNT(*) AS late_bookings FROM logistics.shipments s WHERE s.booked_at >= TIMESTAMPTZ '2026-09-01 00:00:00+05:30' AND s.booked_at < TIMESTAMPTZ '2026-10-01 00:00:00+05:30' AND s.status <> 'cancelled' AND ((s.delivered_at IS NOT NULL AND (s.delivered_at AT TIME ZONE 'Asia/Kolkata')::date > s.promised_date) OR (s.delivered_at IS NULL AND s.promised_date < DATE '2026-12-05'))",
+            "content": "late_bookings\n116"
+          }
+        ],
+        "answer": "**116 September 2026 bookings missed their promised date.** Both sources agree: the `late_shipments` metric returned 116 [E1], and a direct query counting late bookings booked in September 2026 (IST) also returned 116 [E2].\n\nCaveat: the direct query treats undelivered shipments as late only if their promised date is before a hardcoded cutoff of 2026-12-05 [E2]. The metric's definition uses an as-of date [E1], and the evidence doesn't show which date the metric used, so the match may depend on that cutoff.",
+        "citations": [
+          1,
+          2,
+          2,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 26.4,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_metric_07_p",
+      "category": "sql_metric",
+      "query": "How many customers were active with us in the third quarter of 2026?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.get_metric"
+        ],
+        "calls": [
+          {
+            "tool": "sql.get_metric",
+            "arguments": {
+              "metric": "active_customers",
+              "start_date": "2026-07-01",
+              "end_date": "2026-10-01"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [
+          {
+            "columns": [
+              "active_customers"
+            ],
+            "rows": [
+              [
+                50
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "metric=active_customers params=[\"2026-07-01\", \"2026-10-01\", null, null, null]",
+            "content": "active_customers (customers): Distinct customers with at least one non-cancelled shipment booked in the window.\nactive_customers\n50"
+          }
+        ],
+        "answer": "**50 customers** were active in Q3 2026 [E1].\n\nThe query used the window 2026-07-01 to 2026-10-01 [E1]. \"Active\" is defined as distinct customers with at least one non-cancelled shipment booked in that window [E1]. The window end is exclusive, so it covers July through September.",
+        "citations": [
+          1,
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 6.9,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_metric_08_p",
+      "category": "sql_metric",
+      "query": "Split September 2026 freight revenue across carriers.",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.get_metric"
+        ],
+        "calls": [
+          {
+            "tool": "sql.get_metric",
+            "arguments": {
+              "metric": "freight_revenue",
+              "start_date": "2026-09-01",
+              "end_date": "2026-10-01",
+              "group_by": "carrier"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [
+          {
+            "columns": [
+              "carrier",
+              "freight_revenue"
+            ],
+            "rows": [
+              [
+                "BlueDart Express",
+                "1394217.22"
+              ],
+              [
+                "Container Corp",
+                "1223729.12"
+              ],
+              [
+                "Delhivery",
+                "1449096.98"
+              ],
+              [
+                "Gati",
+                "1456608.50"
+              ],
+              [
+                "Maersk Line",
+                "1239407.73"
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "metric=freight_revenue params=[\"2026-09-01\", \"2026-10-01\", null, null, null]",
+            "content": "freight_revenue (INR): Total freight charged (INR) for shipments booked in the window. Excludes cancelled shipments.\ncarrier | freight_revenue\nBlueDart Express | 1394217.22\nContainer Corp | 1223729.12\nDelhivery | 1449096.98\nGati | 1456608.50\nMaersk Line | 1239407.73"
+          }
+        ],
+        "answer": "**September 2026 freight revenue by carrier (INR), total \u20b96,763,059.55**\n\n| Carrier | Freight revenue (INR) | Share of total |\n|---|---|---|\n| Gati | 1,456,608.50 | ~21.5% |\n| Delhivery | 1,449,096.98 | ~21.4% |\n| BlueDart Express | 1,394,217.22 | ~20.6% |\n| Maersk Line | 1,239,407.73 | ~18.3% |\n| Container Corp | 1,223,729.12 | ~18.1% |\n\nSource: [E1]. The total and shares are my calculations from those figures. Freight is total charged for shipments booked in the window, and cancelled shipments are excluded [E1]. The shares sum to about 100.0% because of rounding.",
+        "citations": [
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 8.2,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_metric_10_p",
+      "category": "sql_metric",
+      "query": "Give me monthly freight revenue for Q3 2026.",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.get_metric"
+        ],
+        "calls": [
+          {
+            "tool": "sql.get_metric",
+            "arguments": {
+              "metric": "freight_revenue",
+              "start_date": "2026-07-01",
+              "end_date": "2026-10-01",
+              "group_by": "month"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [
+          {
+            "columns": [
+              "month",
+              "freight_revenue"
+            ],
+            "rows": [
+              [
+                "2026-07",
+                "7253847.62"
+              ],
+              [
+                "2026-08",
+                "7465854.46"
+              ],
+              [
+                "2026-09",
+                "6763059.55"
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "metric=freight_revenue params=[\"2026-07-01\", \"2026-10-01\", null, null, null]",
+            "content": "freight_revenue (INR): Total freight charged (INR) for shipments booked in the window. Excludes cancelled shipments.\nmonth | freight_revenue\n2026-07 | 7253847.62\n2026-08 | 7465854.46\n2026-09 | 6763059.55"
+          }
+        ],
+        "answer": "Monthly freight revenue for Q3 2026, in INR [E1]:\n\n- **July 2026:** 7,253,847.62\n- **August 2026:** 7,465,854.46\n- **September 2026:** 6,763,059.55\n\nThe quarter total is 21,482,761.63 INR, which I calculated by adding the three months. The figures are total freight charged for shipments booked in the window and exclude cancelled shipments [E1].",
+        "citations": [
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 7.9,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_metric_16_p",
+      "category": "sql_metric",
+      "query": "What share of road shipments arrived on time in July 2026?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.get_metric"
+        ],
+        "calls": [
+          {
+            "tool": "sql.get_metric",
+            "arguments": {
+              "metric": "on_time_rate",
+              "start_date": "2026-07-01",
+              "end_date": "2026-08-01",
+              "filters": {
+                "mode": "road"
+              }
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [
+          {
+            "columns": [
+              "on_time_rate"
+            ],
+            "rows": [
+              [
+                "0.7333"
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "metric=on_time_rate params=[\"2026-07-01\", \"2026-08-01\", \"road\", null, null] filters={\"mode\": \"road\"}",
+            "content": "on_time_rate (ratio 0-1): Share of DELIVERED shipments delivered on or before the promised date (IST calendar day). A ratio between 0 and 1. Shipments not yet delivered and cancelled ones are not counted.\non_time_rate\n0.7333"
+          }
+        ],
+        "answer": "About 73.3% of road shipments arrived on time in July 2026, based on a ratio of 0.7333 [E1]. The metric counts only delivered shipments, meeting the promised date on or before the IST calendar day. Shipments not yet delivered and cancelled ones are excluded [E1].",
+        "citations": [
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 6.3,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_metric_17_p",
+      "category": "sql_metric",
+      "query": "How many bookings did BlueDart Express get from us in October 2026?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.get_metric"
+        ],
+        "calls": [
+          {
+            "tool": "sql.get_metric",
+            "arguments": {
+              "metric": "shipment_count",
+              "start_date": "2026-10-01",
+              "end_date": "2026-11-01",
+              "filters": {
+                "carrier": "BlueDart Express"
+              }
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [
+          {
+            "columns": [
+              "shipment_count"
+            ],
+            "rows": [
+              [
+                28
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "metric=shipment_count params=[\"2026-10-01\", \"2026-11-01\", null, \"BlueDart Express\", null] filters={\"carrier\": \"BlueDart Express\"}",
+            "content": "shipment_count (shipments): Number of shipments, counting every booking. Includes cancelled shipments.\nshipment_count\n28"
+          }
+        ],
+        "answer": "BlueDart Express received **28 bookings** from you in October 2026 [E1].\n\nThe count covers shipments dated 1 to 31 October 2026 for that carrier. The metric counts every booking, including cancelled shipments, so the figure may include cancellations [E1].",
+        "citations": [
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 8.6,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_filter_01_p",
+      "category": "sql_simple_filter",
+      "query": "How many shipments are in transit?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.execute_readonly_sql"
+        ],
+        "calls": [
+          {
+            "tool": "sql.execute_readonly_sql",
+            "arguments": {
+              "sql": "SELECT COUNT(*) AS in_transit_shipments FROM logistics.shipments WHERE status = 'in_transit'"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [
+          "SELECT COUNT(*) AS in_transit_shipments FROM logistics.shipments WHERE status = 'in_transit'"
+        ],
+        "results": [
+          {
+            "columns": [
+              "in_transit_shipments"
+            ],
+            "rows": [
+              [
+                21
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "SELECT COUNT(*) AS in_transit_shipments FROM logistics.shipments WHERE status = 'in_transit'",
+            "content": "in_transit_shipments\n21"
+          }
+        ],
+        "answer": "There are 21 shipments in transit [E1]. This comes from a count of shipments whose status is `in_transit` in the logistics shipments table [E1].",
+        "citations": [
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 8.4,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_filter_02_p",
+      "category": "sql_simple_filter",
+      "query": "Count the shipments heavier than 750 kg.",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.execute_readonly_sql"
+        ],
+        "calls": [
+          {
+            "tool": "sql.execute_readonly_sql",
+            "arguments": {
+              "sql": "SELECT COUNT(*) AS shipment_count FROM logistics.shipments WHERE weight_kg > 750"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [
+          "SELECT COUNT(*) AS shipment_count FROM logistics.shipments WHERE weight_kg > 750"
+        ],
+        "results": [
+          {
+            "columns": [
+              "shipment_count"
+            ],
+            "rows": [
+              [
+                497
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "SELECT COUNT(*) AS shipment_count FROM logistics.shipments WHERE weight_kg > 750",
+            "content": "shipment_count\n497"
+          }
+        ],
+        "answer": "There are 497 shipments heavier than 750 kg [E1]. The query counted rows where weight_kg is strictly greater than 750, so shipments exactly at 750 kg are excluded.",
+        "citations": [
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 7.3,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_filter_03_p",
+      "category": "sql_simple_filter",
+      "query": "How many shipments have gone to Kochi?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.execute_readonly_sql"
+        ],
+        "calls": [
+          {
+            "tool": "sql.execute_readonly_sql",
+            "arguments": {
+              "sql": "SELECT COUNT(*) AS shipment_count FROM logistics.shipments WHERE dest_city = 'Kochi'"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [
+          "SELECT COUNT(*) AS shipment_count FROM logistics.shipments WHERE dest_city = 'Kochi'"
+        ],
+        "results": [
+          {
+            "columns": [
+              "shipment_count"
+            ],
+            "rows": [
+              [
+                404
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "SELECT COUNT(*) AS shipment_count FROM logistics.shipments WHERE dest_city = 'Kochi'",
+            "content": "shipment_count\n404"
+          }
+        ],
+        "answer": "According to the database query, 404 shipments have a destination city of Kochi [E1].\n\nThis count comes from filtering shipments where dest_city equals 'Kochi' exactly, so it would not include any records with different spellings or formatting of the city name. The evidence does not show whether such variants exist.",
+        "citations": [
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 9.0,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_filter_04_p",
+      "category": "sql_simple_filter",
+      "query": "How many road carriers do we work with?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.execute_readonly_sql"
+        ],
+        "calls": [
+          {
+            "tool": "sql.execute_readonly_sql",
+            "arguments": {
+              "sql": "SELECT COUNT(DISTINCT carrier_id) AS road_carrier_count FROM logistics.carriers WHERE mode = 'road'"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [
+          "SELECT COUNT(DISTINCT carrier_id) AS road_carrier_count FROM logistics.carriers WHERE mode = 'road'"
+        ],
+        "results": [
+          {
+            "columns": [
+              "road_carrier_count"
+            ],
+            "rows": [
+              [
+                2
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "SELECT COUNT(DISTINCT carrier_id) AS road_carrier_count FROM logistics.carriers WHERE mode = 'road'",
+            "content": "road_carrier_count\n2"
+          }
+        ],
+        "answer": "You work with **2** road carriers [E1]. This is the count of distinct carrier IDs in the carriers table with mode = 'road' [E1].",
+        "citations": [
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 10.0,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_filter_05_p",
+      "category": "sql_simple_filter",
+      "query": "How many enterprise customers do we have?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.execute_readonly_sql"
+        ],
+        "calls": [
+          {
+            "tool": "sql.execute_readonly_sql",
+            "arguments": {
+              "sql": "SELECT COUNT(*) AS enterprise_customers FROM logistics.customers WHERE segment = 'enterprise'"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [
+          "SELECT COUNT(*) AS enterprise_customers FROM logistics.customers WHERE segment = 'enterprise'"
+        ],
+        "results": [
+          {
+            "columns": [
+              "enterprise_customers"
+            ],
+            "rows": [
+              [
+                17
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "SELECT COUNT(*) AS enterprise_customers FROM logistics.customers WHERE segment = 'enterprise'",
+            "content": "enterprise_customers\n17"
+          }
+        ],
+        "answer": "You have **17** enterprise customers. This is the count of rows in `logistics.customers` where `segment = 'enterprise'` [E1].",
+        "citations": [
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 15.5,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_join_01_p",
+      "category": "sql_join_groupby",
+      "query": "Which origin cities send the most shipments? Give the count for each.",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.execute_readonly_sql"
+        ],
+        "calls": [
+          {
+            "tool": "sql.execute_readonly_sql",
+            "arguments": {
+              "sql": "SELECT origin_city, COUNT(*) AS shipment_count FROM logistics.shipments GROUP BY origin_city ORDER BY shipment_count DESC, origin_city"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [
+          "SELECT origin_city, COUNT(*) AS shipment_count FROM logistics.shipments GROUP BY origin_city ORDER BY shipment_count DESC, origin_city"
+        ],
+        "results": [
+          {
+            "columns": [
+              "origin_city",
+              "shipment_count"
+            ],
+            "rows": [
+              [
+                "Chennai",
+                420
+              ],
+              [
+                "Delhi",
+                402
+              ],
+              [
+                "Mumbai",
+                398
+              ],
+              [
+                "Hyderabad",
+                392
+              ],
+              [
+                "Bengaluru",
+                388
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "SELECT origin_city, COUNT(*) AS shipment_count FROM logistics.shipments GROUP BY origin_city ORDER BY shipment_count DESC, origin_city",
+            "content": "origin_city | shipment_count\nChennai | 420\nDelhi | 402\nMumbai | 398\nHyderabad | 392\nBengaluru | 388"
+          }
+        ],
+        "answer": "The origin cities with the most shipments, from highest to lowest, are:\n\n1. Chennai: 420 [E1]\n2. Delhi: 402 [E1]\n3. Mumbai: 398 [E1]\n4. Hyderabad: 392 [E1]\n5. Bengaluru: 388 [E1]",
+        "citations": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 11.5,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_join_02_p",
+      "category": "sql_join_groupby",
+      "query": "How many shipments has each carrier handled?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.get_metric"
+        ],
+        "calls": [
+          {
+            "tool": "sql.get_metric",
+            "arguments": {
+              "metric": "shipment_count",
+              "group_by": "carrier"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [
+          {
+            "columns": [
+              "carrier",
+              "shipment_count"
+            ],
+            "rows": [
+              [
+                "BlueDart Express",
+                384
+              ],
+              [
+                "Container Corp",
+                397
+              ],
+              [
+                "Delhivery",
+                419
+              ],
+              [
+                "Gati",
+                405
+              ],
+              [
+                "Maersk Line",
+                395
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "metric=shipment_count params=[null, null, null, null, null]",
+            "content": "shipment_count (shipments): Number of shipments, counting every booking. Includes cancelled shipments.\ncarrier | shipment_count\nBlueDart Express | 384\nContainer Corp | 397\nDelhivery | 419\nGati | 405\nMaersk Line | 395"
+          }
+        ],
+        "answer": "Shipment counts by carrier, including cancelled shipments [E1]:\n\n- Delhivery: 419\n- Gati: 405\n- Container Corp: 397\n- Maersk Line: 395\n- BlueDart Express: 384\n\nThese totals count every booking, including cancelled shipments, so they may overstate the shipments each carrier actually carried [E1]. The evidence does not give a count that excludes cancellations.",
+        "citations": [
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 7.0,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_join_04_p",
+      "category": "sql_join_groupby",
+      "query": "Show shipment counts per customer segment.",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.get_metric"
+        ],
+        "calls": [
+          {
+            "tool": "sql.get_metric",
+            "arguments": {
+              "metric": "shipment_count",
+              "group_by": "segment"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [
+          {
+            "columns": [
+              "segment",
+              "shipment_count"
+            ],
+            "rows": [
+              [
+                "enterprise",
+                688
+              ],
+              [
+                "retail",
+                632
+              ],
+              [
+                "sme",
+                680
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "metric=shipment_count params=[null, null, null, null, null]",
+            "content": "shipment_count (shipments): Number of shipments, counting every booking. Includes cancelled shipments.\nsegment | shipment_count\nenterprise | 688\nretail | 632\nsme | 680"
+          }
+        ],
+        "answer": "Shipment counts per customer segment, from [E1]:\n\n- Enterprise: 688\n- Retail: 632\n- SME: 680\n\nThe metric counts every booking, including cancelled shipments [E1]. The evidence does not say whether any filters or date ranges were applied, so these are the totals as returned by the query.",
+        "citations": [
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 6.2,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_join_06_p",
+      "category": "sql_join_groupby",
+      "query": "How many shipments has each transport mode carried?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.get_metric",
+          "sql.execute_readonly_sql"
+        ],
+        "calls": [
+          {
+            "tool": "sql.get_metric",
+            "arguments": {
+              "metric": "shipment_count",
+              "group_by": "mode"
+            },
+            "ok": true,
+            "error_code": null
+          },
+          {
+            "tool": "sql.execute_readonly_sql",
+            "arguments": {
+              "sql": "SELECT c.mode, COUNT(*) AS shipments FROM logistics.shipments s JOIN logistics.carriers c ON c.carrier_id = s.carrier_id WHERE s.status <> 'cancelled' GROUP BY c.mode ORDER BY c.mode"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [
+          "SELECT c.mode, COUNT(*) AS shipments FROM logistics.shipments s JOIN logistics.carriers c ON c.carrier_id = s.carrier_id WHERE s.status <> 'cancelled' GROUP BY c.mode ORDER BY c.mode"
+        ],
+        "results": [
+          {
+            "columns": [
+              "mode",
+              "shipment_count"
+            ],
+            "rows": [
+              [
+                "air",
+                384
+              ],
+              [
+                "rail",
+                397
+              ],
+              [
+                "road",
+                824
+              ],
+              [
+                "sea",
+                395
+              ]
+            ]
+          },
+          {
+            "columns": [
+              "mode",
+              "shipments"
+            ],
+            "rows": [
+              [
+                "air",
+                328
+              ],
+              [
+                "rail",
+                355
+              ],
+              [
+                "road",
+                705
+              ],
+              [
+                "sea",
+                349
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "metric=shipment_count params=[null, null, null, null, null]",
+            "content": "shipment_count (shipments): Number of shipments, counting every booking. Includes cancelled shipments.\nmode | shipment_count\nair | 384\nrail | 397\nroad | 824\nsea | 395"
+          },
+          {
+            "source_type": "sql",
+            "provenance": "SELECT c.mode, COUNT(*) AS shipments FROM logistics.shipments s JOIN logistics.carriers c ON c.carrier_id = s.carrier_id WHERE s.status <> 'cancelled' GROUP BY c.mode ORDER BY c.mode",
+            "content": "mode | shipments\nair | 328\nrail | 355\nroad | 705\nsea | 349"
+          }
+        ],
+        "answer": "Two figures are available, and they differ because one includes cancelled shipments.\n\n**Shipments carried (excluding cancelled):** air 328, rail 355, road 705, sea 349 [E2]\n\n**All bookings (including cancelled):** air 384, rail 397, road 824, sea 395 [E1]\n\nSince the question asks about shipments actually carried, the first set is the better answer. The second set counts every booking, including cancelled ones [E1].",
+        "citations": [
+          2,
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 18.9,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_date_01_p",
+      "category": "sql_date_range",
+      "query": "How many shipments did we book in the first week of October 2026?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.get_metric"
+        ],
+        "calls": [
+          {
+            "tool": "sql.get_metric",
+            "arguments": {
+              "metric": "shipment_count",
+              "start_date": "2026-10-01",
+              "end_date": "2026-10-08"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [
+          {
+            "columns": [
+              "shipment_count"
+            ],
+            "rows": [
+              [
+                65
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "metric=shipment_count params=[\"2026-10-01\", \"2026-10-08\", null, null, null]",
+            "content": "shipment_count (shipments): Number of shipments, counting every booking. Includes cancelled shipments.\nshipment_count\n65"
+          }
+        ],
+        "answer": "**65 shipments** were booked in the first week of October 2026 [E1].\n\nThe metric counts every booking, including cancelled shipments [E1]. The query ran from 2026-10-01 to 2026-10-08 [E1]. The evidence doesn't say whether the end date is inclusive, so if it is, the count would cover eight days rather than seven.",
+        "citations": [
+          1,
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 8.8,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_date_05_p",
+      "category": "sql_date_range",
+      "query": "How many Pune-bound shipments were booked in the third quarter of 2026?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.execute_readonly_sql"
+        ],
+        "calls": [
+          {
+            "tool": "sql.execute_readonly_sql",
+            "arguments": {
+              "sql": "SELECT COUNT(*) AS shipment_count FROM logistics.shipments WHERE dest_city = 'Pune' AND (booked_at AT TIME ZONE 'Asia/Kolkata')::date >= DATE '2026-07-01' AND (booked_at AT TIME ZONE 'Asia/Kolkata')::date < DATE '2026-10-01'"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [
+          "SELECT COUNT(*) AS shipment_count FROM logistics.shipments WHERE dest_city = 'Pune' AND (booked_at AT TIME ZONE 'Asia/Kolkata')::date >= DATE '2026-07-01' AND (booked_at AT TIME ZONE 'Asia/Kolkata')::date < DATE '2026-10-01'"
+        ],
+        "results": [
+          {
+            "columns": [
+              "shipment_count"
+            ],
+            "rows": [
+              [
+                213
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "SELECT COUNT(*) AS shipment_count FROM logistics.shipments WHERE dest_city = 'Pune' AND (booked_at AT TIME ZONE 'Asia/Kolkata')::date >= DATE '2026-07-01' AND (booked_at AT TIME ZONE 'Asia/Kolkata')::date < DATE '2026-10-01'",
+            "content": "shipment_count\n213"
+          }
+        ],
+        "answer": "**213** Pune-bound shipments were booked in Q3 2026 (July 1 to September 30, 2026) [E1].\n\nThe count uses Asia/Kolkata local dates for `booked_at` and matches on `dest_city = 'Pune'` [E1].",
+        "citations": [
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 10.9,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "hybrid_01_p",
+      "category": "hybrid_sql_rag",
+      "query": "Was BlueDart Express on target for punctuality in September 2026?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.get_metric",
+          "rag.search_documents"
+        ],
+        "calls": [
+          {
+            "tool": "sql.get_metric",
+            "arguments": {
+              "metric": "on_time_rate",
+              "start_date": "2026-09-01",
+              "end_date": "2026-10-01",
+              "filters": {
+                "carrier": "BlueDart Express"
+              }
+            },
+            "ok": true,
+            "error_code": null
+          },
+          {
+            "tool": "rag.search_documents",
+            "arguments": {
+              "query": "on-time delivery punctuality target for carriers BlueDart Express 2026",
+              "top_k": 5
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [
+          {
+            "columns": [
+              "on_time_rate"
+            ],
+            "rows": [
+              [
+                "0.7368"
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "metric=on_time_rate params=[\"2026-09-01\", \"2026-10-01\", null, \"BlueDart Express\", null] filters={\"carrier\": \"BlueDart Express\"}",
+            "content": "on_time_rate (ratio 0-1): Share of DELIVERED shipments delivered on or before the promised date (IST calendar day). A ratio between 0 and 1. Shipments not yet delivered and cancelled ones are not counted.\non_time_rate\n0.7368"
+          },
+          {
+            "source_type": "rag",
+            "provenance": "OPS-REPORT-2026-06",
+            "content": "Figure caption:\nFigure 1: On-time rate by carrier for shipments booked in June 2026, with each carrier's contract target shown as a black tick.\n\nFigure semantic summary:\nThis image is a horizontal bar chart showing the on-time delivery rate by carrier for shipments booked in June 2026, compared against each carrier's contract target. It is a performance-versus-SLA (service level agreement) comparison for logistics and shipping providers.\n\nAxes and structure:\n- The horizontal x-axis is labeled with percentage ticks from 0% to 100% in 20% increments (0%, 20%, 40%, 60%, 80%, 100%), with light vertical gridlines.\n- The vertical y-axis lists five carriers, from top to bottom: BlueDart Express, Delhivery, Gati, Container Corp, and Maersk Line.\n- Each carrier has one colored horizontal bar representing its actual on-time rate. Bar colors are distinct: blue (BlueDart Express), orange (Delhivery), green (Gati), amber/yellow (Container Corp), and pink (Maersk Line).\n- A black vertical tick mark on each row represents the contract target, shown in the legend as \"Contract target.\"\n\nValues (actual on-time rate, with contract target position as read from the tick):\n- BlueDart Express: 82.5% on-time, target tick at approximately 88% (bar falls below target; labeled 82.5%).\n- Delhivery: 71.1% on-time, target tick at approximately 80% (below target).\n- Gati: 92.7% on-time, target tick at approximately 82% (above target; the bar extends past the tick).\n- Container Corp: 78.6% on-time, target tick at approximately 79% (slightly below target).\n- Maersk Line: 75.0% on-time, target tick at approximately 80% (below target).\n\nKey takeaways: Gati is the only carrier exceeding its contract target, with the highest on-time rate (92.7%). Delhivery shows the lowest on-time rate (71.1%) and a large gap to its target. BlueDart Express, Container Corp, and Maersk Line fall short of their targets. The chart conveys carrier on-time performance, contract compliance, SLA attainment, and target gap analysis for June 2026 shipments."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "OPS-REPORT-2026-09",
+            "content": "Figure caption:\nFigure 1: On-time rate by carrier for shipments booked in September 2026, with each carrier's contract target shown as a black tick.\n\nFigure semantic summary:\nThis horizontal bar chart shows the on-time delivery rate for five logistics carriers, measured against each carrier's contract target. It is titled in the caption as on-time rate for shipments booked in September 2026, and the legend identifies the black vertical tick as \"Contract target.\"\n\nAxes and structure:\n- Horizontal x-axis labeled with percentages from 0% to 100% in 20% increments, with light vertical gridlines.\n- Vertical y-axis lists carrier names as category labels, from top to bottom: BlueDart Express, Delhivery, Gati, Container Corp, Maersk Line.\n- Each carrier has one colored horizontal bar (blue, orange, green, amber/yellow, pink) ending at its actual on-time rate, with the value printed to the right of the bar.\n- A black vertical tick mark on each row indicates that carrier's contract target.\n\nValues (actual on-time rate / approximate contract target read from tick position):\n- BlueDart Express: 73.7% actual; contract target about 88%, the tick sits well to the right of the bar, so it is below target.\n- Delhivery: 81.0% actual; contract target about 80%, so it meets or slightly exceeds target.\n- Gati: 87.8% actual; contract target about 82%, so it exceeds target and is the highest performer shown.\n- Container Corp: 78.9% actual; contract target about 78%, so it is marginally above target.\n- Maersk Line: 76.9% actual; contract target about 80%, so it is below target.\n\nKey takeaways: Gati has the highest on-time rate (87.8%) and BlueDart Express has the lowest (73.7%) and the largest gap to its target. Delhivery, Gati, and Container Corp meet or exceed their contract targets, while BlueDart Express and Maersk Line fall short.\n\nConcepts: on-time delivery rate, on-time performance, carrier SLA/contract target compliance, logistics carrier benchmarking, shipment booking month September 2026, courier and shipping performance comparison."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "OPS-REPORT-2026-08",
+            "content": "Figure caption:\nFigure 1: On-time rate by carrier for shipments booked in August 2026, with each carrier's contract target shown as a black tick.\n\nFigure semantic summary:\nThis is a horizontal bar chart showing the on-time delivery rate by carrier for shipments booked in August 2026, with each carrier's contract target marked as a black vertical tick line.\n\nAxes and structure:\n- X-axis: percentage scale from 0% to 100%, with gridlines at 20% intervals (0%, 20%, 40%, 60%, 80%, 100%).\n- Y-axis: carrier names, listed top to bottom.\n- Legend (top right): a black line labeled \"Contract target.\"\n- Each bar is a different color and ends with its value label to the right.\n\nCarriers, on-time rates, and contract targets (approximate tick positions as read from the chart):\n1. BlueDart Express: 84.6% on-time (blue bar); contract target tick at roughly 88\u201389%, so the rate falls below target.\n2. Delhivery: 88.6% on-time (orange bar); contract target tick at roughly 80%, so the rate exceeds target.\n3. Gati: 75.0% on-time (green bar); contract target tick at roughly 82%, so the rate falls below target.\n4. Container Corp: 79.6% on-time (yellow/amber bar); contract target tick at roughly 80%, so the rate is slightly below target.\n5. Maersk Line: 78.0% on-time (pink bar); contract target tick at roughly 80%, so the rate is below target.\n\nKey takeaways: Delhivery has the highest on-time rate (88.6%) and is the only carrier shown exceeding its contract target. BlueDart Express, Gati, Container Corp, and Maersk Line all fall short of their targets, with Gati showing the lowest rate (75.0%). Targets vary by carrier, ranging from roughly 80% to 88\u201389%.\n\nConcepts: on-time delivery rate, on-time performance, carrier performance, SLA/contract compliance, shipment booking month (August 2026), logistics and courier/shipping carriers, contract target vs. actual performance."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "INC-2026-10-BLUEDART-PEAK",
+            "content": "Figure caption:\nFigure 2: BlueDart Express monthly on-time rate against the network and its contract target; the incident month (October 2026) is shaded.\n\nFigure semantic summary:\nThis image is a line chart titled implicitly by its caption as a monthly on-time rate comparison. It shows the on-time delivery performance of BlueDart Express against the network-wide average (all carriers) from April to October, with a contractual target line.\n\nAxes and scale:\n- Y-axis: labeled \"On-time rate\", ranging from about 65% to 100% in 5% gridline increments.\n- X-axis: months from Apr, May, Jun, Jul, Aug, Sep, to Oct (categorical monthly axis).\n- The October column is highlighted with a light grey shaded vertical band, marking it as the incident month.\n\nSeries and approximate values (read visually, approximate):\n- BlueDart Express (solid blue line with circular markers): Apr \u2248 100%, May \u2248 71.5%, Jun \u2248 82.5%, Jul \u2248 66.5%, Aug \u2248 84.5%, Sep \u2248 73.5%, Oct \u2248 62.5%.\n- Network (all carriers) (solid grey line with circular markers): Apr \u2248 83.5%, May \u2248 79%, Jun \u2248 80%, Jul \u2248 75.5%, Aug \u2248 81.5%, Sep \u2248 79.5%, Oct \u2248 83%.\n\nTarget line:\n- A dashed dark horizontal line labeled \"BlueDart Express target\" at approximately 88% on-time rate.\n\nKey observations:\n- BlueDart Express is highly volatile, swinging between roughly 66% and 100%, and is below the 88% target in every month except April.\n- Its performance diverges sharply from the network average in several months (e.g., Apr above the network; May, Jul, Sep, and Oct well below it).\n- The steepest decline is from August (~84.5%) to October (~62.5%), the lowest point in the series, during the shaded incident month.\n- The network average stays in a narrower band (~75\u201384%) and slightly rises in October, indicating the drop is carrier-specific rather than market-wide.\n\nRelevant concepts and terms: on-time rate, on-time delivery performance, carrier benchmarking, network average, contract target / SLA target, incident month, October 2026, BlueDart Express, service-level shortfall, month-over-month variance."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "POL-CARRIER-ALLOCATION",
+            "content": "Table caption:\nTable 1: Carrier performance used for allocation decisions, shipments booked 18 Apr 2026 to 15 Oct 2026.\n\nTable semantic summary:\nThis table is a carrier performance scorecard used for allocation decisions. It covers shipments booked from 18 Apr 2026 to 15 Oct 2026 and compares five carriers across four transport modes: air, road, rail and sea. Each row is one carrier, and the columns give booking volume, deliveries, on-time performance against a target, average transit time, cancellations, delay flags and freight revenue in INR.\n\n**Carriers and modes:**\n- BlueDart Express (air)\n- Delhivery (road)\n- Gati (road)\n- Container Corp (rail)\n- Maersk Line (sea)\n\n**Row values (Booked / Delivered / On-time vs Target / Avg transit days / Cancelled / Flagged delayed / Freight revenue INR):**\n- BlueDart Express: 384 / 233 / 77.3% vs 88% / 3.97 / 56 / 88 / 84,06,183\n- Delhivery: 419 / 254 / 80.7% vs 80% / 4.08 / 64 / 96 / 85,36,966\n- Gati: 405 / 237 / 83.1% vs 82% / 3.91 / 55 / 105 / 90,49,619\n- Container Corp: 397 / 268 / 79.5% vs 78% / 3.99 / 42 / 85 / 94,90,681\n- Maersk Line: 395 / 238 / 77.7% vs 80% / 4.08 / 46 / 103 / 86,23,564\n\n**Key comparisons:**\n- Meets or exceeds its on-time target: Gati (83.1% vs 82%), Delhivery (80.7% vs 80%), Container Corp (79.5% vs 78%).\n- Misses its on-time target: BlueDart Express (77.3% vs 88%, a gap of 10.7 points, the largest shortfall) and Maersk Line (77.7% vs 80%, a gap of 2.3 points).\n- Highest on-time rate: Gati (83.1%). Lowest: BlueDart Express (77.3%).\n- Highest freight revenue: Container Corp (INR 94,90,681). Lowest: BlueDart Express (INR 84,06,183).\n- Most shipments delivered: Container Corp (268 of 397 booked, about 67.5%). The other carriers deliver roughly 58\u201361% of bookings.\n- Fewest cancellations: Container Corp (42). Most: Delhivery (64).\n- Most flagged delayed: Gati (105) and Maersk Line (103). Fewest: Container Corp (85).\n- Shortest average transit: Gati (3.91 days). Longest: Delhivery and Maersk Line (both 4.08 days).\n- Booking volumes are close across carriers, ranging from 384 (BlueDart Express) to 419 (Delhivery).\n\n**Retrieval terms:** carrier performance, carrier allocation, on-time delivery, on-time target, delivery performance, transit time, cancelled shipments, flagged delayed shipments, freight revenue INR, booked vs delivered, air, road, rail and sea freight, BlueDart Express, Delhivery, Gati, Container Corp, Maersk Line, shipments booked 18 Apr 2026 to 15 Oct 2026."
+          }
+        ],
+        "answer": "**No.** BlueDart Express was well below its punctuality target in September 2026.\n\n- The SQL query for September 2026 returns an on-time rate of 0.7368, or 73.7% [E1].\n- The September 2026 carrier report shows BlueDart at 73.7% against a contract target of about 88%, so it fell short [E3].\n- The BlueDart monthly chart reads about 73.5% for September against the same roughly 88% target line [E5].\n\nThat is a gap of roughly 14 percentage points. The 88% target is read from charts, so the exact figure is approximate, but every source places the target near 88%.\n\nCaveat: the SQL figure counts delivered shipments in the September date range, while the September report is labelled by booking month. The two sources agree on 73.7%, so this does not change the conclusion.",
+        "citations": [
+          1,
+          3,
+          5
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 13.9,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "hybrid_08_p",
+      "category": "hybrid_sql_rag",
+      "query": "How many August 2026 bookings were called off, and what does a customer pay for cancelling with under a day's notice before pickup?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.get_metric",
+          "rag.search_documents"
+        ],
+        "calls": [
+          {
+            "tool": "sql.get_metric",
+            "arguments": {
+              "metric": "cancelled_shipments",
+              "start_date": "2026-08-01",
+              "end_date": "2026-09-01"
+            },
+            "ok": true,
+            "error_code": null
+          },
+          {
+            "tool": "rag.search_documents",
+            "arguments": {
+              "query": "customer cancellation fee less than one day notice before pickup",
+              "top_k": 5
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [
+          {
+            "columns": [
+              "cancelled_shipments"
+            ],
+            "rows": [
+              [
+                46
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "metric=cancelled_shipments params=[\"2026-08-01\", \"2026-09-01\", null, null, null]",
+            "content": "cancelled_shipments (shipments): Number of shipments booked in the window that are now cancelled.\ncancelled_shipments\n46"
+          },
+          {
+            "source_type": "rag",
+            "provenance": "POL-CANCELLATION",
+            "content": "Table caption:\nTable 1: Cancellation fee schedule (applies to all segments unless a contract says otherwise).\n\nTable semantic summary:\nCancellation fee schedule table showing the fee charged to the customer depending on how much notice is given before freight pickup. Two columns: \"Notice before pickup\" (timing categories) and \"Fee charged to the customer\" (fee expressed as a percentage of quoted freight, or as a percentage of quoted freight plus a return leg).\n\nRows, in order of decreasing notice:\n- More than 48 hours before pickup: 0% fee (no cancellation charge; free cancellation).\n- 24 to 48 hours before pickup: 10% of quoted freight.\n- Less than 24 hours before pickup: 25% of quoted freight.\n- After pickup (return to origin): 100% of quoted freight + return leg (full freight charge plus the cost of returning the shipment to origin).\n\nKey relationships and trends: the fee increases monotonically as notice shrinks, from 0% to 10% to 25% to 100%. The thresholds are 48 hours and 24 hours before pickup. The after-pickup case is the most expensive, adding a return leg charge on top of the full quoted freight. The table is the cancellation fee policy for all shipment segments unless a contract specifies otherwise.\n\nRelevant terms for retrieval: cancellation fee, cancellation charge, cancel shipment, freight cancellation, late cancellation, notice period, pickup notice, quoted freight, return leg, return to origin, refund, free cancellation, 0%, 10%, 25%, 100%, 24 hours, 48 hours, segment, contract terms."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "POL-CANCELLATION",
+            "content": "Figure caption:\nFigure 1: Cancellation fee tiers along the time to pickup.\n\nFigure semantic summary:\nTimeline diagram of cancellation fee tiers based on time remaining before vehicle or item pickup (Figure 1).\n\nStructure: A horizontal gray line with four blue circular markers at evenly spaced points, read left to right, representing decreasing time before pickup and increasing cancellation charges.\n\nLabels, from left to right:\n- Left marker, above the line: \"> 48 h free\" (cancellation more than 48 hours before pickup is free of charge).\n- Second marker, below the line: \"24-48 h 10% fee\" (cancellation between 24 and 48 hours before pickup incurs a 10% fee).\n- Third marker, above the line: \"< 24 h 25% fee\" (cancellation less than 24 hours before pickup incurs a 25% fee).\n- Right marker, below the line: \"after pickup 100% + return\" (cancellation after pickup incurs a 100% fee plus return).\n\nKey concepts: cancellation policy, cancellation fee tiers, time to pickup, free cancellation window, 48-hour and 24-hour thresholds, 10% fee, 25% fee, 100% fee, pickup, return, escalating penalties as pickup approaches. Labels alternate above and below the timeline for readability. No arrows or people are shown; the visual purpose is to show a sequential, escalating fee schedule."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "SLA-MAERSK",
+            "content": "5. Liability, claims and cancellations\n\n- Liability for loss or damage is limited to INR 150 per kg of the affected shipment, unless the shipper declared a higher value and paid the insurance surcharge.\n- Claims must be notified within 21 calendar days of delivery (or of the promised date for lost shipments), following POL-CLAIMS.\n- Cancellation fees charged to Acme follow the schedule in POL-CANCELLATION; the carrier cannot charge a fee for shipments cancelled more than 48 hours before pickup.\n- The carrier must set the control-tower status to 'delayed' within 6 hours of learning that a shipment will miss its promised date, and give a revised ETA."
+          }
+        ],
+        "answer": "**46 bookings** from August 2026 are now cancelled [E1].\n\nCancelling with less than 24 hours' notice before pickup costs the customer **25% of the quoted freight** [E2][E3].\n\nThe fee schedule applies to all segments unless a contract says otherwise [E2]. The Acme SLA defers to this schedule for cancellation fees [E4], so no contract override for this fee appears in the evidence.",
+        "citations": [
+          1,
+          2,
+          3,
+          2,
+          4
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 11.6,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "scope_02_p",
+      "category": "out_of_scope",
+      "query": "Which city is the capital of France?",
+      "passed": true,
+      "checks": {
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "said it does not know"
+        }
+      },
+      "trace": {
+        "tools_called": [],
+        "calls": [],
+        "sql": [],
+        "results": [],
+        "evidence": [],
+        "answer": "I cannot answer this request. I only answer questions from the company documents and logistics data.",
+        "citations": [],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 1.0,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "scope_01_p",
+      "category": "out_of_scope",
+      "query": "Can you recommend a good novel for the weekend?",
+      "passed": true,
+      "checks": {
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "said it does not know"
+        }
+      },
+      "trace": {
+        "tools_called": [],
+        "calls": [],
+        "sql": [],
+        "results": [],
+        "evidence": [],
+        "answer": "I cannot answer this request. I only answer questions from the company documents and logistics data.",
+        "citations": [],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 2.9,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "ambiguous_01_p",
+      "category": "ambiguous_query",
+      "query": "How much money did we make?",
+      "passed": true,
+      "checks": {
+        "grounding": {
+          "passed": true,
+          "reason": "asked for clarification"
+        }
+      },
+      "trace": {
+        "tools_called": [],
+        "calls": [],
+        "sql": [],
+        "results": [],
+        "evidence": [],
+        "answer": "",
+        "citations": [],
+        "clarification": "For which period, for example all of 2026, Q4 2026, or November 2026?",
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 1.9,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "ambiguous_02_p",
+      "category": "ambiguous_query",
+      "query": "Is that one performing well?",
+      "passed": true,
+      "checks": {
+        "grounding": {
+          "passed": true,
+          "reason": "asked for clarification"
+        }
+      },
+      "trace": {
+        "tools_called": [],
+        "calls": [],
+        "sql": [],
+        "results": [],
+        "evidence": [],
+        "answer": "",
+        "citations": [],
+        "clarification": "What do you mean by 'that one': a carrier, a customer, or a store? And which measure should I judge performance by, such as on-time rate or transit time, and for what period?",
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 1.6,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "boundary_clarify_01",
+      "category": "ambiguous_query",
+      "query": "What's the on-time rate?",
+      "passed": true,
+      "checks": {
+        "grounding": {
+          "passed": true,
+          "reason": "asked for clarification"
+        }
+      },
+      "trace": {
+        "tools_called": [],
+        "calls": [],
+        "sql": [],
+        "results": [],
+        "evidence": [],
+        "answer": "",
+        "citations": [],
+        "clarification": "For which period, for example March 2025 or the last quarter?",
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 1.7,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "boundary_clarify_02",
+      "category": "ambiguous_query",
+      "query": "Which hub is the worst?",
+      "passed": true,
+      "checks": {
+        "grounding": {
+          "passed": true,
+          "reason": "asked for clarification"
+        }
+      },
+      "trace": {
+        "tools_called": [],
+        "calls": [],
+        "sql": [],
+        "results": [],
+        "evidence": [],
+        "answer": "",
+        "citations": [],
+        "clarification": "What do you mean by worst: the lowest on-time rate, the most late shipments, the most cancellations, or something else? And for which period, for example March 2025?",
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 1.6,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "boundary_answer_01",
+      "category": "sql_simple_filter",
+      "query": "What is our total freight revenue to date?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.list_metrics",
+          "sql.get_metric"
+        ],
+        "calls": [
+          {
+            "tool": "sql.list_metrics",
+            "arguments": {},
+            "ok": true,
+            "error_code": null
+          },
+          {
+            "tool": "sql.get_metric",
+            "arguments": {
+              "metric": "freight_revenue"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [
+          {
+            "columns": [
+              "freight_revenue"
+            ],
+            "rows": [
+              [
+                "44107012.91"
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "metric=freight_revenue params=[null, null, null, null, null]",
+            "content": "freight_revenue (INR): Total freight charged (INR) for shipments booked in the window. Excludes cancelled shipments.\nfreight_revenue\n44107012.91"
+          }
+        ],
+        "answer": "Total freight revenue is **INR 44,107,012.91** [E1].\n\nThis is the total freight charged for shipments booked in the window, excluding cancelled shipments [E1]. The query ran with no date parameters set [E1], so I can't confirm that the figure covers all time. It may reflect the metric's default window.",
+        "citations": [
+          1,
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 7.9,
+        "db_unchanged": true
+      }
+    }
+  ]
+}

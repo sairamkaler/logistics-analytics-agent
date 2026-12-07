@@ -70,6 +70,7 @@ class SqlPlan(BaseModel):
     start_date: date | None = None
     end_date: date | None = None
     filters: dict[str, str] = Field(default_factory=dict)
+    group_by: str | None = None          # one of the metric's group_by options, for a breakdown
     as_of: date | None = None
     sql: str | None = None
     reason: str = ""

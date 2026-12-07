@@ -16,7 +16,7 @@ value is ever put into the SQL text: values are bound as $1..$n.
 
 File format (header = leading "--" comment lines; the rest is the query):
 
-    -- name: cancelled_shipments_by_mode        (must equal the file name)
+    -- name: cancelled_shipments                (must equal the file name)
     -- unit: shipments
     -- description: what it counts, what it excludes
     -- param: start_date date required Help text for the LLM.
@@ -25,6 +25,10 @@ File format (header = leading "--" comment lines; the rest is the query):
 
 Params are numbered $1..$n in the order they are declared. Types: date, text.
 An optional param that is not given is bound as NULL, so write it as ($n::text IS NULL OR ...).
+
+Optional breakdown: declare one "-- group: <name> <sql expression>" line per allowed dimension and put
+{group_select} at the start of the SELECT list and {group_by} at the end of the query. get_metric's
+group_by picks one name; the server inserts that reviewed expression (never text from the LLM).
 """
 from __future__ import annotations
 
@@ -79,10 +83,13 @@ class Metric:
     unit: str
     params: tuple[Param, ...]
     sql: str                         # the query text, with $1..$n placeholders and no header
+    groups: tuple[tuple[str, str], ...] = ()   # (group_by name, reviewed SQL expression)
 
 
 # === Loading (startup: a bad file stops the server from starting) ===
 _PARAM_LINE = re.compile(r"(\w+)\s+(\w+)\s+(required|optional)\s*(.*)")
+_GROUP_LINE = re.compile(r"(\w+)\s+(.+)")
+_GROUP_MARKERS = ("{group_select}", "{group_by}")
 _VALUES = re.compile(r"\s*values=(\S+)\s*$")
 _PLACEHOLDER = re.compile(r"\$(\d+)")
 
@@ -106,10 +113,11 @@ def _parse_param(text: str, where: str) -> Param:
     return Param(name, type_, requirement == "required", help_text.strip(), values)
 
 
-def _split_header(text: str, where: str) -> tuple[dict[str, str], list[Param], str]:
-    """Split a metric file into its header fields, its declared params and the query text."""
+def _split_header(text: str, where: str) -> tuple[dict[str, str], list[Param], list[tuple[str, str]], str]:
+    """Split a metric file into its header fields, its declared params, its group_by options and the query text."""
     header: dict[str, str] = {}
     params: list[Param] = []
+    groups: list[tuple[str, str]] = []
     query_lines: list[str] = []
 
     for line in text.splitlines():
@@ -122,15 +130,21 @@ def _split_header(text: str, where: str) -> tuple[dict[str, str], list[Param], s
         key, value = key.strip(), value.strip()
         if key == "param":
             params.append(_parse_param(value, where))
+        elif key == "group":
+            match = _GROUP_LINE.fullmatch(value)
+            if not match:
+                raise CatalogError(f"{where}: bad group line '{value}'. Use: name <sql expression>")
+            groups.append((match.group(1), match.group(2).strip()))
         elif key in _HEADER_KEYS:
             header[key] = value
 
-    return header, params, "\n".join(query_lines).strip()
+    return header, params, groups, "\n".join(query_lines).strip()
 
 
 def _check_metric(
     header: dict[str, str],
     params: list[Param],
+    groups: list[tuple[str, str]],
     sql: str,
     where: str,
     expected_name: str,
@@ -148,6 +162,13 @@ def _check_metric(
     if len({p.name for p in params}) != len(params):
         raise CatalogError(f"{where}: duplicate param name")
 
+    if len({name for name, _ in groups}) != len(groups):
+        raise CatalogError(f"{where}: duplicate group name")
+    # Group lines and the two markers come together: both or neither.
+    if any((marker in sql) != bool(groups) for marker in _GROUP_MARKERS):
+        raise CatalogError(f"{where}: '-- group:' lines need both {' and '.join(_GROUP_MARKERS)} in the query, "
+                           "and the markers need group lines")
+
     used = {int(n) for n in _PLACEHOLDER.findall(sql)}
     if used != set(range(1, len(params) + 1)):
         raise CatalogError(
@@ -163,9 +184,9 @@ def parse_metric(path: Path) -> Metric:
         CatalogError: Anything in the file is malformed, so a bad file stops startup.
     """
     where = path.name
-    header, params, sql = _split_header(path.read_text(), where)
-    _check_metric(header, params, sql, where, expected_name=path.stem)
-    return Metric(header["name"], header["description"], header["unit"], tuple(params), sql)
+    header, params, groups, sql = _split_header(path.read_text(), where)
+    _check_metric(header, params, groups, sql, where, expected_name=path.stem)
+    return Metric(header["name"], header["description"], header["unit"], tuple(params), sql, tuple(groups))
 
 
 def load_metrics(directory: Path) -> dict[str, Metric]:
@@ -303,6 +324,28 @@ def bind(metric: Metric, args: dict[str, Any]) -> tuple[Any, ...]:
     return tuple(values)
 
 
+def sql_for(metric: Metric, group_by: str | None) -> str:
+    """Return the metric's query, grouped by one of its declared dimensions or not grouped at all.
+
+    Raises:
+        SQLToolError: INVALID_ARGUMENT if the metric has no such group_by option.
+    """
+    names = [name for name, _ in metric.groups]
+    if group_by is not None and group_by not in names:
+        raise _invalid_argument(
+            f"Metric '{metric.name}' cannot group by {group_by!r}."
+            + (f" Valid group_by values: {names}." if names else " It has no group_by option."),
+            valid_values=names,
+        )
+    if not metric.groups:
+        return metric.sql
+
+    expression = dict(metric.groups).get(group_by) if group_by else None
+    select = f"{expression} AS {group_by}, " if expression else ""
+    tail = "GROUP BY 1\nORDER BY 1" if expression else ""
+    return metric.sql.replace("{group_select}", select).replace("{group_by}", tail)
+
+
 # === Startup guard ===
 def _startup_args(metric: Metric, window: dict[str, date]) -> dict[str, date]:
     """Pick the window arguments this metric declares; other params are left unset."""
@@ -328,7 +371,9 @@ async def check_against_database(executor: Any, today: date | None = None) -> No
 
     for metric in METRICS.values():
         args = _startup_args(metric, window)
-        try:
-            await executor.execute(metric.sql + "\nLIMIT 0", bind(metric, args))
-        except SQLToolError as exc:
-            raise CatalogError(f"Metric check failed for {metric.name}: {exc}") from exc
+        # Every group_by variant is its own query, so each one is test-run.
+        for group_by in [None, *(name for name, _ in metric.groups)]:
+            try:
+                await executor.execute(sql_for(metric, group_by) + "\nLIMIT 0", bind(metric, args))
+            except SQLToolError as exc:
+                raise CatalogError(f"Metric check failed for {metric.name} (group_by={group_by}): {exc}") from exc

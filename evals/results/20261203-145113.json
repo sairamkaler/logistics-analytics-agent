@@ -1,0 +1,147 @@
+{
+  "timestamp": "2026-12-03T14:51:13",
+  "git_commit": "c18a3c5",
+  "model": "qwen3:8b",
+  "no_metrics": false,
+  "cases": [
+    {
+      "id": "sql_filter_02",
+      "category": "sql_simple_filter",
+      "query": "How many shipments weigh more than 750 kg?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.list_metrics",
+          "sql.describe_tables",
+          "sql.execute_readonly_sql"
+        ],
+        "calls": [
+          {
+            "tool": "sql.list_metrics",
+            "arguments": {},
+            "ok": true,
+            "error_code": null
+          },
+          {
+            "tool": "sql.describe_tables",
+            "arguments": {},
+            "ok": true,
+            "error_code": null
+          },
+          {
+            "tool": "sql.execute_readonly_sql",
+            "arguments": {
+              "sql": "SELECT COUNT(*) FROM logistics.shipments WHERE weight_kg > 750;"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [
+          "SELECT COUNT(*) FROM logistics.shipments WHERE weight_kg > 750;"
+        ],
+        "results": [
+          {
+            "columns": [
+              "count"
+            ],
+            "rows": [
+              [
+                497
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "SELECT COUNT(*) FROM logistics.shipments WHERE weight_kg > 750;",
+            "content": "count\n497"
+          }
+        ],
+        "answer": "The number of shipments that weigh more than 750 kg is 497 [E1].",
+        "citations": [
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 40.2,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_filter_04",
+      "category": "sql_simple_filter",
+      "query": "How many of our carriers use road transport?",
+      "passed": false,
+      "checks": {
+        "execution": {
+          "passed": false,
+          "reason": "agent returned no data rows"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": false,
+          "reason": "no citations"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.execute_readonly_sql",
+          "sql.execute_readonly_sql"
+        ],
+        "calls": [
+          {
+            "tool": "sql.execute_readonly_sql",
+            "arguments": {
+              "sql": "SELECT COUNT(DISTINCT c.carrier_id) FROM logistics.shipments s JOIN logistics.carriers c ON s.carrier_id = c.carrier_id WHERE s.status != 'cancelled' AND s.mode = 'road';"
+            },
+            "ok": false,
+            "error_code": "DB_ERROR"
+          },
+          {
+            "tool": "sql.execute_readonly_sql",
+            "arguments": {
+              "sql": "SELECT COUNT(DISTINCT c.carrier_id) FROM logistics.carriers c JOIN logistics.shipments s ON c.carrier_id = s.carrier_id WHERE s.mode = 'road';"
+            },
+            "ok": false,
+            "error_code": "DB_ERROR"
+          }
+        ],
+        "sql": [
+          "SELECT COUNT(DISTINCT c.carrier_id) FROM logistics.shipments s JOIN logistics.carriers c ON s.carrier_id = c.carrier_id WHERE s.status != 'cancelled' AND s.mode = 'road';",
+          "SELECT COUNT(DISTINCT c.carrier_id) FROM logistics.carriers c JOIN logistics.shipments s ON c.carrier_id = s.carrier_id WHERE s.mode = 'road';"
+        ],
+        "results": [],
+        "evidence": [],
+        "answer": "I could not find an answer in the available sources.\n- sql.execute_readonly_sql failed [DB_ERROR]: {\"error\": {\"code\": \"DB_ERROR\", \"message\": \"WITHIN GROUP is required for ordered-set aggregate mode\", \"sqlstate\": \"42809\"}}\n\nNote: Searching again did not turn up anything new, so I stopped.",
+        "citations": [],
+        "clarification": null,
+        "errors": [
+          "sql.execute_readonly_sql failed [DB_ERROR]: {\"error\": {\"code\": \"DB_ERROR\", \"message\": \"WITHIN GROUP is required for ordered-set aggregate mode\", \"sqlstate\": \"42809\"}}"
+        ],
+        "limit_hit": "no_progress",
+        "seconds": 60.7,
+        "db_unchanged": true
+      }
+    }
+  ]
+}

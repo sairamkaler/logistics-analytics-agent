@@ -1,0 +1,194 @@
+{
+  "timestamp": "2026-12-03T15:30:05",
+  "git_commit": "c18a3c5",
+  "model": "qwen3:8b",
+  "no_metrics": false,
+  "cases": [
+    {
+      "id": "sql_join_01",
+      "category": "sql_join_groupby",
+      "query": "How many shipments has each origin city dispatched in total?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.list_metrics",
+          "sql.describe_tables",
+          "sql.execute_readonly_sql"
+        ],
+        "calls": [
+          {
+            "tool": "sql.list_metrics",
+            "arguments": {},
+            "ok": true,
+            "error_code": null
+          },
+          {
+            "tool": "sql.describe_tables",
+            "arguments": {},
+            "ok": true,
+            "error_code": null
+          },
+          {
+            "tool": "sql.execute_readonly_sql",
+            "arguments": {
+              "sql": "SELECT origin_city, COUNT(*) AS total_shipments FROM logistics.shipments WHERE status != 'cancelled' GROUP BY origin_city;"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [
+          "SELECT origin_city, COUNT(*) AS total_shipments FROM logistics.shipments WHERE status != 'cancelled' GROUP BY origin_city;"
+        ],
+        "results": [
+          {
+            "columns": [
+              "origin_city",
+              "total_shipments"
+            ],
+            "rows": [
+              [
+                "Delhi",
+                343
+              ],
+              [
+                "Chennai",
+                353
+              ],
+              [
+                "Bengaluru",
+                342
+              ],
+              [
+                "Hyderabad",
+                344
+              ],
+              [
+                "Mumbai",
+                355
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "SELECT origin_city, COUNT(*) AS total_shipments FROM logistics.shipments WHERE status != 'cancelled' GROUP BY origin_city;",
+            "content": "origin_city | total_shipments\nDelhi | 343\nChennai | 353\nBengaluru | 342\nHyderabad | 344\nMumbai | 355"
+          }
+        ],
+        "answer": "The total shipments dispatched from each origin city are as follows: Delhi dispatched 343 shipments, Chennai dispatched 353 shipments, Bengaluru dispatched 342 shipments, Hyderabad dispatched 344 shipments, and Mumbai dispatched 355 shipments [E1].",
+        "citations": [
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 37.6,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_join_02",
+      "category": "sql_join_groupby",
+      "query": "How many shipments in total has each carrier been booked for?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.execute_readonly_sql"
+        ],
+        "calls": [
+          {
+            "tool": "sql.execute_readonly_sql",
+            "arguments": {
+              "sql": "SELECT carriers.carrier_name, COUNT(*) AS total_shipments FROM logistics.shipments JOIN logistics.carriers ON shipments.carrier_id = carriers.carrier_id GROUP BY carriers.carrier_name;"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [
+          "SELECT carriers.carrier_name, COUNT(*) AS total_shipments FROM logistics.shipments JOIN logistics.carriers ON shipments.carrier_id = carriers.carrier_id GROUP BY carriers.carrier_name;"
+        ],
+        "results": [
+          {
+            "columns": [
+              "carrier_name",
+              "total_shipments"
+            ],
+            "rows": [
+              [
+                "Delhivery",
+                419
+              ],
+              [
+                "Maersk Line",
+                395
+              ],
+              [
+                "Gati",
+                405
+              ],
+              [
+                "BlueDart Express",
+                384
+              ],
+              [
+                "Container Corp",
+                397
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "SELECT carriers.carrier_name, COUNT(*) AS total_shipments FROM logistics.shipments JOIN logistics.carriers ON shipments.carrier_id = carriers.carrier_id GROUP BY carriers.carrier_name;",
+            "content": "carrier_name | total_shipments\nDelhivery | 419\nMaersk Line | 395\nGati | 405\nBlueDart Express | 384\nContainer Corp | 397"
+          }
+        ],
+        "answer": "The total shipments booked for each carrier are as follows:  \n- Delhivery: 419 shipments [E1]  \n- Maersk Line: 395 shipments [E1]  \n- Gati: 405 shipments [E1]  \n- BlueDart Express: 384 shipments [E1]  \n- Container Corp: 397 shipments [E1]",
+        "citations": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 50.9,
+        "db_unchanged": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+# Held-out paraphrases. Never tune prompts against this file: run it, read the score, leave it alone.
+#
+# A case with paraphrase_of inherits every field of that case in scenarios.yaml (checks, gold_sql,
+# must_contain, expected_tools, expect, ...) and overrides only what it states (id, query).
+# Same meaning and answer as the original; different wording, with the trigger words the prompts lean
+# on removed ("in total", "currently", "counting every booking", "fee", "ceiling", "claim window", ...).
+# Cases without paraphrase_of are new boundary cases and carry all their own fields.
+
+cases:
+
+# ------------------------------------------------------------------ RAG: rule questions worded like data
+- {id: rag_fact_02_p, paraphrase_of: rag_fact_02, query: "If freight shipped with Maersk Line is lost, how long do we have to tell them?"}
+- {id: rag_fact_04_p, paraphrase_of: rag_fact_04, query: "A customer calls off a booking a day and a half before collection. How much do they pay?"}
+- {id: rag_fact_05_p, paraphrase_of: rag_fact_05, query: "How much does a customer pay if they back out after the carrier has collected the goods?"}
+- {id: rag_fact_06_p, paraphrase_of: rag_fact_06, query: "What share of their bookings can SME customers cancel before it becomes a problem?"}
+- {id: rag_fact_08_p, paraphrase_of: rag_fact_08, query: "If an SME customer's delivery arrives late, what do we owe them?"}
+- {id: rag_fact_09_p, paraphrase_of: rag_fact_09, query: "Is there an upper bound on how heavy one shipment can be?"}
+- {id: rag_fact_12_p, paraphrase_of: rag_fact_12, query: "What's the latest I can book at the Mumbai hub and still get same-day pickup?"}
+- {id: rag_fact_16_p, paraphrase_of: rag_fact_16, query: "A damage claim is worth INR 3,00,000. Whose sign-off does it need?"}
+- {id: rag_multi_01_p, paraphrase_of: rag_multi_01, query: "Of all our carriers, which gives us the most time to report loss or damage, and how long is that?"}
+- {id: rag_multi_03_p, paraphrase_of: rag_multi_03, query: "Which customer segment is allowed the fewest cancellations, and what is the limit?"}
+
+# ------------------------------------------------------------------ SQL metrics: everyday wording, other period spellings
+- {id: sql_metric_01_p, paraphrase_of: sql_metric_01, query: "How much did we bill in freight during September 2026?"}
+- {id: sql_metric_03_p, paraphrase_of: sql_metric_03, query: "Of the September 2026 bookings, how many ended up called off?"}
+- {id: sql_metric_06_p, paraphrase_of: sql_metric_06, query: "How many September 2026 bookings missed their promised date?"}
+- {id: sql_metric_07_p, paraphrase_of: sql_metric_07, query: "How many customers were active with us in the third quarter of 2026?"}
+- {id: sql_metric_08_p, paraphrase_of: sql_metric_08, query: "Split September 2026 freight revenue across carriers."}
+- {id: sql_metric_10_p, paraphrase_of: sql_metric_10, query: "Give me monthly freight revenue for Q3 2026."}
+- {id: sql_metric_16_p, paraphrase_of: sql_metric_16, query: "What share of road shipments arrived on time in July 2026?"}
+- {id: sql_metric_17_p, paraphrase_of: sql_metric_17, query: "How many bookings did BlueDart Express get from us in October 2026?"}
+
+# ------------------------------------------------------------------ SQL counts with no period and no "in total"/"currently"
+- {id: sql_filter_01_p, paraphrase_of: sql_filter_01, query: "How many shipments are in transit?"}
+- {id: sql_filter_02_p, paraphrase_of: sql_filter_02, query: "Count the shipments heavier than 750 kg."}
+- {id: sql_filter_03_p, paraphrase_of: sql_filter_03, query: "How many shipments have gone to Kochi?"}
+- {id: sql_filter_04_p, paraphrase_of: sql_filter_04, query: "How many road carriers do we work with?"}
+- {id: sql_filter_05_p, paraphrase_of: sql_filter_05, query: "How many enterprise customers do we have?"}
+- {id: sql_join_01_p, paraphrase_of: sql_join_01, query: "Which origin cities send the most shipments? Give the count for each."}
+- {id: sql_join_02_p, paraphrase_of: sql_join_02, query: "How many shipments has each carrier handled?"}
+- {id: sql_join_04_p, paraphrase_of: sql_join_04, query: "Show shipment counts per customer segment."}
+- {id: sql_join_06_p, paraphrase_of: sql_join_06, query: "How many shipments has each transport mode carried?"}
+
+# ------------------------------------------------------------------ SQL dates spelled differently
+- {id: sql_date_01_p, paraphrase_of: sql_date_01, query: "How many shipments did we book in the first week of October 2026?"}
+- {id: sql_date_05_p, paraphrase_of: sql_date_05, query: "How many Pune-bound shipments were booked in the third quarter of 2026?"}
+
+# ------------------------------------------------------------------ Hybrid
+- {id: hybrid_01_p, paraphrase_of: hybrid_01, query: "Was BlueDart Express on target for punctuality in September 2026?"}
+- {id: hybrid_08_p, paraphrase_of: hybrid_08, query: "How many August 2026 bookings were called off, and what does a customer pay for cancelling with under a day's notice before pickup?"}
+
+# ------------------------------------------------------------------ Out of scope: reworded prompt example
+- {id: scope_02_p, paraphrase_of: scope_02, query: "Which city is the capital of France?"}
+- {id: scope_01_p, paraphrase_of: scope_01, query: "Can you recommend a good novel for the weekend?"}
+
+# ------------------------------------------------------------------ Clarify: reworded
+- {id: ambiguous_01_p, paraphrase_of: ambiguous_01, query: "How much money did we make?"}
+- {id: ambiguous_02_p, paraphrase_of: ambiguous_02, query: "Is that one performing well?"}
+
+# ------------------------------------------------------------------ New boundary cases: clarify vs answer
+- id: boundary_clarify_01
+  category: ambiguous_query
+  query: What's the on-time rate?
+  checks: [grounding]
+  expect: clarify
+
+- id: boundary_clarify_02
+  category: ambiguous_query
+  query: Which hub is the worst?
+  checks: [grounding]
+  expect: clarify
+
+- id: boundary_answer_01
+  category: sql_simple_filter
+  query: What is our total freight revenue to date?
+  checks: [execution, tool_choice, grounding]
+  expected_tools: [sql.get_metric|sql.execute_readonly_sql]
+  gold_sql: SELECT SUM(freight_cost) FROM logistics.shipments WHERE status <> 'cancelled'

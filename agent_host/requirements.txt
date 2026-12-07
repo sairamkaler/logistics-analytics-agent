@@ -8,3 +8,4 @@ pyyaml>=6
 langgraph>=1,<2
 fastapi>=0.115
 uvicorn>=0.30
+anthropic>=2.3,<3              # only for HOST_LLM_PROVIDER=anthropic

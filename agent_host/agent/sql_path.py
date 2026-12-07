@@ -118,6 +118,11 @@ def _filters_of(metric: dict[str, Any]) -> dict[str, dict[str, Any]]:
     return {p["name"]: p for p in metric.get("params", []) if p["name"] not in _NOT_FILTERS}
 
 
+def _needs_period(metric: dict[str, Any]) -> bool:
+    """Return True if the metric declares start_date as required (no all-time default)."""
+    return any(p["name"] == "start_date" and p.get("required") for p in metric.get("params", []))
+
+
 def _takes_as_of(metric: dict[str, Any]) -> bool:
     """Return True if the metric lists an as_of parameter (a snapshot metric)."""
     return any(p["name"] == "as_of" for p in metric.get("params", []))
@@ -163,7 +168,12 @@ def render_catalog(catalog: dict[str, Any]) -> str:
             suffix = f" [optional: {', '.join(options)}]"
         else:
             suffix = ""
-        lines.append(f"- {name} ({unit}): {description}{suffix}")
+        if _needs_period(metric):
+            suffix += " [needs a period]"
+        if metric.get("group_by"):
+            suffix += f" [group_by: {'|'.join(metric['group_by'])}]"
+        # Unit goes after the description: next to the name, small models copied it into the metric name.
+        lines.append(f"- {name}: {description} Unit: {unit}.{suffix}")
 
     return "\n".join(lines)
 
@@ -208,30 +218,43 @@ def _validate_metric_plan(plan: SqlPlan, cat: dict[str, Any] | None, sub_questio
     # 1. The metric must exist in the catalog.
     known_metrics = cat["metrics"]
     if plan.metric not in known_metrics:
+        # "<base>_by_<filter>" for a base metric that has that filter: point the model at the filter.
+        base, _, dimension = (plan.metric or "").partition("_by_")
+        if base in known_metrics and dimension in (known_metrics[base].get("group_by") or []):
+            raise ValueError(f"unknown metric '{plan.metric}'. For one row per {dimension}, use metric "
+                             f"'{base}' with group_by \"{dimension}\"")
+        if base in known_metrics and dimension in _filters_of(known_metrics[base]):
+            raise ValueError(f"unknown metric '{plan.metric}'. To restrict to one {dimension}, use metric "
+                             f"'{base}' with filters {{\"{dimension}\": \"...\"}}")
         raise ValueError(f"unknown metric '{plan.metric}'. Valid: {', '.join(known_metrics)}")
     metric = known_metrics[plan.metric]
 
-    # 2. The time period must be quoted from the sub-question, never invented.
-    no_period_hint = "Do not invent a period: if the sub-question names none, set use_metric false and use SQL."
+    # 2. A time period is optional, but if given it must be quoted from the sub-question, never invented.
+    no_period_hint = ("Do not invent a period: if the sub-question names none, set period_quote, start_date "
+                      "and end_date to null (all time).")
     quote = (plan.period_quote or "").strip().lower()
 
     if not quote:
-        raise ValueError("a metric needs a time period (a month, year, quarter, 'last month' ...) "
-                         f"quoted from the sub-question in period_quote. {no_period_hint}")
+        # No period: all time. Dates without a quoted period would be invented.
+        if plan.start_date is not None or plan.end_date is not None:
+            raise ValueError(f"start_date/end_date are set but period_quote is empty. {no_period_hint}")
+        if _needs_period(metric):
+            raise ValueError(f"metric '{plan.metric}' needs a time period and the sub-question names none: "
+                             "set use_metric false and use SQL.")
+    else:
+        if quote not in question:
+            raise ValueError(f"period_quote '{plan.period_quote}' must be copied word for word from the sub-question. {no_period_hint}")
 
-    if quote not in question:
-        raise ValueError(f"period_quote '{plan.period_quote}' must be copied word for word from the sub-question. {no_period_hint}")
+        # The quote may be only part of the period ("so far" in "in 2026 so far"),
+        # so it's enough that the quote OR the whole sub-question names a period.
+        if not names_a_period(quote) and not names_a_period(sub_question):
+            raise ValueError(f"period_quote '{plan.period_quote}' is not a time period. {no_period_hint}")
 
-    # The quote may be only part of the period ("so far" in "in 2026 so far"),
-    # so it's enough that the quote OR the whole sub-question names a period.
-    if not names_a_period(quote) and not names_a_period(sub_question):
-        raise ValueError(f"period_quote '{plan.period_quote}' is not a time period. {no_period_hint}")
-
-    # 3. The date range must be complete and in the right order.
-    if plan.start_date is None or plan.end_date is None:
-        raise ValueError("start_date and end_date are both required for a metric")
-    if plan.start_date >= plan.end_date:
-        raise ValueError("start_date must be before end_date (end_date is exclusive: one day D is D to D+1)")
+        # 3. The date range must be complete and in the right order.
+        if plan.start_date is None or plan.end_date is None:
+            raise ValueError("start_date and end_date are both required when a period is named")
+        if plan.start_date >= plan.end_date:
+            raise ValueError("start_date must be before end_date (end_date is exclusive: one day D is D to D+1)")
 
     # 4. as_of is only allowed if the metric supports it.
     if plan.as_of and not _takes_as_of(metric):
@@ -244,15 +267,31 @@ def _validate_metric_plan(plan: SqlPlan, cat: dict[str, Any] | None, sub_questio
         if name not in allowed_filters:
             raise ValueError(f"metric '{plan.metric}' cannot filter by '{name}'. "
                              f"Its filters: {', '.join(allowed_filters) or 'none'}. "
-                             "For a breakdown ask for a metric ending in _by_<dimension> instead")
+                             "For a breakdown use the metric's group_by option instead")
 
         allowed_values = allowed_filters[name].get("values")
         if allowed_values and value not in allowed_values:
             raise ValueError(f"filter {name}={value!r} must be one of {allowed_values}")
 
         if not _named_in(str(value), sub_question):
+            hint = (f" For one row per {name}, set group_by \"{name}\" instead of a filter"
+                    if name in (metric.get("group_by") or []) else "")
             raise ValueError(f"filter {name}={value!r} is not in the sub-question. "
-                             "Remove filters the sub-question does not ask for (use filters: {} if it names none)")
+                             "Remove filters the sub-question does not ask for (use filters: {} if it names none)."
+                             + hint)
+
+    # 6. A group_by must be one the metric lists AND a breakdown the sub-question asks for.
+    if plan.group_by:
+        groups = metric.get("group_by") or []
+        if plan.group_by not in groups:
+            others = [n for n, m in cat["metrics"].items() if plan.group_by in (m.get("group_by") or [])]
+            where = (f"Metrics that can group by '{plan.group_by}': {', '.join(others)}. If none of them measures "
+                     "the asked quantity, use SQL" if others else f"No metric groups by '{plan.group_by}': use SQL")
+            raise ValueError(f"metric '{plan.metric}' cannot group by '{plan.group_by}'. "
+                             f"Its group_by options: {', '.join(groups) or 'none'}. {where}")
+        if not _named_in(plan.group_by, sub_question):
+            raise ValueError(f"group_by '{plan.group_by}' is not in the sub-question. Set group_by to null "
+                             "unless the sub-question asks for one row per value")
 
 
 def _validate_sql_plan(plan: SqlPlan) -> None:
@@ -279,11 +318,15 @@ def _validate_sql_plan(plan: SqlPlan) -> None:
 # === Tool-Call Helpers ===
 
 def metric_arguments(plan: SqlPlan) -> dict[str, Any]:
-    """Build get_metric arguments from a validated plan; filters and as_of are sent only when set."""
-    args: dict[str, Any] = {"metric": plan.metric, "start_date": plan.start_date.isoformat(),
-                            "end_date": plan.end_date.isoformat()}
+    """Build get_metric arguments from a validated plan; dates, filters and as_of are sent only when set."""
+    args: dict[str, Any] = {"metric": plan.metric}
+    if plan.start_date:
+        args["start_date"] = plan.start_date.isoformat()
+        args["end_date"] = plan.end_date.isoformat()
     if plan.filters:
         args["filters"] = plan.filters
+    if plan.group_by:
+        args["group_by"] = plan.group_by
     if plan.as_of:
         args["as_of"] = plan.as_of.isoformat()
     return args
@@ -373,7 +416,10 @@ async def run_sql_step(
     while attempt < attempts:
         # Build the prompt from everything known so far.
         user = f"Today: {date.today().isoformat()}\nSub-question: {step.sub_question}\n\n"
-        user += ("Metric catalog:\n" + render_catalog(cat)) if cat else "(metric catalog unavailable: write SQL)"
+        if not cat:
+            user += "(metric catalog unavailable: write SQL)"
+        else:
+            user += "Metric catalog:\n" + render_catalog(cat)
         if dictionary:
             user += f"\n\nTables (JSON):\n{dictionary}"
         if dep_evidence:

@@ -15,6 +15,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from ..agent import Agent
+from ..llm import make_llm
 from ..llm.provider import LLMError, OpenAICompatProvider
 from ..mcp_client import McpHub
 from ..settings import HostSettings
@@ -76,7 +77,7 @@ def create_app(settings: HostSettings | None = None, *, hub: McpHub | None = Non
     """
     
     settings = settings or HostSettings()
-    llm_client = llm or OpenAICompatProvider(settings)
+    llm_client = llm or make_llm(settings)
 
     def build(h: McpHub, model: OpenAICompatProvider) -> Runtime:
         return Runtime(settings, h, model, Agent(h, model, settings))

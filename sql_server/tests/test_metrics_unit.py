@@ -50,8 +50,9 @@ def test_business_rules_live_in_the_files():
 
 
 def test_breakdown_metrics_group_by_one_dimension():
-    assert "GROUP BY" in sem.METRICS["cancelled_shipments_by_mode"].sql
-    assert "GROUP BY" not in sem.METRICS["cancelled_shipments"].sql
+    assert "GROUP BY" in sem.sql_for(sem.METRICS["cancelled_shipments"], "mode")
+    assert "GROUP BY" not in sem.sql_for(sem.METRICS["cancelled_shipments"], None)
+    assert not [name for name in sem.METRICS if "_by_" in name]   # one breakdown style: group_by
 
 
 # ---- parsing ---------------------------------------------------------------- #
@@ -72,6 +73,9 @@ def test_parse_reads_header_params_and_query(tmp_path):
     (HEADER + "SELECT $1, $2", "params are declared"),                   # $3 declared but never used
     (HEADER.replace("date required Start", "datee required Start") + BODY, "bad param line"),
     (HEADER + "-- param: start_date date required Again.\n" + BODY, "duplicate param"),
+    (HEADER + "-- group: mode c.mode\n" + BODY, "need both"),                    # group line, no markers
+    (HEADER + BODY.replace("SELECT ", "SELECT {group_select}") + "\n{group_by}", "need both"),  # markers, no lines
+    (HEADER + "-- group: mode\n" + BODY, "bad group line"),
 ])
 def test_malformed_file_stops_startup(tmp_path, text, message):
     with pytest.raises(CatalogError, match=message):
@@ -98,7 +102,7 @@ def test_dates_may_arrive_as_iso_strings():
 def test_injection_value_is_only_a_bound_value():
     evil = "x' OR 1=1--"
     m = sem.find_metric("shipment_count")
-    assert evil in sem.bind(m, {**WINDOW, "segment": evil})
+    assert evil in sem.bind(m, {**WINDOW, "carrier": evil})
     assert evil not in m.sql
 
 
@@ -123,7 +127,28 @@ def test_unknown_parameter_lists_valid_params():
 
 def test_missing_required_param():
     with pytest.raises(SQLToolError, match="start_date"):
-        sem.bind(sem.find_metric("freight_revenue"), {"end_date": END})
+        sem.bind(sem.find_metric("active_customers"), {"end_date": END})
+
+
+def test_omitted_dates_mean_all_time():
+    assert sem.bind(sem.find_metric("shipment_count"), {}) == (None, None, None, None, None)
+
+
+def test_group_by_inserts_only_the_reviewed_expression():
+    m = sem.find_metric("shipment_count")
+    assert [name for name, _ in m.groups] == ["segment", "carrier", "mode", "month"]
+    plain = sem.sql_for(m, None)
+    assert "{group" not in plain and "GROUP BY" not in plain and plain.startswith("SELECT COUNT(*)")
+    grouped = sem.sql_for(m, "carrier")
+    assert grouped.startswith("SELECT c.carrier_name AS carrier, COUNT(*)") and grouped.endswith("GROUP BY 1\nORDER BY 1")
+
+
+@pytest.mark.parametrize("metric, group_by", [("shipment_count", "dest_city"), ("shipment_count", "x; DROP TABLE t"),
+                                              ("on_time_rate", "mode")])
+def test_group_by_outside_the_declared_list_is_rejected(metric, group_by):
+    with pytest.raises(SQLToolError) as exc:
+        sem.sql_for(sem.find_metric(metric), group_by)
+    assert exc.value.code == ErrorCode.INVALID_ARGUMENT
 
 
 def test_value_outside_allowed_list_is_rejected():
@@ -164,9 +189,10 @@ class _FakeExecutor:
 async def test_startup_check_runs_every_metric_with_limit_0():
     ex = _FakeExecutor()
     await sem.check_against_database(ex, today=date(2026, 10, 1))
-    assert len(ex.calls) == len(sem.METRICS)
-    assert all(sql.endswith("LIMIT 0") for sql, _ in ex.calls)
-    assert all(len(params) == len(m.params) for (_, params), m in zip(ex.calls, sem.METRICS.values()))
+    variants = [(m, g) for m in sem.METRICS.values() for g in [None, *(n for n, _ in m.groups)]]
+    assert len(ex.calls) == len(variants)                        # every group_by variant is test-run
+    assert all(sql.endswith("LIMIT 0") and "{group" not in sql for sql, _ in ex.calls)
+    assert all(len(params) == len(m.params) for (_, params), (m, _) in zip(ex.calls, variants))
 
 
 async def test_startup_check_fails_fast_when_the_database_rejects_a_query():

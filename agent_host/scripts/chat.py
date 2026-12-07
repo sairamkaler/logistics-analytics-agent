@@ -10,7 +10,7 @@ import asyncio
 import sys
 
 from ..agent import Agent, AgentResult
-from ..llm.provider import OpenAICompatProvider
+from ..llm import make_llm
 from ..logging_setup import configure_logging
 from ..mcp_client import McpHub, ServerStartupError
 from ..settings import HostSettings
@@ -32,7 +32,7 @@ async def main(question: str, trace: bool) -> int:
     configure_logging(settings.log_level)
     try:
         async with McpHub.from_settings(settings) as hub:
-            agent = Agent(hub, OpenAICompatProvider(settings), settings)
+            agent = Agent(hub, make_llm(settings), settings)
             result = await agent.ask(question)
             while result.clarification:
                 reply = input(f"\n? {result.clarification}\n> ")

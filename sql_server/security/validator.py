@@ -83,6 +83,7 @@ class SQLValidator:
         default_schema: str = "logistics",
         max_sql_length: int = 10_000,
         max_joins: int = 8,
+        columns: dict[str, set[str]] | None = None,
     ) -> None:
         # Standardize tables to lowercase for safe comparison
         self.allowed_tables = {t.lower() for t in allowed_tables}
@@ -90,15 +91,18 @@ class SQLValidator:
         self.default_schema = default_schema.lower()
         self.max_sql_length = max_sql_length
         self.max_joins = max_joins
+        # Visible columns per "schema.table"; None skips the column check.
+        self.columns = {t.lower(): {c.lower() for c in cols} for t, cols in columns.items()} if columns else None
 
     @classmethod
-    def from_config(cls, config) -> "SQLValidator":
-        """Build a validator from the server SQLConfig."""
+    def from_config(cls, config, columns: dict[str, set[str]] | None = None) -> "SQLValidator":
+        """Build a validator from the server SQLConfig and, optionally, the visible columns per table."""
         return cls(
             allowed_tables=config.allowed_tables,
             default_schema=config.default_schema,
             max_sql_length=config.max_sql_length,
             max_joins=config.max_joins,
+            columns=columns,
         )
 
     def validate(self, sql: str) -> ValidatedQuery:
@@ -112,7 +116,8 @@ class SQLValidator:
 
         Raises:
             SQLToolError: The query is empty, too long, unparseable, not a single
-                SELECT, or uses a forbidden operation, function or table.
+                SELECT, uses a forbidden operation, function or table, or names
+                alias.column for a column that table does not have.
         """
         self._check_size(sql)
         
@@ -123,6 +128,7 @@ class SQLValidator:
         self._check_functions(tree)
         
         tables = self._check_tables(tree)
+        self._check_columns(tree)
         join_count = self._check_complexity(tree)
         
         return ValidatedQuery(sql=sql.strip(), tables=tables, join_count=join_count)
@@ -235,6 +241,45 @@ class SQLValidator:
             found_tables.add(full_table_name)
 
         return found_tables
+
+    def _check_columns(self, tree: exp.Expression) -> None:
+        """Reject alias.column when that table has no such (visible) column.
+
+        Postgres reports some of these confusingly (s.mode reads as a call to the mode() aggregate),
+        so the LLM gets a message naming the table that does have the column. Unqualified columns,
+        and qualifiers that are CTEs or subqueries, are left to the database.
+        """
+        if self.columns is None:
+            return
+
+        cte_names = {cte.alias_or_name.lower() for cte in tree.find_all(exp.CTE)}
+        alias_to_table: dict[str, str] = {}
+        for table in tree.find_all(exp.Table):
+            name = table.name.lower()
+            schema = (table.db or "").lower()
+            if not name or (not schema and name in cte_names):
+                continue
+            full_name = f"{schema or self.default_schema}.{name}"
+            if full_name in self.columns:
+                alias_to_table[table.alias_or_name.lower()] = full_name
+
+        for column in tree.find_all(exp.Column):
+            if isinstance(column.this, exp.Star):
+                continue
+            full_name = alias_to_table.get(column.table.lower())
+            name = column.name.lower()
+            if full_name is None or name in self.columns[full_name]:
+                continue
+            found_in = sorted(t for t, cols in self.columns.items() if name in cols)
+            hint = f" It is in: {', '.join(found_in)}." if found_in else ""
+            # If the query already reads a table that has the column, name the exact replacement.
+            fixes = sorted(f"{alias}.{column.name}" for alias, t in alias_to_table.items() if t in found_in)
+            if fixes:
+                hint += f" Use {' or '.join(fixes)} instead."
+            raise SQLToolError(
+                ErrorCode.INVALID_OBJECT,
+                f"Column '{column.name}' is not in {full_name} (alias {column.table}).{hint}",
+            )
 
     def _check_complexity(self, tree: exp.Expression) -> int:
         """Return the join count, rejecting queries over the join limit."""

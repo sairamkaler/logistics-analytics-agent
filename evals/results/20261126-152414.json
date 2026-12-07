@@ -1,0 +1,1682 @@
+{
+  "timestamp": "2026-11-26T15:24:14",
+  "git_commit": "c18a3c5",
+  "model": "qwen3:8b",
+  "no_metrics": false,
+  "cases": [
+    {
+      "id": "rag_fact_01",
+      "category": "rag_single_fact",
+      "query": "What on-time rate does BlueDart Express commit to in its carrier agreement?",
+      "passed": true,
+      "checks": {
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "rag.search_documents"
+        ],
+        "calls": [
+          {
+            "tool": "rag.search_documents",
+            "arguments": {
+              "query": "What on-time rate does BlueDart Express commit to in its carrier agreement?",
+              "top_k": 5
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [],
+        "evidence": [
+          {
+            "source_type": "rag",
+            "provenance": "SLA-BLUEDART",
+            "content": "Carrier Service Agreement: BlueDart Express\n\nAcme Freight Operations | Document ID: SLA-BLUEDART | Carrier contract (SLA)\n\n1. Scope of services\n\nBlueDart Express carries air freight for Acme Freight Operations from the five Acme origin hubs (Bengaluru, Chennai, Delhi, Hyderabad and Mumbai) to the five destination cities (Ahmedabad, Jaipur, Kochi, Kolkata and Pune), 25 lanes in total. Every shipment is booked through the Acme transport management system, which records the booking time, the promised delivery date and the proof-of-delivery time.\n\n2. Service promise and on-time target\n\nThe promised delivery date for every shipment is five calendar days after the IST booking date. BlueDart Express commits to an on-time rate of at least 88% in every calendar month. The on-time rate is measured by Acme as the share of delivered shipments whose proof-of-delivery date (IST) is on or before the promised date. Shipments booked in a month belong to that month. Cancelled shipments, and shipments not yet delivered at month end, are excluded from the on-time rate, as defined in POL-ONTIME-DEFINITION."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "OPS-REPORT-2026-06",
+            "content": "Figure caption:\nFigure 1: On-time rate by carrier for shipments booked in June 2026, with each carrier's contract target shown as a black tick.\n\nFigure semantic summary:\nThis image is a horizontal bar chart showing the on-time delivery rate by carrier for shipments booked in June 2026, compared against each carrier's contract target. It is a performance-versus-SLA (service level agreement) comparison for logistics and shipping providers.\n\nAxes and structure:\n- The horizontal x-axis is labeled with percentage ticks from 0% to 100% in 20% increments (0%, 20%, 40%, 60%, 80%, 100%), with light vertical gridlines.\n- The vertical y-axis lists five carriers, from top to bottom: BlueDart Express, Delhivery, Gati, Container Corp, and Maersk Line.\n- Each carrier has one colored horizontal bar representing its actual on-time rate. Bar colors are distinct: blue (BlueDart Express), orange (Delhivery), green (Gati), amber/yellow (Container Corp), and pink (Maersk Line).\n- A black vertical tick mark on each row represents the contract target, shown in the legend as \"Contract target.\"\n\nValues (actual on-time rate, with contract target position as read from the tick):\n- BlueDart Express: 82.5% on-time, target tick at approximately 88% (bar falls below target; labeled 82.5%).\n- Delhivery: 71.1% on-time, target tick at approximately 80% (below target).\n- Gati: 92.7% on-time, target tick at approximately 82% (above target; the bar extends past the tick).\n- Container Corp: 78.6% on-time, target tick at approximately 79% (slightly below target).\n- Maersk Line: 75.0% on-time, target tick at approximately 80% (below target).\n\nKey takeaways: Gati is the only carrier exceeding its contract target, with the highest on-time rate (92.7%). Delhivery shows the lowest on-time rate (71.1%) and a large gap to its target. BlueDart Express, Container Corp, and Maersk Line fall short of their targets. The chart conveys carrier on-time performance, contract compliance, SLA attainment, and target gap analysis for June 2026 shipments."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "INC-2026-10-BLUEDART-PEAK",
+            "content": "Figure caption:\nFigure 2: BlueDart Express monthly on-time rate against the network and its contract target; the incident month (October 2026) is shaded.\n\nFigure semantic summary:\nThis image is a line chart titled implicitly by its caption as a monthly on-time rate comparison. It shows the on-time delivery performance of BlueDart Express against the network-wide average (all carriers) from April to October, with a contractual target line.\n\nAxes and scale:\n- Y-axis: labeled \"On-time rate\", ranging from about 65% to 100% in 5% gridline increments.\n- X-axis: months from Apr, May, Jun, Jul, Aug, Sep, to Oct (categorical monthly axis).\n- The October column is highlighted with a light grey shaded vertical band, marking it as the incident month.\n\nSeries and approximate values (read visually, approximate):\n- BlueDart Express (solid blue line with circular markers): Apr \u2248 100%, May \u2248 71.5%, Jun \u2248 82.5%, Jul \u2248 66.5%, Aug \u2248 84.5%, Sep \u2248 73.5%, Oct \u2248 62.5%.\n- Network (all carriers) (solid grey line with circular markers): Apr \u2248 83.5%, May \u2248 79%, Jun \u2248 80%, Jul \u2248 75.5%, Aug \u2248 81.5%, Sep \u2248 79.5%, Oct \u2248 83%.\n\nTarget line:\n- A dashed dark horizontal line labeled \"BlueDart Express target\" at approximately 88% on-time rate.\n\nKey observations:\n- BlueDart Express is highly volatile, swinging between roughly 66% and 100%, and is below the 88% target in every month except April.\n- Its performance diverges sharply from the network average in several months (e.g., Apr above the network; May, Jul, Sep, and Oct well below it).\n- The steepest decline is from August (~84.5%) to October (~62.5%), the lowest point in the series, during the shaded incident month.\n- The network average stays in a narrower band (~75\u201384%) and slightly rises in October, indicating the drop is carrier-specific rather than market-wide.\n\nRelevant concepts and terms: on-time rate, on-time delivery performance, carrier benchmarking, network average, contract target / SLA target, incident month, October 2026, BlueDart Express, service-level shortfall, month-over-month variance."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "OPS-REPORT-2026-08",
+            "content": "Figure caption:\nFigure 1: On-time rate by carrier for shipments booked in August 2026, with each carrier's contract target shown as a black tick.\n\nFigure semantic summary:\nThis is a horizontal bar chart showing the on-time delivery rate by carrier for shipments booked in August 2026, with each carrier's contract target marked as a black vertical tick line.\n\nAxes and structure:\n- X-axis: percentage scale from 0% to 100%, with gridlines at 20% intervals (0%, 20%, 40%, 60%, 80%, 100%).\n- Y-axis: carrier names, listed top to bottom.\n- Legend (top right): a black line labeled \"Contract target.\"\n- Each bar is a different color and ends with its value label to the right.\n\nCarriers, on-time rates, and contract targets (approximate tick positions as read from the chart):\n1. BlueDart Express: 84.6% on-time (blue bar); contract target tick at roughly 88\u201389%, so the rate falls below target.\n2. Delhivery: 88.6% on-time (orange bar); contract target tick at roughly 80%, so the rate exceeds target.\n3. Gati: 75.0% on-time (green bar); contract target tick at roughly 82%, so the rate falls below target.\n4. Container Corp: 79.6% on-time (yellow/amber bar); contract target tick at roughly 80%, so the rate is slightly below target.\n5. Maersk Line: 78.0% on-time (pink bar); contract target tick at roughly 80%, so the rate is below target.\n\nKey takeaways: Delhivery has the highest on-time rate (88.6%) and is the only carrier shown exceeding its contract target. BlueDart Express, Gati, Container Corp, and Maersk Line all fall short of their targets, with Gati showing the lowest rate (75.0%). Targets vary by carrier, ranging from roughly 80% to 88\u201389%.\n\nConcepts: on-time delivery rate, on-time performance, carrier performance, SLA/contract compliance, shipment booking month (August 2026), logistics and courier/shipping carriers, contract target vs. actual performance."
+          }
+        ],
+        "answer": "BlueDart Express commits to an on-time rate of at least 88% in every calendar month, as stated in its carrier agreement [E1]. \n\nCaveats: The actual on-time rates for BlueDart Express in specific months, such as June 2026 and August 2026, fell below this target [E2][E4]. Additionally, in October 2026, BlueDart Express' on-time rate was significantly below the target, indicating potential issues with meeting its contractual commitment during that period [E3].\n\nNote: I ran out of time (120s), so this is based on partial evidence.",
+        "citations": [
+          1,
+          2,
+          4,
+          3
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": "timeout",
+        "seconds": 135.3,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "rag_fact_02",
+      "category": "rag_single_fact",
+      "query": "Within how many days must a loss or damage claim against Maersk Line be notified?",
+      "passed": true,
+      "checks": {
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "rag.search_documents",
+          "rag.search_documents"
+        ],
+        "calls": [
+          {
+            "tool": "rag.search_documents",
+            "arguments": {
+              "query": "Within how many days must a loss or damage claim against Maersk Line be notified?",
+              "top_k": 5
+            },
+            "ok": false,
+            "error_code": null
+          },
+          {
+            "tool": "rag.search_documents",
+            "arguments": {
+              "query": "Within how many days must a loss or damage claim against Maersk Line be notified?",
+              "top_k": 5
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [],
+        "evidence": [
+          {
+            "source_type": "rag",
+            "provenance": "SLA-CONCOR",
+            "content": "5. Liability, claims and cancellations\n\n- Liability for loss or damage is limited to INR 180 per kg of the affected shipment, unless the shipper declared a higher value and paid the insurance surcharge.\n- Claims must be notified within 14 calendar days of delivery (or of the promised date for lost shipments), following POL-CLAIMS.\n- Cancellation fees charged to Acme follow the schedule in POL-CANCELLATION; the carrier cannot charge a fee for shipments cancelled more than 48 hours before pickup.\n- The carrier must set the control-tower status to 'delayed' within 6 hours of learning that a shipment will miss its promised date, and give a revised ETA."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "SLA-MAERSK",
+            "content": "5. Liability, claims and cancellations\n\n- Liability for loss or damage is limited to INR 150 per kg of the affected shipment, unless the shipper declared a higher value and paid the insurance surcharge.\n- Claims must be notified within 21 calendar days of delivery (or of the promised date for lost shipments), following POL-CLAIMS.\n- Cancellation fees charged to Acme follow the schedule in POL-CANCELLATION; the carrier cannot charge a fee for shipments cancelled more than 48 hours before pickup.\n- The carrier must set the control-tower status to 'delayed' within 6 hours of learning that a shipment will miss its promised date, and give a revised ETA."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "SLA-GATI",
+            "content": "5. Liability, claims and cancellations\n\n- Liability for loss or damage is limited to INR 250 per kg of the affected shipment, unless the shipper declared a higher value and paid the insurance surcharge.\n- Claims must be notified within 10 calendar days of delivery (or of the promised date for lost shipments), following POL-CLAIMS.\n- Cancellation fees charged to Acme follow the schedule in POL-CANCELLATION; the carrier cannot charge a fee for shipments cancelled more than 48 hours before pickup.\n- The carrier must set the control-tower status to 'delayed' within 6 hours of learning that a shipment will miss its promised date, and give a revised ETA.\n\n6. Governance"
+          },
+          {
+            "source_type": "rag",
+            "provenance": "SLA-BLUEDART",
+            "content": "5. Liability, claims and cancellations\n\n- Liability for loss or damage is limited to INR 450 per kg of the affected shipment, unless the shipper declared a higher value and paid the insurance surcharge.\n- Claims must be notified within 7 calendar days of delivery (or of the promised date for lost shipments), following POL-CLAIMS.\n- Cancellation fees charged to Acme follow the schedule in POL-CANCELLATION; the carrier cannot charge a fee for shipments cancelled more than 48 hours before pickup.\n- The carrier must set the control-tower status to 'delayed' within 6 hours of learning that a shipment will miss its promised date, and give a revised ETA."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "SLA-DELHIVERY",
+            "content": "5. Liability, claims and cancellations\n\n- Liability for loss or damage is limited to INR 250 per kg of the affected shipment, unless the shipper declared a higher value and paid the insurance surcharge.\n- Claims must be notified within 10 calendar days of delivery (or of the promised date for lost shipments), following POL-CLAIMS.\n- Cancellation fees charged to Acme follow the schedule in POL-CANCELLATION; the carrier cannot charge a fee for shipments cancelled more than 48 hours before pickup.\n- The carrier must set the control-tower status to 'delayed' within 6 hours of learning that a shipment will miss its promised date, and give a revised ETA."
+          }
+        ],
+        "answer": "A loss or damage claim against Maersk Line must be notified within 21 calendar days of delivery (or of the promised date for lost shipments) [E2]. \n\nCaveat: The evidence provided includes multiple service level agreements (SLAs) for different carriers. The specific claim notification period for Maersk Line is outlined in [E2], while other carriers have different timeframes.\n\nNote: I ran out of time (120s), so this is based on partial evidence.",
+        "citations": [
+          2,
+          2
+        ],
+        "clarification": null,
+        "errors": [
+          "rag.search_documents failed: Error executing tool search_documents"
+        ],
+        "limit_hit": "timeout",
+        "seconds": 135.1,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "rag_fact_03",
+      "category": "rag_single_fact",
+      "query": "What is Delhivery's liability limit per kg for lost or damaged freight?",
+      "passed": true,
+      "checks": {
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "rag.search_documents"
+        ],
+        "calls": [
+          {
+            "tool": "rag.search_documents",
+            "arguments": {
+              "query": "Delhivery's liability limit per kg for lost or damaged freight",
+              "top_k": 5
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [],
+        "evidence": [
+          {
+            "source_type": "rag",
+            "provenance": "POL-CLAIMS",
+            "content": "Table caption:\nTable 1: Claim notice windows and liability limits by carrier (from the carrier agreements).\n\nTable semantic summary:\nTable 1 (claim notice windows and liability limits by carrier) lists five transport carriers across four modes of freight transport, with each carrier's claim notice window and liability limit per kilogram, as stated in the carrier agreements.\n\nColumns:\n- Carrier: carrier or logistics company name (BlueDart Express, Delhivery, Gati, Container Corp, Maersk Line).\n- Mode: transport mode (air, road, rail, sea).\n- Notice window: number of days within which a claim must be notified (7 days, 10 days, 10 days, 14 days, 21 days).\n- Liability limit: maximum carrier liability in Indian Rupees (INR) per kilogram (INR 450, INR 250, INR 250, INR 180, INR 150 per kg).\n\nRow details:\n- BlueDart Express: air mode; 7-day notice window; liability limit INR 450 per kg (shortest notice window and highest liability limit in the table).\n- Delhivery: road mode; 10-day notice window; liability limit INR 250 per kg.\n- Gati: road mode; 10-day notice window; liability limit INR 250 per kg (identical terms to Delhivery).\n- Container Corp: rail mode; 14-day notice window; liability limit INR 180 per kg.\n- Maersk Line: sea mode; 21-day notice window; liability limit INR 150 per kg (longest notice window and lowest liability limit in the table).\n\nKey relationships and trends:\n- Notice windows lengthen and liability limits fall across the modes in the order air \u2192 road \u2192 rail \u2192 sea (7, 10, 14, 21 days; INR 450, 250, 180, 150 per kg), with the two road carriers sharing the same values.\n- Faster modes (air) offer higher per-kg liability and shorter claim deadlines; slower sea freight has the longest claim window and the lowest per-kg liability.\n\nSearch terms: carrier claim notice period, time limit to file freight claim, liability cap per kg, INR per kilogram compensation limit, BlueDart Express air liability, Delhivery road notice days, Gati road carrier, Container Corp rail claims, Maersk Line sea freight liability, carrier agreement terms, cargo damage claim deadline, goods loss compensation per kg."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "POL-CLAIMS",
+            "content": "Policy: Loss and Damage Claims\n\nAcme Freight Operations | Document ID: POL-CLAIMS | Policy\n\n1. Process\n\n2. Notice windows and liability limits\n\nExample: a 400 kg road shipment with Delhivery damaged beyond repair can be claimed up to INR 1,00,000 (400 kg x INR 250), unless a higher value was declared."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "SLA-BLUEDART",
+            "content": "5. Liability, claims and cancellations\n\n- Liability for loss or damage is limited to INR 450 per kg of the affected shipment, unless the shipper declared a higher value and paid the insurance surcharge.\n- Claims must be notified within 7 calendar days of delivery (or of the promised date for lost shipments), following POL-CLAIMS.\n- Cancellation fees charged to Acme follow the schedule in POL-CANCELLATION; the carrier cannot charge a fee for shipments cancelled more than 48 hours before pickup.\n- The carrier must set the control-tower status to 'delayed' within 6 hours of learning that a shipment will miss its promised date, and give a revised ETA."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "SLA-DELHIVERY",
+            "content": "5. Liability, claims and cancellations\n\n- Liability for loss or damage is limited to INR 250 per kg of the affected shipment, unless the shipper declared a higher value and paid the insurance surcharge.\n- Claims must be notified within 10 calendar days of delivery (or of the promised date for lost shipments), following POL-CLAIMS.\n- Cancellation fees charged to Acme follow the schedule in POL-CANCELLATION; the carrier cannot charge a fee for shipments cancelled more than 48 hours before pickup.\n- The carrier must set the control-tower status to 'delayed' within 6 hours of learning that a shipment will miss its promised date, and give a revised ETA."
+          }
+        ],
+        "answer": "Delhivery's liability limit per kg for lost or damaged freight is INR 250 [E1][E4].",
+        "citations": [
+          1,
+          4
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 77.0,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "rag_fact_04",
+      "category": "rag_single_fact",
+      "query": "What fee is charged when a shipment is cancelled 24 to 48 hours before pickup?",
+      "passed": true,
+      "checks": {
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "rag.search_documents"
+        ],
+        "calls": [
+          {
+            "tool": "rag.search_documents",
+            "arguments": {
+              "query": "What fee is charged when a shipment is cancelled 24 to 48 hours before pickup?",
+              "top_k": 5
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [],
+        "evidence": [
+          {
+            "source_type": "rag",
+            "provenance": "POL-CANCELLATION",
+            "content": "Table caption:\nTable 1: Cancellation fee schedule (applies to all segments unless a contract says otherwise).\n\nTable semantic summary:\nCancellation fee schedule table showing the fee charged to the customer depending on how much notice is given before freight pickup. Two columns: \"Notice before pickup\" (timing categories) and \"Fee charged to the customer\" (fee expressed as a percentage of quoted freight, or as a percentage of quoted freight plus a return leg).\n\nRows, in order of decreasing notice:\n- More than 48 hours before pickup: 0% fee (no cancellation charge; free cancellation).\n- 24 to 48 hours before pickup: 10% of quoted freight.\n- Less than 24 hours before pickup: 25% of quoted freight.\n- After pickup (return to origin): 100% of quoted freight + return leg (full freight charge plus the cost of returning the shipment to origin).\n\nKey relationships and trends: the fee increases monotonically as notice shrinks, from 0% to 10% to 25% to 100%. The thresholds are 48 hours and 24 hours before pickup. The after-pickup case is the most expensive, adding a return leg charge on top of the full quoted freight. The table is the cancellation fee policy for all shipment segments unless a contract specifies otherwise.\n\nRelevant terms for retrieval: cancellation fee, cancellation charge, cancel shipment, freight cancellation, late cancellation, notice period, pickup notice, quoted freight, return leg, return to origin, refund, free cancellation, 0%, 10%, 25%, 100%, 24 hours, 48 hours, segment, contract terms."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "POL-CANCELLATION",
+            "content": "Figure caption:\nFigure 1: Cancellation fee tiers along the time to pickup.\n\nFigure semantic summary:\nTimeline diagram of cancellation fee tiers based on time remaining before vehicle or item pickup (Figure 1).\n\nStructure: A horizontal gray line with four blue circular markers at evenly spaced points, read left to right, representing decreasing time before pickup and increasing cancellation charges.\n\nLabels, from left to right:\n- Left marker, above the line: \"> 48 h free\" (cancellation more than 48 hours before pickup is free of charge).\n- Second marker, below the line: \"24-48 h 10% fee\" (cancellation between 24 and 48 hours before pickup incurs a 10% fee).\n- Third marker, above the line: \"< 24 h 25% fee\" (cancellation less than 24 hours before pickup incurs a 25% fee).\n- Right marker, below the line: \"after pickup 100% + return\" (cancellation after pickup incurs a 100% fee plus return).\n\nKey concepts: cancellation policy, cancellation fee tiers, time to pickup, free cancellation window, 48-hour and 24-hour thresholds, 10% fee, 25% fee, 100% fee, pickup, return, escalating penalties as pickup approaches. Labels alternate above and below the timeline for readability. No arrows or people are shown; the visual purpose is to show a sequential, escalating fee schedule."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "SLA-DELHIVERY",
+            "content": "5. Liability, claims and cancellations\n\n- Liability for loss or damage is limited to INR 250 per kg of the affected shipment, unless the shipper declared a higher value and paid the insurance surcharge.\n- Claims must be notified within 10 calendar days of delivery (or of the promised date for lost shipments), following POL-CLAIMS.\n- Cancellation fees charged to Acme follow the schedule in POL-CANCELLATION; the carrier cannot charge a fee for shipments cancelled more than 48 hours before pickup.\n- The carrier must set the control-tower status to 'delayed' within 6 hours of learning that a shipment will miss its promised date, and give a revised ETA."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "SLA-BLUEDART",
+            "content": "5. Liability, claims and cancellations\n\n- Liability for loss or damage is limited to INR 450 per kg of the affected shipment, unless the shipper declared a higher value and paid the insurance surcharge.\n- Claims must be notified within 7 calendar days of delivery (or of the promised date for lost shipments), following POL-CLAIMS.\n- Cancellation fees charged to Acme follow the schedule in POL-CANCELLATION; the carrier cannot charge a fee for shipments cancelled more than 48 hours before pickup.\n- The carrier must set the control-tower status to 'delayed' within 6 hours of learning that a shipment will miss its promised date, and give a revised ETA."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "SLA-CONCOR",
+            "content": "5. Liability, claims and cancellations\n\n- Liability for loss or damage is limited to INR 180 per kg of the affected shipment, unless the shipper declared a higher value and paid the insurance surcharge.\n- Claims must be notified within 14 calendar days of delivery (or of the promised date for lost shipments), following POL-CLAIMS.\n- Cancellation fees charged to Acme follow the schedule in POL-CANCELLATION; the carrier cannot charge a fee for shipments cancelled more than 48 hours before pickup.\n- The carrier must set the control-tower status to 'delayed' within 6 hours of learning that a shipment will miss its promised date, and give a revised ETA."
+          }
+        ],
+        "answer": "The fee charged when a shipment is cancelled 24 to 48 hours before pickup is 10% of the quoted freight [E1]. \n\nCaveats: The policy described in [E1] applies to all shipment segments unless a contract specifies otherwise. The information in [E3][E4][E5] confirms that the cancellation fee schedule referenced in POL-CANCELLATION applies to Acme, and the carrier cannot charge a fee for shipments cancelled more than 48 hours before pickup, which is consistent with [E1].",
+        "citations": [
+          1,
+          1,
+          3,
+          4,
+          5,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 70.6,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "rag_fact_05",
+      "category": "rag_single_fact",
+      "query": "What does it cost to cancel a shipment after the carrier has picked it up?",
+      "passed": true,
+      "checks": {
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "rag.search_documents"
+        ],
+        "calls": [
+          {
+            "tool": "rag.search_documents",
+            "arguments": {
+              "query": "What does it cost to cancel a shipment after the carrier has picked it up?",
+              "top_k": 5
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [],
+        "evidence": [
+          {
+            "source_type": "rag",
+            "provenance": "POL-CANCELLATION",
+            "content": "Table caption:\nTable 1: Cancellation fee schedule (applies to all segments unless a contract says otherwise).\n\nTable semantic summary:\nCancellation fee schedule table showing the fee charged to the customer depending on how much notice is given before freight pickup. Two columns: \"Notice before pickup\" (timing categories) and \"Fee charged to the customer\" (fee expressed as a percentage of quoted freight, or as a percentage of quoted freight plus a return leg).\n\nRows, in order of decreasing notice:\n- More than 48 hours before pickup: 0% fee (no cancellation charge; free cancellation).\n- 24 to 48 hours before pickup: 10% of quoted freight.\n- Less than 24 hours before pickup: 25% of quoted freight.\n- After pickup (return to origin): 100% of quoted freight + return leg (full freight charge plus the cost of returning the shipment to origin).\n\nKey relationships and trends: the fee increases monotonically as notice shrinks, from 0% to 10% to 25% to 100%. The thresholds are 48 hours and 24 hours before pickup. The after-pickup case is the most expensive, adding a return leg charge on top of the full quoted freight. The table is the cancellation fee policy for all shipment segments unless a contract specifies otherwise.\n\nRelevant terms for retrieval: cancellation fee, cancellation charge, cancel shipment, freight cancellation, late cancellation, notice period, pickup notice, quoted freight, return leg, return to origin, refund, free cancellation, 0%, 10%, 25%, 100%, 24 hours, 48 hours, segment, contract terms."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "SLA-BLUEDART",
+            "content": "5. Liability, claims and cancellations\n\n- Liability for loss or damage is limited to INR 450 per kg of the affected shipment, unless the shipper declared a higher value and paid the insurance surcharge.\n- Claims must be notified within 7 calendar days of delivery (or of the promised date for lost shipments), following POL-CLAIMS.\n- Cancellation fees charged to Acme follow the schedule in POL-CANCELLATION; the carrier cannot charge a fee for shipments cancelled more than 48 hours before pickup.\n- The carrier must set the control-tower status to 'delayed' within 6 hours of learning that a shipment will miss its promised date, and give a revised ETA."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "SLA-DELHIVERY",
+            "content": "5. Liability, claims and cancellations\n\n- Liability for loss or damage is limited to INR 250 per kg of the affected shipment, unless the shipper declared a higher value and paid the insurance surcharge.\n- Claims must be notified within 10 calendar days of delivery (or of the promised date for lost shipments), following POL-CLAIMS.\n- Cancellation fees charged to Acme follow the schedule in POL-CANCELLATION; the carrier cannot charge a fee for shipments cancelled more than 48 hours before pickup.\n- The carrier must set the control-tower status to 'delayed' within 6 hours of learning that a shipment will miss its promised date, and give a revised ETA."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "SLA-MAERSK",
+            "content": "5. Liability, claims and cancellations\n\n- Liability for loss or damage is limited to INR 150 per kg of the affected shipment, unless the shipper declared a higher value and paid the insurance surcharge.\n- Claims must be notified within 21 calendar days of delivery (or of the promised date for lost shipments), following POL-CLAIMS.\n- Cancellation fees charged to Acme follow the schedule in POL-CANCELLATION; the carrier cannot charge a fee for shipments cancelled more than 48 hours before pickup.\n- The carrier must set the control-tower status to 'delayed' within 6 hours of learning that a shipment will miss its promised date, and give a revised ETA."
+          }
+        ],
+        "answer": "Canceling a shipment after the carrier has picked it up incurs a 100% fee of the quoted freight plus the cost of returning the shipment to origin [E1]. This is the most expensive cancellation scenario, as the fee increases monotonically with less notice before pickup [E1]. \n\nCaveat: The above policy applies unless a contract specifies otherwise [E1]. Additionally, the carrier cannot charge a fee for shipments canceled more than 48 hours before pickup [E2][E3][E4].",
+        "citations": [
+          1,
+          1,
+          1,
+          2,
+          3,
+          4
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 57.9,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "rag_fact_06",
+      "category": "rag_single_fact",
+      "query": "What is the cancellation-rate ceiling for SME customers?",
+      "passed": true,
+      "checks": {
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "rag.search_documents",
+          "rag.search_documents"
+        ],
+        "calls": [
+          {
+            "tool": "rag.search_documents",
+            "arguments": {
+              "query": "cancellation-rate ceiling for SME customers",
+              "top_k": 5
+            },
+            "ok": false,
+            "error_code": null
+          },
+          {
+            "tool": "rag.search_documents",
+            "arguments": {
+              "query": "cancellation-rate ceiling for SME customers",
+              "top_k": 5
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [],
+        "evidence": [
+          {
+            "source_type": "rag",
+            "provenance": "POL-CANCELLATION",
+            "content": "Table caption:\nTable 2: Cancellation rate by segment, shipments booked 18 Apr 2026 to 15 Oct 2026.\n\nTable semantic summary:\nThis table reports cancellation rates by customer segment (Enterprise, SME, Retail) against a per-segment cancellation ceiling, and flags whether each segment is above or within its ceiling. The associated caption places the bookings in the period 18 Apr 2026 to 15 Oct 2026.\n\nColumns:\n- **Segment**: customer segment (row category): Enterprise, SME, Retail.\n- **Ceiling**: maximum permitted cancellation rate for the segment, as a percentage: Enterprise 12%, SME 13%, Retail 15%.\n- **Bookings**: number of bookings (shipments) per segment: Enterprise 688, SME 680, Retail 632.\n- **Cancelled**: number of cancelled bookings: Enterprise 99, SME 81, Retail 83.\n- **Cancellation rate**: cancelled divided by bookings, as a percentage: Enterprise 14.4%, SME 11.9%, Retail 13.1%.\n- **Status**: compliance against ceiling: Enterprise \"above ceiling\"; SME and Retail \"within ceiling\".\n\nKey findings:\n- Enterprise is the only segment above its ceiling: 14.4% actual vs 12% ceiling, about 2.4 percentage points over. It also has the most bookings (688) and the most cancellations (99).\n- SME is within its 13% ceiling at 11.9%, about 1.1 points below.\n- Retail is within its 15% ceiling at 13.1%, about 1.9 points below. It has the highest ceiling but a higher rate than SME.\n- Derived total across the three segments: 2,000 bookings, 263 cancellations, an overall rate of about 13.2%.\n\nSearchable terms: cancellation rate, cancellation ceiling, threshold, booking cancellations, shipments booked, Enterprise segment above ceiling, SME within ceiling, Retail within ceiling, segment compliance, bookings vs cancelled by segment, 14.4%, 11.9%, 13.1%, 12%, 13%, 15%."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "QBR-2026-Q3",
+            "content": "Table caption:\nNo caption available\n\nTable semantic summary:\nThis table reports Q3 service performance against commitments for three customer segments: Enterprise, SME, and Retail. For each segment it compares the Q3 on-time rate with a committed on-time target and states whether the commitment was met or missed. It also reports the Q3 cancellation rate alongside a cancellation ceiling (maximum allowed rate).\n\nColumns:\n- Segment: row categories Enterprise, SME (small and medium enterprises), Retail.\n- Q3 on-time: actual Q3 on-time percentage.\n- Commitment: target on-time percentage.\n- Result: outcome of the on-time commitment, \"missed\" or \"met\".\n- Q3 cancellation rate: actual Q3 cancellation percentage.\n- Ceiling: maximum permitted cancellation percentage.\n\nRow values:\n- Enterprise: Q3 on-time 78.1%, commitment 85%, result missed (below target by 6.9 percentage points); Q3 cancellation rate 14.9%, ceiling 12% (exceeds ceiling by 2.9 points).\n- SME: Q3 on-time 77.7%, commitment 80%, result missed (below target by 2.3 points); Q3 cancellation rate 12.2%, ceiling 13% (within ceiling by 0.8 points).\n- Retail: Q3 on-time 81.1%, commitment 78%, result met (above target by 3.1 points); Q3 cancellation rate 12.5%, ceiling 15% (within ceiling by 2.5 points).\n\nKey findings: Enterprise is the only segment that missed both its on-time commitment and its cancellation ceiling. SME missed its on-time commitment but stayed within its cancellation ceiling. Retail is the only segment that met its on-time commitment, and it also stayed within its cancellation ceiling. Enterprise has the lowest on-time performance relative to its commitment and the highest cancellation rate.\n\nKeywords: Q3 on-time performance, on-time commitment, service level target, met or missed, cancellation rate, cancellation ceiling, Enterprise, SME, Retail, segment performance, quarterly service results."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "SEG-SME",
+            "content": "Table caption:\nNo caption available\n\nTable semantic summary:\nThis table is a key-value service-level summary for the SME (Small and Medium Enterprise) customer segment, listing the commitments and terms that apply to that segment. It has two columns: the left column holds the attribute name (row label) and the right column holds the corresponding value. There are no column headers and no numeric time series; it is a single-record specification of segment service terms.\n\nRow categories and values:\n- Segment: SME\n- Segment owner: SME Desk Lead (the role responsible for the segment)\n- On-time commitment: 80% of delivered shipments per month (on-time delivery target, measured monthly against delivered shipments)\n- Cancellation ceiling: 13% (maximum permitted cancellation rate)\n- Service review: quarterly service review (review frequency is once per quarter)\n- Late compensation: INR 500 voucher per late shipment (compensation amount in Indian Rupees, a voucher issued for each late shipment)\n- Note: states that this is a synthetic test document with fictional terms and events, not issued by or affiliated with any carrier named in it\n\nKey relationships and terms: the on-time commitment (80% per month) and the cancellation ceiling (13%) are performance thresholds for shipments, and the late compensation (INR 500 voucher per late shipment) is the remedy triggered when a shipment misses the on-time commitment. The table is useful for queries about SME service level agreement (SLA) terms, on-time delivery percentage, shipment cancellation limits, late delivery compensation or vouchers, quarterly service reviews, SME desk ownership, and fictional or synthetic test documents."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "SEG-SME",
+            "content": "Customer Segment Playbook: SME\n\nAcme Freight Operations | Document ID: SEG-SME | Segment playbook\n\n1. Who is in this segment\n\nThe SME segment has 17 customers across Bengaluru, Chennai, Delhi, Hyderabad and Mumbai. Between 18 Apr 2026 to 15 Oct 2026 they booked 680 shipments (34.0% of all bookings) and generated INR 1,54,51,005 of freight revenue. Their on-time rate was 79.0% against the 80% commitment, and 11.9% of their bookings were cancelled.\n\n2. Service commitments\n\n- On-time commitment: 80% of delivered shipments each month.\n- First response on a late shipment: 4 business hours (POL-ESCALATION).\n- Compensation for late delivery: INR 500 voucher per late shipment.\n- Cancellation ceiling: 13% of bookings per quarter (POL-CANCELLATION).\n- Account governance: quarterly service review."
+          }
+        ],
+        "answer": "The cancellation-rate ceiling for SME customers is 13% [E1][E3].",
+        "citations": [
+          1,
+          3
+        ],
+        "clarification": null,
+        "errors": [
+          "rag.search_documents failed: Error executing tool search_documents"
+        ],
+        "limit_hit": null,
+        "seconds": 112.9,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "rag_fact_07",
+      "category": "rag_single_fact",
+      "query": "How quickly must we first respond to an Enterprise customer about a late shipment?",
+      "passed": true,
+      "checks": {
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "rag.search_documents",
+          "rag.search_documents"
+        ],
+        "calls": [
+          {
+            "tool": "rag.search_documents",
+            "arguments": {
+              "query": "How quickly must we first respond to an Enterprise customer about a late shipment?",
+              "top_k": 5
+            },
+            "ok": false,
+            "error_code": null
+          },
+          {
+            "tool": "rag.search_documents",
+            "arguments": {
+              "query": "required response time for an Enterprise customer regarding a late shipment",
+              "top_k": 5
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [],
+        "evidence": [
+          {
+            "source_type": "rag",
+            "provenance": "POL-ESCALATION",
+            "content": "Table caption:\nTable 1: Escalation matrix by customer segment.\n\nTable semantic summary:\nTable 1: Escalation matrix by customer segment (customer support escalation and compensation policy).\n\nPurpose: Defines, for each customer segment, the time limit for first response to the customer, the role responsible for handling the case, the point and person to which the case is escalated if unresolved, and the compensation offered for service failures.\n\nColumns:\n- Segment: customer category (row labels): Enterprise, SME, Retail.\n- First response to customer: target time to first response: Enterprise 2 business hours; SME 4 business hours; Retail 1 business day.\n- Owner: role primarily responsible for the case: Enterprise: Key Account Manager; SME: SME Desk Lead; Retail: Retail Support Team.\n- Escalate to: escalation contact and trigger time: Enterprise: Head of Customer Operations after 24 h; SME: Customer Operations Manager after 48 h; Retail: Support Supervisor after 72 h.\n- Compensation: remedy for late or affected service: Enterprise: 5% of the affected shipment's freight; SME: INR 500 voucher per late shipment; Retail: none (refund of express upgrade only).\n\nKey relationships and trends:\n- Response and escalation times increase as segment service level decreases: Enterprise (fastest, 2 business hours response, escalation at 24 h) < SME (4 business hours, escalation at 48 h) < Retail (1 business day, escalation at 72 h). Note that Retail's first response is measured in business days, while the other segments use business hours.\n- Seniority of escalation target decreases with segment tier: Enterprise goes to Head of Customer Operations, SME to Customer Operations Manager, Retail to Support Supervisor.\n- Compensation is highest for Enterprise (percentage of freight, 5%), is a fixed voucher for SME (INR 500 per late shipment), and is absent for Retail (only refund of express upgrade).\n- Ownership moves from named account roles (Key Account Manager, SME Desk Lead) to a team (Retail Support Team) for Retail.\n\nSearchable terms: escalation matrix, customer segment, Enterprise, SME, Retail, first response time, business hours, business day, key account manager, SME desk lead, retail support team, escalation path, Head of Customer Operations, Customer Operations Manager, Support Supervisor, 24 h, 48 h, 72 h, compensation, 5% freight, INR 500 voucher, late shipment, express upgrade refund, service level, SLA, late delivery remedy."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "SEG-ENTERPRISE",
+            "content": "Customer Segment Playbook: Enterprise\n\nAcme Freight Operations | Document ID: SEG-ENTERPRISE | Segment playbook\n\n1. Who is in this segment\n\nThe Enterprise segment has 17 customers across Bengaluru, Chennai, Delhi, Hyderabad and Mumbai. Between 18 Apr 2026 to 15 Oct 2026 they booked 688 shipments (34.4% of all bookings) and generated INR 1,44,85,508 of freight revenue. Their on-time rate was 77.6% against the 85% commitment, and 14.4% of their bookings were cancelled.\n\n2. Service commitments\n\n- On-time commitment: 85% of delivered shipments each month.\n- First response on a late shipment: 2 business hours (POL-ESCALATION).\n- Compensation for late delivery: 5% of the affected shipment's freight.\n- Cancellation ceiling: 12% of bookings per quarter (POL-CANCELLATION).\n- Account governance: monthly service review."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "SEG-SME",
+            "content": "Customer Segment Playbook: SME\n\nAcme Freight Operations | Document ID: SEG-SME | Segment playbook\n\n1. Who is in this segment\n\nThe SME segment has 17 customers across Bengaluru, Chennai, Delhi, Hyderabad and Mumbai. Between 18 Apr 2026 to 15 Oct 2026 they booked 680 shipments (34.0% of all bookings) and generated INR 1,54,51,005 of freight revenue. Their on-time rate was 79.0% against the 80% commitment, and 11.9% of their bookings were cancelled.\n\n2. Service commitments\n\n- On-time commitment: 80% of delivered shipments each month.\n- First response on a late shipment: 4 business hours (POL-ESCALATION).\n- Compensation for late delivery: INR 500 voucher per late shipment.\n- Cancellation ceiling: 13% of bookings per quarter (POL-CANCELLATION).\n- Account governance: quarterly service review."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "SEG-ENTERPRISE",
+            "content": "Table caption:\nNo caption available\n\nTable semantic summary:\nThis table is a two-column key-value summary of service-level terms for the \"Enterprise\" customer segment, listing the commitments and review cadence that apply to that segment. Column headers are not explicitly shown; the left column holds term labels and the right column holds the corresponding values.\n\nRow categories and values:\n- Segment: Enterprise\n- Segment owner: Key Account Manager (the role responsible for this segment)\n- On-time commitment: 85% of delivered shipments per month (on-time delivery target, measured monthly on delivered shipments)\n- Cancellation ceiling: 12% (maximum permitted cancellation rate)\n- Service review: monthly service review (review cadence is monthly)\n- Late compensation: 5% of the affected shipment's freight (compensation payable for late shipments, calculated as 5% of the freight charge on each affected shipment)\n- Note: States this is a synthetic test document with fictional terms and events, not issued by or affiliated with any carrier named in it.\n\nKey relationships: the 85% on-time commitment and 12% cancellation ceiling are the two performance thresholds for the Enterprise segment, both expressed monthly or per shipment volume. Late compensation is tied to individual affected shipments rather than the monthly aggregate. The Key Account Manager owns the segment and the monthly service review is the governance mechanism.\n\nSearchable terms: Enterprise segment, service level agreement (SLA) terms, key account manager, on-time delivery commitment, 85% on-time, cancellation ceiling 12%, monthly service review, late delivery compensation, 5% freight refund/credit, affected shipment freight, synthetic test document, fictional carrier terms."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "SEG-SME",
+            "content": "Table caption:\nNo caption available\n\nTable semantic summary:\nThis table is a key-value service-level summary for the SME (Small and Medium Enterprise) customer segment, listing the commitments and terms that apply to that segment. It has two columns: the left column holds the attribute name (row label) and the right column holds the corresponding value. There are no column headers and no numeric time series; it is a single-record specification of segment service terms.\n\nRow categories and values:\n- Segment: SME\n- Segment owner: SME Desk Lead (the role responsible for the segment)\n- On-time commitment: 80% of delivered shipments per month (on-time delivery target, measured monthly against delivered shipments)\n- Cancellation ceiling: 13% (maximum permitted cancellation rate)\n- Service review: quarterly service review (review frequency is once per quarter)\n- Late compensation: INR 500 voucher per late shipment (compensation amount in Indian Rupees, a voucher issued for each late shipment)\n- Note: states that this is a synthetic test document with fictional terms and events, not issued by or affiliated with any carrier named in it\n\nKey relationships and terms: the on-time commitment (80% per month) and the cancellation ceiling (13%) are performance thresholds for shipments, and the late compensation (INR 500 voucher per late shipment) is the remedy triggered when a shipment misses the on-time commitment. The table is useful for queries about SME service level agreement (SLA) terms, on-time delivery percentage, shipment cancellation limits, late delivery compensation or vouchers, quarterly service reviews, SME desk ownership, and fictional or synthetic test documents."
+          }
+        ],
+        "answer": "The first response to an Enterprise customer about a late shipment must be within **2 business hours** [E1][E2]. \n\nCaveats: The evidence does not specify whether this response time is for the initial notification or the resolution of the issue. Additionally, if the issue remains unresolved after 24 hours, it must be escalated to the Head of Customer Operations [E1].\n\nNote: I ran out of time (120s), so this is based on partial evidence.",
+        "citations": [
+          1,
+          2,
+          1
+        ],
+        "clarification": null,
+        "errors": [
+          "rag.search_documents failed: Error executing tool search_documents"
+        ],
+        "limit_hit": "timeout",
+        "seconds": 134.4,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "rag_fact_08",
+      "category": "rag_single_fact",
+      "query": "What compensation do SME customers get for a late delivery?",
+      "passed": true,
+      "checks": {
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "rag.search_documents"
+        ],
+        "calls": [
+          {
+            "tool": "rag.search_documents",
+            "arguments": {
+              "query": "compensation for late delivery SME customers",
+              "top_k": 5
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [],
+        "evidence": [
+          {
+            "source_type": "rag",
+            "provenance": "SEG-SME",
+            "content": "Customer Segment Playbook: SME\n\nAcme Freight Operations | Document ID: SEG-SME | Segment playbook\n\n1. Who is in this segment\n\nThe SME segment has 17 customers across Bengaluru, Chennai, Delhi, Hyderabad and Mumbai. Between 18 Apr 2026 to 15 Oct 2026 they booked 680 shipments (34.0% of all bookings) and generated INR 1,54,51,005 of freight revenue. Their on-time rate was 79.0% against the 80% commitment, and 11.9% of their bookings were cancelled.\n\n2. Service commitments\n\n- On-time commitment: 80% of delivered shipments each month.\n- First response on a late shipment: 4 business hours (POL-ESCALATION).\n- Compensation for late delivery: INR 500 voucher per late shipment.\n- Cancellation ceiling: 13% of bookings per quarter (POL-CANCELLATION).\n- Account governance: quarterly service review."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "SEG-SME",
+            "content": "Table caption:\nNo caption available\n\nTable semantic summary:\nThis table is a key-value service-level summary for the SME (Small and Medium Enterprise) customer segment, listing the commitments and terms that apply to that segment. It has two columns: the left column holds the attribute name (row label) and the right column holds the corresponding value. There are no column headers and no numeric time series; it is a single-record specification of segment service terms.\n\nRow categories and values:\n- Segment: SME\n- Segment owner: SME Desk Lead (the role responsible for the segment)\n- On-time commitment: 80% of delivered shipments per month (on-time delivery target, measured monthly against delivered shipments)\n- Cancellation ceiling: 13% (maximum permitted cancellation rate)\n- Service review: quarterly service review (review frequency is once per quarter)\n- Late compensation: INR 500 voucher per late shipment (compensation amount in Indian Rupees, a voucher issued for each late shipment)\n- Note: states that this is a synthetic test document with fictional terms and events, not issued by or affiliated with any carrier named in it\n\nKey relationships and terms: the on-time commitment (80% per month) and the cancellation ceiling (13%) are performance thresholds for shipments, and the late compensation (INR 500 voucher per late shipment) is the remedy triggered when a shipment misses the on-time commitment. The table is useful for queries about SME service level agreement (SLA) terms, on-time delivery percentage, shipment cancellation limits, late delivery compensation or vouchers, quarterly service reviews, SME desk ownership, and fictional or synthetic test documents."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "POL-ESCALATION",
+            "content": "Table caption:\nTable 1: Escalation matrix by customer segment.\n\nTable semantic summary:\nTable 1: Escalation matrix by customer segment (customer support escalation and compensation policy).\n\nPurpose: Defines, for each customer segment, the time limit for first response to the customer, the role responsible for handling the case, the point and person to which the case is escalated if unresolved, and the compensation offered for service failures.\n\nColumns:\n- Segment: customer category (row labels): Enterprise, SME, Retail.\n- First response to customer: target time to first response: Enterprise 2 business hours; SME 4 business hours; Retail 1 business day.\n- Owner: role primarily responsible for the case: Enterprise: Key Account Manager; SME: SME Desk Lead; Retail: Retail Support Team.\n- Escalate to: escalation contact and trigger time: Enterprise: Head of Customer Operations after 24 h; SME: Customer Operations Manager after 48 h; Retail: Support Supervisor after 72 h.\n- Compensation: remedy for late or affected service: Enterprise: 5% of the affected shipment's freight; SME: INR 500 voucher per late shipment; Retail: none (refund of express upgrade only).\n\nKey relationships and trends:\n- Response and escalation times increase as segment service level decreases: Enterprise (fastest, 2 business hours response, escalation at 24 h) < SME (4 business hours, escalation at 48 h) < Retail (1 business day, escalation at 72 h). Note that Retail's first response is measured in business days, while the other segments use business hours.\n- Seniority of escalation target decreases with segment tier: Enterprise goes to Head of Customer Operations, SME to Customer Operations Manager, Retail to Support Supervisor.\n- Compensation is highest for Enterprise (percentage of freight, 5%), is a fixed voucher for SME (INR 500 per late shipment), and is absent for Retail (only refund of express upgrade).\n- Ownership moves from named account roles (Key Account Manager, SME Desk Lead) to a team (Retail Support Team) for Retail.\n\nSearchable terms: escalation matrix, customer segment, Enterprise, SME, Retail, first response time, business hours, business day, key account manager, SME desk lead, retail support team, escalation path, Head of Customer Operations, Customer Operations Manager, Support Supervisor, 24 h, 48 h, 72 h, compensation, 5% freight, INR 500 voucher, late shipment, express upgrade refund, service level, SLA, late delivery remedy."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "SEG-ENTERPRISE",
+            "content": "Customer Segment Playbook: Enterprise\n\nAcme Freight Operations | Document ID: SEG-ENTERPRISE | Segment playbook\n\n1. Who is in this segment\n\nThe Enterprise segment has 17 customers across Bengaluru, Chennai, Delhi, Hyderabad and Mumbai. Between 18 Apr 2026 to 15 Oct 2026 they booked 688 shipments (34.4% of all bookings) and generated INR 1,44,85,508 of freight revenue. Their on-time rate was 77.6% against the 85% commitment, and 14.4% of their bookings were cancelled.\n\n2. Service commitments\n\n- On-time commitment: 85% of delivered shipments each month.\n- First response on a late shipment: 2 business hours (POL-ESCALATION).\n- Compensation for late delivery: 5% of the affected shipment's freight.\n- Cancellation ceiling: 12% of bookings per quarter (POL-CANCELLATION).\n- Account governance: monthly service review."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "SEG-RETAIL",
+            "content": "Customer Segment Playbook: Retail\n\nAcme Freight Operations | Document ID: SEG-RETAIL | Segment playbook\n\n1. Who is in this segment\n\nThe Retail segment has 16 customers across Bengaluru, Chennai, Delhi, Hyderabad and Mumbai. Between 18 Apr 2026 to 15 Oct 2026 they booked 632 shipments (31.6% of all bookings) and generated INR 1,41,70,500 of freight revenue. Their on-time rate was 82.6% against the 78% commitment, and 13.1% of their bookings were cancelled.\n\n2. Service commitments\n\n- On-time commitment: 78% of delivered shipments each month.\n- First response on a late shipment: 1 business day (POL-ESCALATION).\n- Compensation for late delivery: none (refund of express upgrade only).\n- Cancellation ceiling: 15% of bookings per quarter (POL-CANCELLATION).\n- Account governance: no scheduled review."
+          }
+        ],
+        "answer": "SME customers receive INR 500 voucher per late shipment as compensation for late delivery [E1][E2][E3].",
+        "citations": [
+          1,
+          2,
+          3
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 72.9,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "rag_fact_09",
+      "category": "rag_single_fact",
+      "query": "What is the maximum weight allowed for a single shipment?",
+      "passed": true,
+      "checks": {
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "rag.search_documents"
+        ],
+        "calls": [
+          {
+            "tool": "rag.search_documents",
+            "arguments": {
+              "query": "maximum weight allowed for a single shipment",
+              "top_k": 5
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [],
+        "evidence": [
+          {
+            "source_type": "rag",
+            "provenance": "POL-WEIGHT-BANDS",
+            "content": "Policy: Weight Bands, Handling and Packaging\n\nAcme Freight Operations | Document ID: POL-WEIGHT-BANDS | Policy\n\n1. Weight bands\n\nRates in every carrier contract are set per weight band. The maximum weight for a single shipment is 1,000 kg; heavier consignments are split into several shipments.\n\n2. Mode guidance by band\n\n- Band A and B urgent shipments may use air (BlueDart Express).\n- Band C and D shipments should use road or rail; sea (Maersk Line coastal service) is allowed for Band D on Kochi, Kolkata and Ahmedabad lanes when the customer accepts the standard five-day promise.\n- Any Band D shipment needs a pre-booked dock slot at the origin hub (see HUB documents).\n\n3. Packaging and weight disputes"
+          },
+          {
+            "source_type": "rag",
+            "provenance": "POL-WEIGHT-BANDS",
+            "content": "Table caption:\nTable 1: Weight bands with handling rules, and actual shipments per band (18 Apr 2026 to 15 Oct 2026).\n\nTable semantic summary:\nThis table shows weight bands for freight shipments, with the handling rule required for each band, the number of shipments per band, the average freight charge, and the freight cost per kilogram. It covers shipments from 18 Apr 2026 to 15 Oct 2026, as stated in the caption.\n\n**Columns:** Band (A, B, C, D), Weight (kg range), Handling rule, Shipments (count), Avg freight (INR), Freight per kg (INR).\n\n**Rows and details:**\n- **Band A:** 0 to 250 kg. Manual handling by a single person, using a standard carton or bag. 490 shipments, average freight INR 25,712, freight per kg INR 202.55.\n- **Band B:** 250 to 500 kg. Two-person lift or pallet jack, with corner protection. 513 shipments, average freight INR 25,059, freight per kg INR 67.31.\n- **Band C:** 500 to 750 kg. Palletised, forklift at loading, stretch-wrapped. 500 shipments, average freight INR 25,556, freight per kg INR 41.00.\n- **Band D:** 750 to 1000 kg. Palletised and strapped, forklift and tail-lift vehicle, pre-booked dock slot. 497 shipments, average freight INR 24,518, freight per kg INR 28.04.\n\n**Key relationships and trends:**\n- Handling requirements escalate with weight: from manual single-person handling (Band A) to two-person lift or pallet jack (Band B), then palletising with forklift (Band C), and finally strapping, tail-lift vehicle and pre-booked dock slot (Band D).\n- Average freight per shipment stays in a narrow range, from INR 24,518 to INR 25,712, so it does not rise with weight. Freight per kg therefore falls steeply as weight band increases, from INR 202.55 (Band A) to INR 28.04 (Band D).\n- Shipment counts are similar across bands. Band B has the most (513) and Band A the fewest (490). Total shipments across the four bands sum to 2,000.\n- Highest average freight: Band A (INR 25,712). Lowest average freight: Band D (INR 24,518).\n\n**Search terms:** weight bands, freight per kg, shipments per band, average freight, handling rules, manual handling, pallet jack, forklift, tail-lift, palletised, stretch-wrapped, strapped, corner protection, dock slot, 0 to 250 kg, 250 to 500 kg, 500 to 750 kg, 750 to 1000 kg, INR, freight cost per kilogram, shipment volume by weight, 18 Apr 2026 to 15 Oct 2026."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "POL-CARRIER-ALLOCATION",
+            "content": "Policy: Carrier Allocation Rules\n\nAcme Freight Operations | Document ID: POL-CARRIER-ALLOCATION | Policy\n\n1. Default allocation\n\nThe booking engine suggests a carrier from the shipment's weight band, urgency and customer segment. Planners may override it with a reason code. Target share of shipments per carrier is roughly equal (about 20% each) so that no lane depends on a single carrier.\n\n- Urgent Band A or B shipments: BlueDart Express (air).\n- Standard shipments under 750 kg: Delhivery or Gati (road), alternating by lane.\n- Band C and D shipments: Container Corp (rail) first, Gati second.\n- Coastal lanes (Kochi, Kolkata, Ahmedabad) with Band D: Maersk Line (sea) allowed.\n- Enterprise customers may name a preferred carrier in their contract.\n\n2. Reallocation after poor performance\n\nIf a carrier misses its contract on-time target for three consecutive months, Network Planning may move up to 30% of its volume to the best-performing carrier of the same or a faster mode for the next quarter. Reallocation is announced in the quarterly business review."
+          }
+        ],
+        "answer": "The maximum weight allowed for a single shipment is 1,000 kg [E1]. Heavier consignments are split into several shipments.",
+        "citations": [
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 90.0,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "rag_fact_10",
+      "category": "rag_single_fact",
+      "query": "What is the cap on BlueDart Express service credits, as a share of the monthly invoice?",
+      "passed": true,
+      "checks": {
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "rag.search_documents"
+        ],
+        "calls": [
+          {
+            "tool": "rag.search_documents",
+            "arguments": {
+              "query": "cap on BlueDart Express service credits as a share of the monthly invoice",
+              "top_k": 5
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [],
+        "evidence": [
+          {
+            "source_type": "rag",
+            "provenance": "SLA-BLUEDART",
+            "content": "Figure caption:\nFigure 2: BlueDart Express service credit by points below the 88% on-time target, capped at 10%.\n\nFigure semantic summary:\nThis image is a step-function line chart showing the service credit schedule for BlueDart Express, plotting the credit (as a share of monthly freight) against the number of full percentage points by which on-time performance falls below the on-time target in a month.\n\nAxes:\n- Y-axis: \"Credit (share of monthly freight)\", scaled from 0% to 10% in 2% increments, with horizontal gridlines.\n- X-axis: \"Full percentage points below the on-time target in a month\", ticked at 0, 2, 4, 6, 8, 10, and 12.\n\nData (step function, each step occurring at whole-point thresholds):\n- 0 points below target: 0% credit\n- 1 point below: 1.5%\n- 2 points below: 3%\n- 3 points below: 4.5%\n- 4 points below: 6%\n- 5 points below: 7.5%\n- 6 points below: 9%\n- 7 points below: 10% (cap reached)\n- 8 to 12 points below: remains flat at 10%\n\nKey labels and visual structure:\n- A text annotation \"cap 10%\" appears at the upper right of the flat segment, indicating the maximum service credit.\n- The line is a thick blue step line with equal increments of 1.5% per point of shortfall, rising from 0 to the 10% cap and then plateauing.\n\nImportant concepts: BlueDart Express, service credit, on-time delivery target (88%), on-time performance shortfall, percentage points below target, credit as share of monthly freight, credit cap of 10%, penalty/SLA step schedule, monthly freight charges."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "SLA-BLUEDART",
+            "content": "3. Service credits\n\nIf the monthly on-time rate is below 88%, BlueDart Express grants a service credit of 1.5% of that month's freight invoice for each full percentage point below the target, capped at 10% of the monthly invoice. Example: an on-time rate of 83.7% is 4 full points below target and earns a credit of 6.0% of the monthly invoice. Credits are deducted from the invoice of the following month. Three consecutive months below target trigger a formal performance review and Acme may reallocate up to 30% of the carrier's volume (see POL-CARRIER-ALLOCATION).\n\n4. Rate card\n\nBase freight is charged per kilogram of actual weight, by weight band (see POL-WEIGHT-BANDS). The minimum charge applies when the band rate multiplied by weight is lower. A fuel surcharge is added to the base freight and reviewed quarterly against the diesel or bunker index.\n\n5. Liability, claims and cancellations"
+          }
+        ],
+        "answer": "The cap on BlueDart Express service credits is 10% of the monthly invoice [E1][E2].",
+        "citations": [
+          1,
+          2
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 70.3,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "rag_fact_11",
+      "category": "rag_single_fact",
+      "query": "What is the agreement reference number of the BlueDart Express carrier contract?",
+      "passed": true,
+      "checks": {
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "rag.search_documents"
+        ],
+        "calls": [
+          {
+            "tool": "rag.search_documents",
+            "arguments": {
+              "query": "agreement reference number of the BlueDart Express carrier contract",
+              "top_k": 5
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [],
+        "evidence": [
+          {
+            "source_type": "rag",
+            "provenance": "SLA-BLUEDART",
+            "content": "Table caption:\nNo caption available\n\nTable semantic summary:\nThis table is a key-value summary of a carrier agreement record, with no column headers. The left column lists field labels and the right column gives each field's value. It identifies a freight carrier contract between a carrier and a shipper.\n\nFields and values:\n- Agreement reference: ACME/CA/2026/011\n- Carrier: BlueDart Express (air freight)\n- Shipper: Acme Freight Operations\n- Term: 1 April 2026 to 31 March 2027, renewable for 12 months\n- Contract owner: Head of Carrier Management, Acme Freight Operations\n- Status: Active\n- Note: States that this is a synthetic test document with fictional terms and events, not issued by or affiliated with any carrier named in it.\n\nKey topics for retrieval: carrier agreement, contract details, air freight carrier, BlueDart Express, Acme Freight Operations, shipper and carrier relationship, contract term and renewal period (April 2026 to March 2027, 12-month renewal), contract owner (Head of Carrier Management), active status, agreement reference ACME/CA/2026/011, synthetic test document."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "SLA-BLUEDART",
+            "content": "Carrier Service Agreement: BlueDart Express\n\nAcme Freight Operations | Document ID: SLA-BLUEDART | Carrier contract (SLA)\n\n1. Scope of services\n\nBlueDart Express carries air freight for Acme Freight Operations from the five Acme origin hubs (Bengaluru, Chennai, Delhi, Hyderabad and Mumbai) to the five destination cities (Ahmedabad, Jaipur, Kochi, Kolkata and Pune), 25 lanes in total. Every shipment is booked through the Acme transport management system, which records the booking time, the promised delivery date and the proof-of-delivery time.\n\n2. Service promise and on-time target\n\nThe promised delivery date for every shipment is five calendar days after the IST booking date. BlueDart Express commits to an on-time rate of at least 88% in every calendar month. The on-time rate is measured by Acme as the share of delivered shipments whose proof-of-delivery date (IST) is on or before the promised date. Shipments booked in a month belong to that month. Cancelled shipments, and shipments not yet delivered at month end, are excluded from the on-time rate, as defined in POL-ONTIME-DEFINITION."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "SLA-CONCOR",
+            "content": "Table caption:\nNo caption available\n\nTable semantic summary:\nThis table is a two-column key-value summary of a carrier agreement record, identified as agreement reference ACME/CA/2026/014. It has no header row; the left column holds field labels and the right column holds the corresponding values.\n\nRow fields and values:\n- Agreement reference: ACME/CA/2026/014\n- Carrier: Container Corp (rail freight)\n- Shipper: Acme Freight Operations\n- Term: 1 April 2026 to 31 March 2027, renewable for 12 months\n- Contract owner: Head of Carrier Management, Acme Freight Operations\n- Status: Active\n- Note: States that this is a synthetic test document with fictional terms and events, not issued by or affiliated with any carrier named in it.\n\nKey entities and terms: carrier agreement, contract (carrier contract), rail freight, intermodal container shipping, Container Corp, Acme Freight Operations (shipper), Head of Carrier Management (contract owner), contract term, renewal period, active status, synthetic test document.\n\nKey dates and durations: start 1 April 2026, end 31 March 2027, one-year term, renewal option of 12 months.\n\nUseful retrieval context: this table answers questions about who the carrier and shipper are, the contract period or expiry date, renewal terms, who owns or manages the contract, the current status of the agreement, the agreement reference number, and whether the document is a test or fictional record."
+          }
+        ],
+        "answer": "The agreement reference number of the BlueDart Express carrier contract is ACME/CA/2026/011 [E1].",
+        "citations": [
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 79.2,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "rag_fact_12",
+      "category": "rag_single_fact",
+      "query": "After what time of day are bookings at the Mumbai hub picked up the next day?",
+      "passed": true,
+      "checks": {
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "rag.search_documents"
+        ],
+        "calls": [
+          {
+            "tool": "rag.search_documents",
+            "arguments": {
+              "query": "After what time of day are bookings at the Mumbai hub picked up the next day?",
+              "top_k": 5
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [],
+        "evidence": [
+          {
+            "source_type": "rag",
+            "provenance": "HUB-MUMBAI",
+            "content": "Table caption:\nNo caption available\n\nTable semantic summary:\nThis table is a two-column key-value profile (no column headers; left column lists attribute labels, right column gives values) describing the \"Acme Mumbai origin hub,\" a logistics/freight facility located in the Bhiwandi warehousing cluster (Mumbai region, India). It serves as a quick reference sheet for the hub's operating parameters and ownership.\n\nRow categories and values:\n- Hub: Acme Mumbai origin hub\n- Location: Bhiwandi warehousing cluster\n- Operating hours: 24 hours (operates around the clock)\n- Booking cut-off: 19:00 IST for same-day pickup (bookings after 19:00 IST are not eligible for same-day pickup)\n- Dock doors: 22\n- Staff: 78 total, organized into three shifts covering 24-hour operation\n- Owner: Hub Manager, Mumbai\n- Note: States this is a synthetic test document with fictional terms and events, not issued by or affiliated with any carrier named in it.\n\nKey terms for retrieval: Acme Mumbai origin hub, Bhiwandi warehousing cluster, Mumbai hub, origin hub, 24-hour operations, booking cut-off, same-day pickup, 19:00 IST, dock doors (22), staff headcount (78), three shifts, hub manager, logistics facility, warehouse operating hours, pickup scheduling, synthetic test document.\n\nUseful for questions about: hub location, operating hours, pickup cut-off time, number of dock doors, staffing levels and shift structure, who owns or manages the hub, and whether the data is fictional/test data."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "HUB-CHENNAI",
+            "content": "3. Operating rules\n\n- Bookings received after 18:30 IST are picked up the next day; the promised date is still booking date plus five days, so late bookings lose a day of slack.\n- Band D shipments (750 to 1,000 kg) need a dock slot booked 24 hours ahead.\n- Carrier vehicles must report 30 minutes before their slot; a missed slot is logged against the carrier.\n\n4. Known local risks\n\n- North-east monsoon (October to December) can close approach roads for a day or more.\n- Port-linked truck queues on the Ennore corridor."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "HUB-HYDERABAD",
+            "content": "3. Operating rules\n\n- Bookings received after 18:00 IST are picked up the next day; the promised date is still booking date plus five days, so late bookings lose a day of slack.\n- Band D shipments (750 to 1,000 kg) need a dock slot booked 24 hours ahead.\n- Carrier vehicles must report 30 minutes before their slot; a missed slot is logged against the carrier.\n\n4. Known local risks\n\n- Flash flooding in low-lying approach roads during heavy rain (July to September).\n- Shared airport road traffic at peak hours."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "HUB-DELHI",
+            "content": "3. Operating rules\n\n- Bookings received after 19:00 IST are picked up the next day; the promised date is still booking date plus five days, so late bookings lose a day of slack.\n- Band D shipments (750 to 1,000 kg) need a dock slot booked 24 hours ahead.\n- Carrier vehicles must report 30 minutes before their slot; a missed slot is logged against the carrier.\n\n4. Known local risks\n\n- Dense fog December to January reduces night driving.\n- Summer heat (May to June) restricts daytime loading of temperature-sensitive goods."
+          }
+        ],
+        "answer": "Bookings at the Mumbai hub are picked up the next day after 19:00 IST [E1].",
+        "citations": [
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 52.0,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "rag_fact_13",
+      "category": "rag_single_fact",
+      "query": "What caused the Delhivery hub outage in June 2026?",
+      "passed": true,
+      "checks": {
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "rag.search_documents"
+        ],
+        "calls": [
+          {
+            "tool": "rag.search_documents",
+            "arguments": {
+              "query": "What caused the Delhivery hub outage in June 2026?",
+              "top_k": 5
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [],
+        "evidence": [
+          {
+            "source_type": "rag",
+            "provenance": "INC-2026-06-DELHIVERY-OUTAGE",
+            "content": "Incident Report: Delhivery Hub Scanning System Outage\n\nAcme Freight Operations | Document ID: INC-2026-06-DELHIVERY-OUTAGE | Incident report\n\n1. What happened\n\nA failed software update to the hub sortation and scanning system forced manual sorting at two partner hubs for four days, creating a backlog that took another week to clear.\n\n2. Impact\n\nFor shipments booked with Delhivery in June 2026: 65 booked, 38 delivered, 16 flagged delayed and 11 cancelled. The on-time rate was 71.1%, compared with 82.4% for Delhivery in the other months and a contract target of 80%. The month is 8 full points below target, so a service credit of 8.0% of the month's freight (INR 1,11,902 on INR 13,98,771) is due under SLA-DELHIVERY."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "OPS-REPORT-2026-06",
+            "content": "Monthly Operations Report: June 2026\n\nAcme Freight Operations | Document ID: OPS-REPORT-2026-06 | Monthly operations report\n\n1. Summary\n\nIn June 2026, 325 shipments were booked and 201 of them have been delivered. The network on-time rate was 80.1%, 1.2 points up on the previous month. Freight revenue was INR 74,42,600 (INR 74.43 lakh). 45 shipments were cancelled (13.8%) and 79 carry the manual delayed flag.\n\nDelhivery's hub scanning system had an outage in mid-June that delayed sorting at two of its partner hubs (see INC-2026-06-DELHIVERY-OUTAGE). Monsoon onset reached Mumbai on schedule.\n\nBest carrier this month: Gati at 92.7%. Weakest carrier: Delhivery at 71.1% against its 80% target.\n\n2. Carrier scorecard\n\n3. Lanes and segments"
+          },
+          {
+            "source_type": "rag",
+            "provenance": "INC-2026-06-DELHIVERY-OUTAGE",
+            "content": "Figure caption:\nFigure 1: Timeline of incident INC-2026-06-DELHIVERY-OUTAGE.\n\nFigure semantic summary:\nThis image is a horizontal timeline diagram illustrating the sequence of events in an operational incident, with the reference label INC-2026-06-DELHIVERY-OUTAGE (from the caption). It shows five milestone events marked by blue dots connected by a single grey horizontal line, with dates above and below alternating for readability.\n\nMilestones, in chronological order (left to right):\n1. 11 Jun: \"Scanner update fails\" (label above the line, first dot). This marks the initiating failure of a scanner software/system update.\n2. 12 Jun: \"Manual sorting begins\" (label below the line). Operations switch to manual sorting of items/parcels.\n3. 14 Jun: \"System rolled back\" (label above the line). The system was reverted to a previous version after the failed update.\n4. 18 Jun: \"Backlog 50% cleared\" (label below the line). Half of the accumulated backlog had been processed.\n5. 21 Jun: \"Normal\" (label above the line, final dot at right end). Operations returned to normal status.\n\nKey structure and concepts: incident timeline, outage recovery, incident response chronology, failure-to-recovery sequence, scanner update failure, rollback, manual sorting workaround, backlog clearance, service restoration. Date range covered: 11 June to 21 June (10 days). No arrows, numeric axes, or people are shown; the flow is implied by left-to-right chronological ordering. Text is in a sans-serif font on a white background."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "INC-2026-06-DELHIVERY-OUTAGE",
+            "content": "Figure caption:\nFigure 2: Delhivery monthly on-time rate against the network and its contract target; the incident month (June 2026) is shaded.\n\nFigure semantic summary:\nLine chart titled by its caption as a monthly on-time rate comparison: Delhivery versus the network (all carriers) against a contract target, with the incident month shaded.\n\nAxes and reference elements:\n- Y-axis: \"On-time rate\", labeled from 75% to 85% with gridlines at 75%, 80%, and 85%; the plotted range extends roughly from 70% to 90%.\n- X-axis: months April through October (Apr, May, Jun, Jul, Aug, Sep, Oct).\n- Dashed horizontal black line at 80% labeled \"Delhivery target\" (the label is partly overlapped by the line; it reads \"Delhivery target\" with the line passing through the text).\n- A light grey vertical shaded band spans June, marking the incident month.\n\nSeries:\n- Delhivery (orange line with circular markers): Apr \u2248 77%, May \u2248 84.5%, Jun \u2248 71% (lowest point, inside the shaded band), Jul \u2248 79%, Aug \u2248 89% (highest point), Sep \u2248 81%, Oct \u2248 80%.\n- Network (all carriers) (grey line with circular markers): Apr \u2248 83.5%, May \u2248 79%, Jun \u2248 80%, Jul \u2248 75.5%, Aug \u2248 81.5%, Sep \u2248 80%, Oct \u2248 83%.\n\nKey observations:\n- Delhivery was below the 80% target in April, June, and July, and met or exceeded it in May, August, September, and October (October sitting at approximately the target).\n- The sharpest drop for Delhivery occurred in June, during the shaded incident month, falling about 9 points below its May level and well below the network.\n- Delhivery outperformed the network in May, August, and September and underperformed it in April, June, and July; the network was near or above target in most months.\n- Delhivery showed high volatility, with the largest swings between June and August.\n\nLegend at bottom: \"Delhivery\" (orange) and \"Network (all carriers)\" (grey).\n\nConcepts: on-time delivery rate, carrier performance, SLA/contract target, benchmarking against network, incident impact, monthly trend, logistics, 2026 incident in June."
+          }
+        ],
+        "answer": "A failed software update to the hub sortation and scanning system caused the Delhivery hub outage in June 2026 [E1]. This failure forced manual sorting at two partner hubs for four days, creating a backlog that took another week to clear [E1]. The outage impacted the on-time delivery rate, which dropped to 71.1% for June 2026, 8 points below the contract target of 80% [E1].",
+        "citations": [
+          1,
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 79.1,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "rag_fact_14",
+      "category": "rag_single_fact",
+      "query": "What notice must Maersk give about berth delays after the May 2026 port congestion incident?",
+      "passed": true,
+      "checks": {
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "rag.search_documents"
+        ],
+        "calls": [
+          {
+            "tool": "rag.search_documents",
+            "arguments": {
+              "query": "notice must Maersk give about berth delays after the May 2026 port congestion incident",
+              "top_k": 5
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [],
+        "evidence": [
+          {
+            "source_type": "rag",
+            "provenance": "INC-2026-05-MAERSK-PORT",
+            "content": "Incident Report: Coastal Port Congestion Affecting Maersk Line\n\nAcme Freight Operations | Document ID: INC-2026-05-MAERSK-PORT | Incident report\n\n1. What happened\n\nBerth congestion at the coastal transshipment port after a crane breakdown added two to three days of dwell time to containerised feeder services.\n\n2. Impact\n\nFor shipments booked with Maersk Line in May 2026: 65 booked, 45 delivered, 14 flagged delayed and 6 cancelled. The on-time rate was 68.9%, compared with 79.8% for Maersk Line in the other months and a contract target of 80%. The month is 11 full points below target, so a service credit of 6.0% of the month's freight (INR 88,979 on INR 14,82,983) is due under SLA-MAERSK."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "INC-2026-05-MAERSK-PORT",
+            "content": "3. Corrective actions\n\n- Maersk to give 24-hour notice of berth delays on all coastal lanes.\n- Acme to cap Maersk share on Kochi and Kolkata lanes at 25% in peak months.\n- Credits for May applied per SLA-MAERSK."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "INC-2026-05-MAERSK-PORT",
+            "content": "Table caption:\nNo caption available\n\nTable semantic summary:\nThis table is a key-value incident record (a two-column summary card with no header row) describing a single logged incident involving the carrier Maersk Line. It appears to come from a shipping or logistics incident-tracking report generated by a \"Control Tower\" function.\n\nRow categories and values:\n- Carrier: Maersk Line\n- Incident window: 16 May 2026 to 31 May 2026 (the date range during which the incident occurred)\n- Severity: Major\n- Reported by: Control Tower\n- Status: Closed (the incident is resolved or closed)\n- Note: States that this is a synthetic test document, with fictional terms and events, and is not issued by or affiliated with any carrier named in it.\n\nKey relationships and characteristics:\n- The table links one carrier (Maersk Line) to one incident with a defined time span (16\u201331 May 2026), a severity classification (Major), an internal reporting source (Control Tower), and a final lifecycle state (Closed).\n- It contains no numeric metrics, percentages, quantities, or cost figures; the only dates are the incident window boundaries.\n- The Note row explicitly flags the content as fictional test data, which is important for distinguishing it from real operational records.\n\nRetrieval terms: Maersk Line, carrier incident report, shipping incident log, logistics incident, incident window 16 May 2026 to 31 May 2026, severity Major, reported by Control Tower, status Closed, incident tracking, synthetic test document, fictional data, supply chain disruption record."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "INC-2026-05-MAERSK-PORT",
+            "content": "Figure caption:\nFigure 1: Timeline of incident INC-2026-05-MAERSK-PORT.\n\nFigure semantic summary:\nThis image is a horizontal timeline diagram documenting the sequence of events in an operational incident labelled INC-2026-05-MAERSK-PORT (per the caption). It shows five dated milestones connected by a single grey horizontal line, with blue circular markers at each event point. Dates are printed above or below the markers alternately, each with a short event label.\n\nEvents, in chronological order from left to right:\n\n1. 16 May: \"Crane failure at berth 4\" (marker above the line, at the start of the timeline).\n2. 18 May: \"Dwell time +48 h\" (marker below the line).\n3. 21 May: \"Acme diverts urgent Band A/B to air\" (marker above the line, at the midpoint).\n4. 27 May: \"Second crane restored\" (marker below the line).\n5. 31 May: \"Dwell time normal\" (marker above the line, at the end of the timeline).\n\nKey concepts and terms: crane failure, berth 4, dwell time (+48 hours increase), Acme, diversion of urgent Band A/B cargo to air freight, second crane restoration, dwell time normalisation, port operations disruption, container terminal incident response, incident timeline, May 2026.\n\nRelationships: the events are sequential and causally linked. The crane failure at berth 4 precedes the rise in dwell time, Acme's diversion of urgent Band A/B cargo to air is a mitigation response, restoration of the second crane is the recovery step, and dwell time returning to normal marks resolution. The spacing between markers is not proportional to elapsed days.\n\nVisual structure: minimal, monochrome-plus-blue design; alternating label placement above and below a central axis; no axes, legends, or numeric scales beyond the dates."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "OPS-REPORT-2026-05",
+            "content": "Monthly Operations Report: May 2026\n\nAcme Freight Operations | Document ID: OPS-REPORT-2026-05 | Monthly operations report\n\n1. Summary\n\nIn May 2026, 381 shipments were booked and 251 of them have been delivered. The network on-time rate was 78.9%, 4.6 points down on the previous month. Freight revenue was INR 87,10,770 (INR 87.11 lakh). 42 shipments were cancelled (11.0%) and 88 carry the manual delayed flag.\n\nMay saw the first full month of the new carrier agreements. Maersk Line reported congestion at the coastal transshipment port in the second half of the month (see INC-2026-05-MAERSK-PORT).\n\nBest carrier this month: Gati at 88.3%. Weakest carrier: Maersk Line at 68.9% against its 80% target.\n\n2. Carrier scorecard\n\n3. Lanes and segments"
+          }
+        ],
+        "answer": "Maersk must give 24-hour notice of berth delays on all coastal lanes [E2]. \n\nCaveats: The evidence indicates this is a synthetic test document with fictional terms and events, and is not issued by or affiliated with any carrier named in it [E3].",
+        "citations": [
+          2,
+          3
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 101.2,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "rag_fact_15",
+      "category": "rag_single_fact",
+      "query": "Which lane had the lowest on-time rate in the 2026 lane performance review?",
+      "passed": true,
+      "checks": {
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "rag.list_sources",
+          "rag.search_documents"
+        ],
+        "calls": [
+          {
+            "tool": "rag.list_sources",
+            "arguments": {},
+            "ok": true,
+            "error_code": null
+          },
+          {
+            "tool": "rag.search_documents",
+            "arguments": {
+              "query": "Which lane had the lowest on-time rate in the 2026 lane performance review?",
+              "top_k": 5,
+              "filters": {
+                "source_file": "LANE-REVIEW-2026"
+              }
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [],
+        "evidence": [
+          {
+            "source_type": "rag",
+            "provenance": "LANE-REVIEW-2026",
+            "content": "Lane Performance Review: Weakest Lanes, April to October 2026\n\nAcme Freight Operations | Document ID: LANE-REVIEW-2026 | Network review\n\n1. Findings\n\nThe network on-time rate is 79.7%. Five lanes sit well below it: Bengaluru to Jaipur (69.8%); Mumbai to Kochi (71.2%); Chennai to Kolkata (72.3%); Bengaluru to Kolkata (72.4%); Chennai to Ahmedabad (74.1%). The best lane is Hyderabad to Kochi at 90.0%. Long-haul lanes into Kolkata and Jaipur from the south show the highest transit times."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "LANE-REVIEW-2026",
+            "content": "Table caption:\nTable 1: Eight weakest lanes in detail.\n\nTable semantic summary:\nThis table, titled \"Eight weakest lanes in detail,\" reports shipment performance metrics for eight transport lanes (origin-to-destination city pairs) in India, ranked from lowest to highest on-time delivery percentage. It is useful for questions about underperforming shipping routes, on-time delivery rates, delayed shipments, transit times, and booked versus delivered volumes.\n\nColumns:\n- Lane: origin to destination city pair.\n- Booked: number of shipments booked on the lane.\n- Delivered: number of shipments delivered on the lane.\n- On-time: percentage of shipments delivered on time.\n- Avg transit (days): average transit time in days.\n- Flagged delayed: number of shipments flagged as delayed.\n\nRows (lane, Booked, Delivered, On-time, Avg transit in days, Flagged delayed):\n1. Bengaluru to Jaipur: 94, 53, 69.8%, 4.21, 30\n2. Mumbai to Kochi: 87, 52, 71.2%, 4.08, 21\n3. Chennai to Kolkata: 85, 47, 72.3%, 4.32, 23\n4. Bengaluru to Kolkata: 85, 58, 72.4%, 4.40, 10\n5. Chennai to Ahmedabad: 87, 54, 74.1%, 4.17, 20\n6. Hyderabad to Pune: 71, 42, 76.2%, 4.12, 19\n7. Mumbai to Pune: 85, 59, 76.3%, 4.03, 15\n8. Bengaluru to Ahmedabad: 59, 38, 76.3%, 4.29, 15\n\nKey observations:\n- Bengaluru to Jaipur is the weakest lane, with the lowest on-time rate (69.8%) and the most flagged delayed shipments (30), despite having the highest booked volume (94).\n- On-time rates range from 69.8% to 76.3%. Mumbai to Pune and Bengaluru to Ahmedabad tie for the highest (76.3%).\n- Bengaluru to Kolkata has the longest average transit (4.40 days) but only 10 flagged delayed shipments, the fewest in the table.\n- Mumbai to Pune has the shortest average transit (4.03 days) among these lanes.\n- Delivered counts are lowest on Hyderabad to Pune (42) and Bengaluru to Ahmedabad (38), and highest on Bengaluru to Kolkata (58) and Mumbai to Pune (59).\n- Delivered is roughly 50\u201370% of booked for most lanes, with Hyderabad to Pune (42 of 71) and Bengaluru to Ahmedabad (38 of 59) having the lowest delivered-to-booked ratios.\n- Lanes with high transit time do not necessarily have high delay flags, so on-time performance, transit time, and delay counts should be read separately.\n\nKeywords: weakest lanes, on-time delivery, OTD, shipment lanes, India logistics, transit time, delayed shipments, booked vs delivered, Bengaluru, Jaipur, Mumbai, Kochi, Chennai, Kolkata, Ahmedabad, Hyderabad, Pune, underperforming routes."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "LANE-REVIEW-2026",
+            "content": "Figure caption:\nFigure 2: On-time rate (%) for all 25 lanes, weakest first. Labels are origin-destination abbreviations (for example Ben-Jai is Bengaluru to Jaipur).\n\nFigure semantic summary:\n**Chart type:** Vertical bar chart showing the on-time rate for 25 transport lanes, sorted from lowest to highest (weakest first). Each bar is a single lane.\n\n**Axes:**\n- **Y-axis:** labeled \"On-time rate (%)\", scaled 0.0 to 1.0 with gridlines at 0.2 intervals. The bars reach roughly 0.70 to 0.90, so the axis is a fraction even though the label says \"%\".\n- **X-axis:** lane labels in origin-destination abbreviation form (e.g., \"Ben-Jai\" for Bengaluru to Jaipur, per the caption). The labels overlap and are largely illegible at this resolution, so individual lane names cannot be reliably read from the image.\n\n**Data labels (on-time rate %, left to right, ascending):**\n70, 71, 72, 72, 74, 76, 76, 76, 76, 77, 77, 78, 79, 80, 80, 80, 81, 83, 85, 86, 86, 87, 89, 89, 90\n\n**Trends:**\n- Values rise steadily from the lowest (70%) on the left to the highest (90%) on the right.\n- The lowest-performing lanes are clustered around 70\u201374%. Several lanes sit at 76\u201377%, and the middle of the distribution is around 78\u201381%.\n- The top lanes range from 85% to 90%, with the best-performing lane (90%) at the far right; the final label is readable as \"Koc\" (end of the abbreviation).\n- Bars are uniform in colour (blue), with no highlighting or threshold lines.\n\n**Key concepts:** on-time rate, on-time performance, lane performance, logistics or transport reliability, origin-destination lanes, ranking of routes, weakest-to-strongest comparison, 25 lanes, percentage of on-time deliveries or trips."
+          }
+        ],
+        "answer": "The lane with the lowest on-time rate in the 2026 lane performance review is Bengaluru to Jaipur at 69.8% [E1][E2].",
+        "citations": [
+          1,
+          2
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 83.5,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "rag_fact_16",
+      "category": "rag_single_fact",
+      "query": "Who has to approve a damage claim above INR 2,00,000?",
+      "passed": true,
+      "checks": {
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "rag.search_documents",
+          "rag.search_documents"
+        ],
+        "calls": [
+          {
+            "tool": "rag.search_documents",
+            "arguments": {
+              "query": "Who has to approve a damage claim above INR 2,00,000?",
+              "top_k": 5
+            },
+            "ok": false,
+            "error_code": null
+          },
+          {
+            "tool": "rag.search_documents",
+            "arguments": {
+              "query": "Who has to approve a damage claim above INR 2,00,000?",
+              "top_k": 5
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [],
+        "evidence": [
+          {
+            "source_type": "rag",
+            "provenance": "POL-CLAIMS",
+            "content": "3. Rules\n\n- A claim filed after the notice window is rejected by the carrier and absorbed by Acme.\n- Late delivery alone is not a damage claim; it is handled through service credits in the carrier agreement.\n- Claims above INR 2,00,000 need approval from the Head of Risk."
+          }
+        ],
+        "answer": "The Head of Risk has to approve a damage claim above INR 2,00,000 [E1].",
+        "citations": [
+          1
+        ],
+        "clarification": null,
+        "errors": [
+          "rag.search_documents failed: Error executing tool search_documents"
+        ],
+        "limit_hit": null,
+        "seconds": 71.8,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "rag_multi_03",
+      "category": "rag_multi_doc",
+      "query": "Which customer segment has the strictest cancellation ceiling, and what is it?",
+      "passed": false,
+      "checks": {
+        "tool_choice": {
+          "passed": false,
+          "reason": "missing=['rag.search_documents'] forbidden_used=[] called=['sql.list_metrics', 'sql.describe_tables']"
+        },
+        "grounding": {
+          "passed": false,
+          "reason": "no citations"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.list_metrics",
+          "sql.describe_tables"
+        ],
+        "calls": [
+          {
+            "tool": "sql.list_metrics",
+            "arguments": {},
+            "ok": true,
+            "error_code": null
+          },
+          {
+            "tool": "sql.describe_tables",
+            "arguments": {},
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [],
+        "evidence": [],
+        "answer": "I could not find an answer in the available sources.\n- step s1: could not build a query (model did not return valid output after repair retry: period_quote 'Today' must be copied word for word from the sub-question. Do not invent a period: if the sub-question names none, set use_metric false and use SQL.)\n- step s2 skipped: step s1 produced no evidence\n\nNote: I ran out of time (120s), so this is based on partial evidence.",
+        "citations": [],
+        "clarification": null,
+        "errors": [
+          "step s1: could not build a query (model did not return valid output after repair retry: period_quote 'Today' must be copied word for word from the sub-question. Do not invent a period: if the sub-question names none, set use_metric false and use SQL.)",
+          "step s2 skipped: step s1 produced no evidence"
+        ],
+        "limit_hit": "timeout",
+        "seconds": 120.0,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "rag_multi_06",
+      "category": "rag_multi_doc",
+      "query": "Which carrier was below its on-time target in all three months of Q3 2026 according to the quarterly business review?",
+      "passed": true,
+      "checks": {
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "rag.list_sources",
+          "rag.search_documents"
+        ],
+        "calls": [
+          {
+            "tool": "rag.list_sources",
+            "arguments": {},
+            "ok": true,
+            "error_code": null
+          },
+          {
+            "tool": "rag.search_documents",
+            "arguments": {
+              "query": "Which carrier was below its on-time target in all three months of Q3 2026 according to the quarterly business review?",
+              "top_k": 5,
+              "filters": {
+                "source_file": "QBR-2026-Q3"
+              }
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [],
+        "evidence": [
+          {
+            "source_type": "rag",
+            "provenance": "QBR-2026-Q3",
+            "content": "3. Segment commitments\n\nTable 3: Q3 results against segment commitments.\n\n4. Decisions\n\n- Carriers below target in all three Q3 months (performance review triggered under the agreement): BlueDart Express.\n- Gati's July monsoon disruption is accepted as force majeure for July only; credits still apply.\n- Network Planning to propose Q4 reallocation for carriers under review, per POL-CARRIER-ALLOCATION.\n- Lane review for the five weakest lanes continues (LANE-REVIEW-2026)."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "QBR-2026-Q3",
+            "content": "Table caption:\nTable 2: Q3 service credit calculation. Total credits due to Acme: INR 6,07,599.\n\nTable semantic summary:\n**Table: Q3 Carrier Service Credit Calculation (Acme, Jul\u2013Sep)**\n\nThis table shows monthly on-time delivery performance and the resulting service credits for 5 logistics carriers over Q3 (July, August, September). Each carrier is measured against a monthly on-time target. The shortfall below target determines a credit rate, and the credit amount is that rate applied to the month's freight charges. The credits total **INR 6,07,599**, which is the sum of the Credit column.\n\n**Columns:**\n- **Carrier:** Logistics provider. Entities: BlueDart Express, Delhivery, Gati, Container Corp, Maersk Line.\n- **Month:** Jul, Aug, Sep (Q3 2025 implied only by the quarter; no year is stated).\n- **On-time:** Monthly on-time delivery percentage.\n- **Target:** Monthly on-time target percentage (88% BlueDart, 80% Delhivery, 82% Gati, 78% Container Corp, 80% Maersk).\n- **Points below:** Shortfall in percentage points from target (e.g., BlueDart Jul: 88% \u2212 66.7% \u2248 21).\n- **Credit rate:** Penalty percentage applied to freight, tied to points below.\n- **Month freight:** Monthly freight charges in INR.\n- **Credit:** Service credit in INR = Credit rate \u00d7 Month freight (e.g., BlueDart Jul: 10% \u00d7 INR 14,37,146 \u2248 INR 1,43,715).\n\n**Key data by carrier:**\n- **BlueDart Express:** Missed target every month. Jul: 66.7% on-time, 21 points below, 10.0% rate, credit INR 1,43,715. Aug: 84.6%, 3 points below, 4.5% rate, credit INR 66,314. Sep: 73.7%, 14 points below, 10.0% rate, credit INR 1,39,422. Largest total credits of any carrier (INR 3,49,451).\n- **Delhivery:** Target 80%. Jul: 78.8%, 1 point below, 1.0% rate, credit INR 14,770. Aug: 88.6% and Sep: 81.0%, both at or above target, so no credit (INR 0).\n- **Gati:** Target 82%. Jul: 65.8%, 16 points below, 8.0% rate, credit INR 1,05,624. Aug: 75.0%, 7 points below, 7.0% rate, credit INR 97,088. Sep: 87.8%, on target, no credit. Improved steadily from Jul to Sep.\n- **Container Corp:** Target 78%. On-time 78.6%, 79.6%, and 78.9% in Jul, Aug, Sep. Met target every month, zero credits.\n- **Maersk Line:** Target 80%. Jul: 85.1%, no credit. Aug: 78.0%, 1 point below, 0.8% rate, credit INR 10,920. Sep: 76.9%, 3 points below, 2.4% rate, credit INR 29,746. Performance declined from Jul to Sep.\n\n**Summary and comparisons:**\n- Carriers with credits: BlueDart Express (3 months), Gati (2 months), Maersk Line (2 months), Delhivery (1 month). Container Corp had none.\n- Credit rates rise with the shortfall in points below target (e.g., 21 points \u2192 10.0%, 16 points \u2192 8.0%, 1 point \u2192 1.0%), though the rate schedule is not fully linear (BlueDart 3 points \u2192 4.5%, Maersk 3 points \u2192 2.4%).\n- Total credit by carrier: BlueDart Express INR 3,49,451; Gati INR 2,02,712; Maersk Line INR 40,666; Delhivery INR 14,770; Container Corp INR 0. These sum to the overall INR 6,07,599.\n- Highest-credit months: BlueDart Jul and Sep (about INR 1.4 lakh each) and Gati Jul (INR 1,05,624).\n\n**Search-relevant terms:** on-time delivery, OTD, service credit, SLA penalty, carrier performance, Q3 credits, freight credit rate, monthly target, points below target, INR, BlueDart Express, Delhivery, Gati"
+          },
+          {
+            "source_type": "rag",
+            "provenance": "QBR-2026-Q3",
+            "content": "Quarterly Business Review: Q3 2026 (July to September)\n\nAcme Freight Operations | Document ID: QBR-2026-Q3 | Quarterly business review\n\n1. Quarter at a glance\n\nTable 1: Q2 versus Q3 headline measures. Q2 covers bookings from the start of records.\n\n2. Service credits earned in Q3\n\nCredits are calculated per month under each carrier agreement: the credit rate times the full percentage points below target, capped, applied to that month's freight for the carrier."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "QBR-2026-Q3",
+            "content": "Figure caption:\nFigure 1: Monthly on-time rate by carrier, 18 Apr 2026 to 15 Oct 2026. April and October are partial months with fewer shipments, so their rates swing more.\n\nFigure semantic summary:\nThis image is a multi-series line chart showing the monthly on-time rate (y-axis, labeled \"On-time rate\", ranging from about 63% to 100%, with gridlines at 5% intervals) for five shipping and logistics carriers across x-axis months from Apr to Oct (categorical labels: Apr, May, Jun, Jul, Aug, Sep, Oct). Each carrier is a colored line with circular markers at each monthly data point. The legend along the bottom identifies the series: BlueDart Express (blue), Delhivery (orange-red), Gati (green), Container Corp (amber/yellow), and Maersk Line (pink).\n\nKey readable values and trends (approximate, read from the chart):\n- BlueDart Express (blue): starts at 100% in Apr, drops to about 71.5% in May, rises to about 82.5% in Jun, falls to about 66.5% in Jul, rises to about 84.5% in Aug, declines to about 73.5% in Sep, and falls to about 62.5% in Oct (the lowest point on the chart). Highest volatility, with a steep decline across the period.\n- Delhivery (orange-red): about 77% in Apr, peaks at about 84.5% in May, drops to about 71% in Jun, rises to about 78.5% in Jul, peaks at about 88.5% in Aug (the highest Aug value), falls to about 81% in Sep, and ends at about 80% in Oct.\n- Gati (green): about 84% in Apr, about 88% in May, peaks at about 92.5% in Jun (highest Jun value), drops sharply to about 66% in Jul (the lowest Jul value), rises to about 75% in Aug, climbs to about 87.5% in Sep, and falls to about 80% in Oct.\n- Container Corp (amber): the most stable series, about 76.5% in Apr, about 78.5% in May, about 78.5% in Jun, about 78.5% in Jul, about 79.5% in Aug, about 79% in Sep, and rising sharply to 100% in Oct (the highest point on the chart).\n- Maersk Line (pink): about 83% in Apr, drops to about 69% in May, rises to about 75% in Jun, peaks at about 85% in Jul, dips to about 78% in Aug, about 77% in Sep, and rises to about 85.5% in Oct.\n\nImportant visual structure: the chart has a light horizontal gridline grid, no title inside the image, and a legend below the x-axis. Partial months (Apr and Oct) show larger swings, consistent with the caption's note on fewer shipments. Key concepts: on-time delivery rate, carrier performance comparison, monthly logistics KPI, volatility, shipment reliability, Apr to Oct 2026 period, Indian and international carriers (BlueDart Express, Delhivery, Gati, Container Corp, Maersk Line)."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "QBR-2026-Q3",
+            "content": "Table caption:\nNo caption available\n\nTable semantic summary:\nThis table reports Q3 service performance against commitments for three customer segments: Enterprise, SME, and Retail. For each segment it compares the Q3 on-time rate with a committed on-time target and states whether the commitment was met or missed. It also reports the Q3 cancellation rate alongside a cancellation ceiling (maximum allowed rate).\n\nColumns:\n- Segment: row categories Enterprise, SME (small and medium enterprises), Retail.\n- Q3 on-time: actual Q3 on-time percentage.\n- Commitment: target on-time percentage.\n- Result: outcome of the on-time commitment, \"missed\" or \"met\".\n- Q3 cancellation rate: actual Q3 cancellation percentage.\n- Ceiling: maximum permitted cancellation percentage.\n\nRow values:\n- Enterprise: Q3 on-time 78.1%, commitment 85%, result missed (below target by 6.9 percentage points); Q3 cancellation rate 14.9%, ceiling 12% (exceeds ceiling by 2.9 points).\n- SME: Q3 on-time 77.7%, commitment 80%, result missed (below target by 2.3 points); Q3 cancellation rate 12.2%, ceiling 13% (within ceiling by 0.8 points).\n- Retail: Q3 on-time 81.1%, commitment 78%, result met (above target by 3.1 points); Q3 cancellation rate 12.5%, ceiling 15% (within ceiling by 2.5 points).\n\nKey findings: Enterprise is the only segment that missed both its on-time commitment and its cancellation ceiling. SME missed its on-time commitment but stayed within its cancellation ceiling. Retail is the only segment that met its on-time commitment, and it also stayed within its cancellation ceiling. Enterprise has the lowest on-time performance relative to its commitment and the highest cancellation rate.\n\nKeywords: Q3 on-time performance, on-time commitment, service level target, met or missed, cancellation rate, cancellation ceiling, Enterprise, SME, Retail, segment performance, quarterly service results."
+          }
+        ],
+        "answer": "BlueDart Express was below its on-time target in all three months of Q3 2026 [E1].",
+        "citations": [
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 102.1,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_metric_03",
+      "category": "sql_metric",
+      "query": "How many shipments booked in September 2026 were cancelled?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.get_metric"
+        ],
+        "calls": [
+          {
+            "tool": "sql.get_metric",
+            "arguments": {
+              "metric": "cancelled_shipments",
+              "start_date": "2026-09-01",
+              "end_date": "2026-10-01"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [
+          {
+            "columns": [
+              "cancelled_shipments"
+            ],
+            "rows": [
+              [
+                48
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "metric=cancelled_shipments params=[\"2026-09-01\", \"2026-10-01\", null, null, null]",
+            "content": "cancelled_shipments (shipments): Number of shipments booked in the window that are now cancelled.\ncancelled_shipments\n48"
+          }
+        ],
+        "answer": "The number of shipments cancelled in September 2026 is 48 [E1].",
+        "citations": [
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 93.4,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_metric_13",
+      "category": "sql_metric",
+      "query": "How many shipments were cancelled per transport mode in Q3 2026 (July to September)?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.list_metrics",
+          "sql.get_metric"
+        ],
+        "calls": [
+          {
+            "tool": "sql.list_metrics",
+            "arguments": {},
+            "ok": true,
+            "error_code": null
+          },
+          {
+            "tool": "sql.get_metric",
+            "arguments": {
+              "metric": "cancelled_shipments_by_mode",
+              "start_date": "2026-07-01",
+              "end_date": "2026-10-01"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [
+          {
+            "columns": [
+              "mode",
+              "cancelled_shipments"
+            ],
+            "rows": [
+              [
+                "road",
+                55
+              ],
+              [
+                "air",
+                28
+              ],
+              [
+                "sea",
+                25
+              ],
+              [
+                "rail",
+                23
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "metric=cancelled_shipments_by_mode params=[\"2026-07-01\", \"2026-10-01\"]",
+            "content": "cancelled_shipments_by_mode (shipments): Number of shipments booked in the window that are now cancelled. One row per mode.\nmode | cancelled_shipments\nroad | 55\nair | 28\nsea | 25\nrail | 23"
+          }
+        ],
+        "answer": "The number of cancelled shipments per transport mode in Q3 2026 (July to September) is as follows: road - 55, air - 28, sea - 25, rail - 23 [E1].",
+        "citations": [
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 52.7,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "hybrid_03",
+      "category": "hybrid_sql_rag",
+      "query": "How many Enterprise shipments booked in Q3 2026 (July to September) were cancelled, and what is the Enterprise cancellation ceiling?",
+      "passed": false,
+      "checks": {
+        "execution": {
+          "passed": false,
+          "reason": "rows differ: gold=[[53]] got=[[131]]"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.get_metric",
+          "rag.search_documents"
+        ],
+        "calls": [
+          {
+            "tool": "sql.get_metric",
+            "arguments": {
+              "metric": "cancelled_shipments",
+              "start_date": "2026-07-01",
+              "end_date": "2026-10-01"
+            },
+            "ok": true,
+            "error_code": null
+          },
+          {
+            "tool": "rag.search_documents",
+            "arguments": {
+              "query": "Enterprise cancellation ceiling",
+              "top_k": 5,
+              "filters": {}
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [
+          {
+            "columns": [
+              "cancelled_shipments"
+            ],
+            "rows": [
+              [
+                131
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "metric=cancelled_shipments params=[\"2026-07-01\", \"2026-10-01\", null, null, null]",
+            "content": "cancelled_shipments (shipments): Number of shipments booked in the window that are now cancelled.\ncancelled_shipments\n131"
+          },
+          {
+            "source_type": "rag",
+            "provenance": "POL-CANCELLATION",
+            "content": "Table caption:\nTable 2: Cancellation rate by segment, shipments booked 18 Apr 2026 to 15 Oct 2026.\n\nTable semantic summary:\nThis table reports cancellation rates by customer segment (Enterprise, SME, Retail) against a per-segment cancellation ceiling, and flags whether each segment is above or within its ceiling. The associated caption places the bookings in the period 18 Apr 2026 to 15 Oct 2026.\n\nColumns:\n- **Segment**: customer segment (row category): Enterprise, SME, Retail.\n- **Ceiling**: maximum permitted cancellation rate for the segment, as a percentage: Enterprise 12%, SME 13%, Retail 15%.\n- **Bookings**: number of bookings (shipments) per segment: Enterprise 688, SME 680, Retail 632.\n- **Cancelled**: number of cancelled bookings: Enterprise 99, SME 81, Retail 83.\n- **Cancellation rate**: cancelled divided by bookings, as a percentage: Enterprise 14.4%, SME 11.9%, Retail 13.1%.\n- **Status**: compliance against ceiling: Enterprise \"above ceiling\"; SME and Retail \"within ceiling\".\n\nKey findings:\n- Enterprise is the only segment above its ceiling: 14.4% actual vs 12% ceiling, about 2.4 percentage points over. It also has the most bookings (688) and the most cancellations (99).\n- SME is within its 13% ceiling at 11.9%, about 1.1 points below.\n- Retail is within its 15% ceiling at 13.1%, about 1.9 points below. It has the highest ceiling but a higher rate than SME.\n- Derived total across the three segments: 2,000 bookings, 263 cancellations, an overall rate of about 13.2%.\n\nSearchable terms: cancellation rate, cancellation ceiling, threshold, booking cancellations, shipments booked, Enterprise segment above ceiling, SME within ceiling, Retail within ceiling, segment compliance, bookings vs cancelled by segment, 14.4%, 11.9%, 13.1%, 12%, 13%, 15%."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "QBR-2026-Q3",
+            "content": "Table caption:\nNo caption available\n\nTable semantic summary:\nThis table reports Q3 service performance against commitments for three customer segments: Enterprise, SME, and Retail. For each segment it compares the Q3 on-time rate with a committed on-time target and states whether the commitment was met or missed. It also reports the Q3 cancellation rate alongside a cancellation ceiling (maximum allowed rate).\n\nColumns:\n- Segment: row categories Enterprise, SME (small and medium enterprises), Retail.\n- Q3 on-time: actual Q3 on-time percentage.\n- Commitment: target on-time percentage.\n- Result: outcome of the on-time commitment, \"missed\" or \"met\".\n- Q3 cancellation rate: actual Q3 cancellation percentage.\n- Ceiling: maximum permitted cancellation percentage.\n\nRow values:\n- Enterprise: Q3 on-time 78.1%, commitment 85%, result missed (below target by 6.9 percentage points); Q3 cancellation rate 14.9%, ceiling 12% (exceeds ceiling by 2.9 points).\n- SME: Q3 on-time 77.7%, commitment 80%, result missed (below target by 2.3 points); Q3 cancellation rate 12.2%, ceiling 13% (within ceiling by 0.8 points).\n- Retail: Q3 on-time 81.1%, commitment 78%, result met (above target by 3.1 points); Q3 cancellation rate 12.5%, ceiling 15% (within ceiling by 2.5 points).\n\nKey findings: Enterprise is the only segment that missed both its on-time commitment and its cancellation ceiling. SME missed its on-time commitment but stayed within its cancellation ceiling. Retail is the only segment that met its on-time commitment, and it also stayed within its cancellation ceiling. Enterprise has the lowest on-time performance relative to its commitment and the highest cancellation rate.\n\nKeywords: Q3 on-time performance, on-time commitment, service level target, met or missed, cancellation rate, cancellation ceiling, Enterprise, SME, Retail, segment performance, quarterly service results."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "SEG-ENTERPRISE",
+            "content": "Table caption:\nNo caption available\n\nTable semantic summary:\nThis table is a two-column key-value summary of service-level terms for the \"Enterprise\" customer segment, listing the commitments and review cadence that apply to that segment. Column headers are not explicitly shown; the left column holds term labels and the right column holds the corresponding values.\n\nRow categories and values:\n- Segment: Enterprise\n- Segment owner: Key Account Manager (the role responsible for this segment)\n- On-time commitment: 85% of delivered shipments per month (on-time delivery target, measured monthly on delivered shipments)\n- Cancellation ceiling: 12% (maximum permitted cancellation rate)\n- Service review: monthly service review (review cadence is monthly)\n- Late compensation: 5% of the affected shipment's freight (compensation payable for late shipments, calculated as 5% of the freight charge on each affected shipment)\n- Note: States this is a synthetic test document with fictional terms and events, not issued by or affiliated with any carrier named in it.\n\nKey relationships: the 85% on-time commitment and 12% cancellation ceiling are the two performance thresholds for the Enterprise segment, both expressed monthly or per shipment volume. Late compensation is tied to individual affected shipments rather than the monthly aggregate. The Key Account Manager owns the segment and the monthly service review is the governance mechanism.\n\nSearchable terms: Enterprise segment, service level agreement (SLA) terms, key account manager, on-time delivery commitment, 85% on-time, cancellation ceiling 12%, monthly service review, late delivery compensation, 5% freight refund/credit, affected shipment freight, synthetic test document, fictional carrier terms."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "SEG-ENTERPRISE",
+            "content": "Customer Segment Playbook: Enterprise\n\nAcme Freight Operations | Document ID: SEG-ENTERPRISE | Segment playbook\n\n1. Who is in this segment\n\nThe Enterprise segment has 17 customers across Bengaluru, Chennai, Delhi, Hyderabad and Mumbai. Between 18 Apr 2026 to 15 Oct 2026 they booked 688 shipments (34.4% of all bookings) and generated INR 1,44,85,508 of freight revenue. Their on-time rate was 77.6% against the 85% commitment, and 14.4% of their bookings were cancelled.\n\n2. Service commitments\n\n- On-time commitment: 85% of delivered shipments each month.\n- First response on a late shipment: 2 business hours (POL-ESCALATION).\n- Compensation for late delivery: 5% of the affected shipment's freight.\n- Cancellation ceiling: 12% of bookings per quarter (POL-CANCELLATION).\n- Account governance: monthly service review."
+          }
+        ],
+        "answer": "The number of Enterprise shipments cancelled in Q3 2026 is 99 [E2], and the Enterprise cancellation ceiling is 12% [E2][E3][E4]. The actual cancellation rate for Enterprise in Q3 2026 was 14.9%, which exceeds the ceiling [E3].",
+        "citations": [
+          2,
+          2,
+          3,
+          4,
+          3
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 109.0,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "hybrid_08",
+      "category": "hybrid_sql_rag",
+      "query": "How many shipments booked in August 2026 were cancelled, and what fee applies when a customer cancels less than 24 hours before pickup?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "rag.search_documents",
+          "sql.get_metric"
+        ],
+        "calls": [
+          {
+            "tool": "rag.search_documents",
+            "arguments": {
+              "query": "What fee applies when a customer cancels less than 24 hours before pickup?",
+              "top_k": 5
+            },
+            "ok": true,
+            "error_code": null
+          },
+          {
+            "tool": "sql.get_metric",
+            "arguments": {
+              "metric": "cancelled_shipments",
+              "start_date": "2026-08-01",
+              "end_date": "2026-09-01"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [
+          {
+            "columns": [
+              "cancelled_shipments"
+            ],
+            "rows": [
+              [
+                46
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "metric=cancelled_shipments params=[\"2026-08-01\", \"2026-09-01\", null, null, null]",
+            "content": "cancelled_shipments (shipments): Number of shipments booked in the window that are now cancelled.\ncancelled_shipments\n46"
+          },
+          {
+            "source_type": "rag",
+            "provenance": "POL-CANCELLATION",
+            "content": "Figure caption:\nFigure 1: Cancellation fee tiers along the time to pickup.\n\nFigure semantic summary:\nTimeline diagram of cancellation fee tiers based on time remaining before vehicle or item pickup (Figure 1).\n\nStructure: A horizontal gray line with four blue circular markers at evenly spaced points, read left to right, representing decreasing time before pickup and increasing cancellation charges.\n\nLabels, from left to right:\n- Left marker, above the line: \"> 48 h free\" (cancellation more than 48 hours before pickup is free of charge).\n- Second marker, below the line: \"24-48 h 10% fee\" (cancellation between 24 and 48 hours before pickup incurs a 10% fee).\n- Third marker, above the line: \"< 24 h 25% fee\" (cancellation less than 24 hours before pickup incurs a 25% fee).\n- Right marker, below the line: \"after pickup 100% + return\" (cancellation after pickup incurs a 100% fee plus return).\n\nKey concepts: cancellation policy, cancellation fee tiers, time to pickup, free cancellation window, 48-hour and 24-hour thresholds, 10% fee, 25% fee, 100% fee, pickup, return, escalating penalties as pickup approaches. Labels alternate above and below the timeline for readability. No arrows or people are shown; the visual purpose is to show a sequential, escalating fee schedule."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "POL-CANCELLATION",
+            "content": "Table caption:\nTable 1: Cancellation fee schedule (applies to all segments unless a contract says otherwise).\n\nTable semantic summary:\nCancellation fee schedule table showing the fee charged to the customer depending on how much notice is given before freight pickup. Two columns: \"Notice before pickup\" (timing categories) and \"Fee charged to the customer\" (fee expressed as a percentage of quoted freight, or as a percentage of quoted freight plus a return leg).\n\nRows, in order of decreasing notice:\n- More than 48 hours before pickup: 0% fee (no cancellation charge; free cancellation).\n- 24 to 48 hours before pickup: 10% of quoted freight.\n- Less than 24 hours before pickup: 25% of quoted freight.\n- After pickup (return to origin): 100% of quoted freight + return leg (full freight charge plus the cost of returning the shipment to origin).\n\nKey relationships and trends: the fee increases monotonically as notice shrinks, from 0% to 10% to 25% to 100%. The thresholds are 48 hours and 24 hours before pickup. The after-pickup case is the most expensive, adding a return leg charge on top of the full quoted freight. The table is the cancellation fee policy for all shipment segments unless a contract specifies otherwise.\n\nRelevant terms for retrieval: cancellation fee, cancellation charge, cancel shipment, freight cancellation, late cancellation, notice period, pickup notice, quoted freight, return leg, return to origin, refund, free cancellation, 0%, 10%, 25%, 100%, 24 hours, 48 hours, segment, contract terms."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "SLA-BLUEDART",
+            "content": "5. Liability, claims and cancellations\n\n- Liability for loss or damage is limited to INR 450 per kg of the affected shipment, unless the shipper declared a higher value and paid the insurance surcharge.\n- Claims must be notified within 7 calendar days of delivery (or of the promised date for lost shipments), following POL-CLAIMS.\n- Cancellation fees charged to Acme follow the schedule in POL-CANCELLATION; the carrier cannot charge a fee for shipments cancelled more than 48 hours before pickup.\n- The carrier must set the control-tower status to 'delayed' within 6 hours of learning that a shipment will miss its promised date, and give a revised ETA."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "POL-CANCELLATION",
+            "content": "3. Refunds\n\n- Prepaid freight is refunded minus the fee within 7 business days.\n- If the carrier caused the cancellation (no vehicle, missed pickup window) no fee is charged and the carrier pays Acme the 25% tier as a penalty.\n- Repeated same-day cancellations by one customer are reviewed by the segment owner."
+          }
+        ],
+        "answer": "46 shipments were cancelled in August 2026 [E1]. The fee applicable when a customer cancels less than 24 hours before pickup is a 25% fee [E2][E3].\n\nNote: I ran out of time (120s), so this is based on partial evidence.",
+        "citations": [
+          1,
+          2,
+          3
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": "timeout",
+        "seconds": 132.4,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "hybrid_14",
+      "category": "hybrid_sql_rag",
+      "query": "What was the on-time rate for road shipments in Q3 2026 (July to September), and which modes does the weight-band policy recommend for Band C and D shipments?",
+      "passed": false,
+      "checks": {
+        "execution": {
+          "passed": false,
+          "reason": "agent returned no data rows"
+        },
+        "tool_choice": {
+          "passed": false,
+          "reason": "missing=['sql.get_metric|sql.execute_readonly_sql'] forbidden_used=[] called=['sql.list_metrics', 'rag.search_documents', 'rag.search_documents']"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.list_metrics",
+          "rag.search_documents",
+          "rag.search_documents"
+        ],
+        "calls": [
+          {
+            "tool": "sql.list_metrics",
+            "arguments": {},
+            "ok": true,
+            "error_code": null
+          },
+          {
+            "tool": "rag.search_documents",
+            "arguments": {
+              "query": "modes recommended for Band C and D shipments",
+              "top_k": 5
+            },
+            "ok": true,
+            "error_code": null
+          },
+          {
+            "tool": "rag.search_documents",
+            "arguments": {
+              "query": "modes recommended for Band C and D shipments",
+              "top_k": 5
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [],
+        "evidence": [
+          {
+            "source_type": "rag",
+            "provenance": "POL-WEIGHT-BANDS",
+            "content": "Policy: Weight Bands, Handling and Packaging\n\nAcme Freight Operations | Document ID: POL-WEIGHT-BANDS | Policy\n\n1. Weight bands\n\nRates in every carrier contract are set per weight band. The maximum weight for a single shipment is 1,000 kg; heavier consignments are split into several shipments.\n\n2. Mode guidance by band\n\n- Band A and B urgent shipments may use air (BlueDart Express).\n- Band C and D shipments should use road or rail; sea (Maersk Line coastal service) is allowed for Band D on Kochi, Kolkata and Ahmedabad lanes when the customer accepts the standard five-day promise.\n- Any Band D shipment needs a pre-booked dock slot at the origin hub (see HUB documents).\n\n3. Packaging and weight disputes"
+          },
+          {
+            "source_type": "rag",
+            "provenance": "POL-CARRIER-ALLOCATION",
+            "content": "Policy: Carrier Allocation Rules\n\nAcme Freight Operations | Document ID: POL-CARRIER-ALLOCATION | Policy\n\n1. Default allocation\n\nThe booking engine suggests a carrier from the shipment's weight band, urgency and customer segment. Planners may override it with a reason code. Target share of shipments per carrier is roughly equal (about 20% each) so that no lane depends on a single carrier.\n\n- Urgent Band A or B shipments: BlueDart Express (air).\n- Standard shipments under 750 kg: Delhivery or Gati (road), alternating by lane.\n- Band C and D shipments: Container Corp (rail) first, Gati second.\n- Coastal lanes (Kochi, Kolkata, Ahmedabad) with Band D: Maersk Line (sea) allowed.\n- Enterprise customers may name a preferred carrier in their contract.\n\n2. Reallocation after poor performance\n\nIf a carrier misses its contract on-time target for three consecutive months, Network Planning may move up to 30% of its volume to the best-performing carrier of the same or a faster mode for the next quarter. Reallocation is announced in the quarterly business review."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "POL-WEIGHT-BANDS",
+            "content": "Table caption:\nTable 1: Weight bands with handling rules, and actual shipments per band (18 Apr 2026 to 15 Oct 2026).\n\nTable semantic summary:\nThis table shows weight bands for freight shipments, with the handling rule required for each band, the number of shipments per band, the average freight charge, and the freight cost per kilogram. It covers shipments from 18 Apr 2026 to 15 Oct 2026, as stated in the caption.\n\n**Columns:** Band (A, B, C, D), Weight (kg range), Handling rule, Shipments (count), Avg freight (INR), Freight per kg (INR).\n\n**Rows and details:**\n- **Band A:** 0 to 250 kg. Manual handling by a single person, using a standard carton or bag. 490 shipments, average freight INR 25,712, freight per kg INR 202.55.\n- **Band B:** 250 to 500 kg. Two-person lift or pallet jack, with corner protection. 513 shipments, average freight INR 25,059, freight per kg INR 67.31.\n- **Band C:** 500 to 750 kg. Palletised, forklift at loading, stretch-wrapped. 500 shipments, average freight INR 25,556, freight per kg INR 41.00.\n- **Band D:** 750 to 1000 kg. Palletised and strapped, forklift and tail-lift vehicle, pre-booked dock slot. 497 shipments, average freight INR 24,518, freight per kg INR 28.04.\n\n**Key relationships and trends:**\n- Handling requirements escalate with weight: from manual single-person handling (Band A) to two-person lift or pallet jack (Band B), then palletising with forklift (Band C), and finally strapping, tail-lift vehicle and pre-booked dock slot (Band D).\n- Average freight per shipment stays in a narrow range, from INR 24,518 to INR 25,712, so it does not rise with weight. Freight per kg therefore falls steeply as weight band increases, from INR 202.55 (Band A) to INR 28.04 (Band D).\n- Shipment counts are similar across bands. Band B has the most (513) and Band A the fewest (490). Total shipments across the four bands sum to 2,000.\n- Highest average freight: Band A (INR 25,712). Lowest average freight: Band D (INR 24,518).\n\n**Search terms:** weight bands, freight per kg, shipments per band, average freight, handling rules, manual handling, pallet jack, forklift, tail-lift, palletised, stretch-wrapped, strapped, corner protection, dock slot, 0 to 250 kg, 250 to 500 kg, 500 to 750 kg, 750 to 1000 kg, INR, freight cost per kilogram, shipment volume by weight, 18 Apr 2026 to 15 Oct 2026."
+          }
+        ],
+        "answer": "The on-time rate for road shipments in Q3 2026 (July to September) is not provided in the evidence [E1][E2][E3]. \n\nThe weight-band policy recommends the following modes for Band C and D shipments:\n- Band C shipments should use road or rail.\n- Band D shipments should use road or rail; sea (Maersk Line coastal service) is allowed for Band D on Kochi, Kolkata and Ahmedabad lanes when the customer accepts the standard five-day promise.\n\nNote: I ran out of time (120s), so this is based on partial evidence.",
+        "citations": [
+          1,
+          2,
+          3
+        ],
+        "clarification": null,
+        "errors": [
+          "step s1: could not build a query (model did not return valid output after repair retry: unknown metric 'on_time_rate_by_mode'. Valid: active_customers, avg_transit_days, avg_transit_days_by_carrier, cancelled_shipments, cancelled_shipments_by_mode, freight_revenue, freight_revenue_by_carrier, freight_revenue_by_mode, freight_revenue_by_month, late_shipments, late_shipments_by_carrier, on_time_rate, on_time_rate_by_carrier, shipment_count)"
+        ],
+        "limit_hit": "timeout",
+        "seconds": 127.2,
+        "db_unchanged": true
+      }
+    }
+  ]
+}

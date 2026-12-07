@@ -196,6 +196,11 @@ class QueryExecutor:
             logger.error("database unavailable: %r", exc)
             return SQLToolError(ErrorCode.DB_UNAVAILABLE, "The database is currently unavailable.")
 
+        # A column that doesn't exist: the LLM can fix this, so give it its own code
+        if isinstance(exc, asyncpg.UndefinedColumnError):
+            details = {"hint": exc.hint} if exc.hint else {}
+            return SQLToolError(ErrorCode.INVALID_OBJECT, exc.message, **details)
+
         # any other SQL error (division by zero, bad cast, syntax ...)
         if isinstance(exc, asyncpg.PostgresError):
             details = {"sqlstate": exc.sqlstate}

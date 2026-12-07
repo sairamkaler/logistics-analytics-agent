@@ -1,0 +1,98 @@
+{
+  "timestamp": "2026-12-03T13:38:14",
+  "git_commit": "c18a3c5",
+  "model": "qwen3:8b",
+  "no_metrics": false,
+  "cases": [
+    {
+      "id": "sql_metric_09",
+      "category": "sql_metric",
+      "query": "What was freight revenue per transport mode in Q3 2026 (July to September)?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.list_metrics",
+          "sql.get_metric"
+        ],
+        "calls": [
+          {
+            "tool": "sql.list_metrics",
+            "arguments": {},
+            "ok": true,
+            "error_code": null
+          },
+          {
+            "tool": "sql.get_metric",
+            "arguments": {
+              "metric": "freight_revenue_by_mode",
+              "start_date": "2026-07-01",
+              "end_date": "2026-10-01"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [
+          {
+            "columns": [
+              "mode",
+              "freight_revenue"
+            ],
+            "rows": [
+              [
+                "road",
+                "8645603.20"
+              ],
+              [
+                "rail",
+                "4327328.08"
+              ],
+              [
+                "air",
+                "4305015.14"
+              ],
+              [
+                "sea",
+                "4204815.21"
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "metric=freight_revenue_by_mode params=[\"2026-07-01\", \"2026-10-01\"]",
+            "content": "freight_revenue_by_mode (INR): Total freight charged (INR) for shipments booked in the window. Excludes cancelled shipments. One row per mode.\nmode | freight_revenue\nroad | 8645603.20\nrail | 4327328.08\nair | 4305015.14\nsea | 4204815.21"
+          }
+        ],
+        "answer": "Freight revenue per transport mode in Q3 2026 (July to September) was as follows:  \n- Road: INR 8,645,603.20 [E1]  \n- Rail: INR 4,327,328.08 [E1]  \n- Air: INR 4,305,015.14 [E1]  \n- Sea: INR 4,204,815.21 [E1]  \n\nCaveat: The data provided is based on shipments booked in the window, excluding cancelled shipments.",
+        "citations": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 31.6,
+        "db_unchanged": true
+      }
+    }
+  ]
+}

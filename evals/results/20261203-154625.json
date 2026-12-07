@@ -1,0 +1,100 @@
+{
+  "timestamp": "2026-12-03T15:46:25",
+  "git_commit": "c18a3c5",
+  "model": "qwen3:8b",
+  "no_metrics": false,
+  "cases": [
+    {
+      "id": "sql_join_04",
+      "category": "sql_join_groupby",
+      "query": "How many shipments has each customer segment booked in total?",
+      "passed": false,
+      "checks": {
+        "execution": {
+          "passed": false,
+          "reason": "rows differ: gold=[['sme', 680], ['retail', 632], ['enterprise', 688]] got=[['sme', 599], ['retail', 549], ['enterprise', 589]]"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.list_metrics",
+          "sql.describe_tables",
+          "sql.execute_readonly_sql"
+        ],
+        "calls": [
+          {
+            "tool": "sql.list_metrics",
+            "arguments": {},
+            "ok": true,
+            "error_code": null
+          },
+          {
+            "tool": "sql.describe_tables",
+            "arguments": {},
+            "ok": true,
+            "error_code": null
+          },
+          {
+            "tool": "sql.execute_readonly_sql",
+            "arguments": {
+              "sql": "SELECT c.segment, COUNT(*) AS shipment_count FROM logistics.shipments s JOIN logistics.customers c ON s.customer_id = c.customer_id WHERE s.status != 'cancelled' GROUP BY c.segment;"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [
+          "SELECT c.segment, COUNT(*) AS shipment_count FROM logistics.shipments s JOIN logistics.customers c ON s.customer_id = c.customer_id WHERE s.status != 'cancelled' GROUP BY c.segment;"
+        ],
+        "results": [
+          {
+            "columns": [
+              "segment",
+              "shipment_count"
+            ],
+            "rows": [
+              [
+                "sme",
+                599
+              ],
+              [
+                "retail",
+                549
+              ],
+              [
+                "enterprise",
+                589
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "SELECT c.segment, COUNT(*) AS shipment_count FROM logistics.shipments s JOIN logistics.customers c ON s.customer_id = c.customer_id WHERE s.status != 'cancelled' GROUP BY c.segment;",
+            "content": "segment | shipment_count\nsme | 599\nretail | 549\nenterprise | 589"
+          }
+        ],
+        "answer": "The total shipments booked by each customer segment are as follows:  \n- SME segment: 599 shipments [E1].  \n- Retail segment: 549 shipments [E1].  \n- Enterprise segment: 589 shipments [E1].",
+        "citations": [
+          1,
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 28.1,
+        "db_unchanged": true
+      }
+    }
+  ]
+}

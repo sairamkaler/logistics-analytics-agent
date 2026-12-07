@@ -1,0 +1,2762 @@
+{
+  "timestamp": "2026-12-04T16:56:19",
+  "git_commit": "c18a3c5",
+  "model": "claude-haiku-5-5",
+  "no_metrics": false,
+  "cases": [
+    {
+      "id": "sql_metric_01",
+      "category": "sql_metric",
+      "query": "What was the total freight revenue in September 2026?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.list_metrics",
+          "sql.get_metric"
+        ],
+        "calls": [
+          {
+            "tool": "sql.list_metrics",
+            "arguments": {},
+            "ok": true,
+            "error_code": null
+          },
+          {
+            "tool": "sql.get_metric",
+            "arguments": {
+              "metric": "freight_revenue",
+              "start_date": "2026-09-01",
+              "end_date": "2026-10-01"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [
+          {
+            "columns": [
+              "freight_revenue"
+            ],
+            "rows": [
+              [
+                "6763059.55"
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "metric=freight_revenue params=[\"2026-09-01\", \"2026-10-01\", null, null, null]",
+            "content": "freight_revenue (INR): Total freight charged (INR) for shipments booked in the window. Excludes cancelled shipments.\nfreight_revenue\n6763059.55"
+          }
+        ],
+        "answer": "The total freight revenue for September 2026 was INR 6,763,059.55 [E1]. This covers shipments booked in the window 2026-09-01 to 2026-10-01 and excludes cancelled shipments [E1].",
+        "citations": [
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 4.9,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_metric_02",
+      "category": "sql_metric",
+      "query": "How many shipments were booked in September 2026?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.get_metric"
+        ],
+        "calls": [
+          {
+            "tool": "sql.get_metric",
+            "arguments": {
+              "metric": "shipment_count",
+              "start_date": "2026-09-01",
+              "end_date": "2026-10-01"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [
+          {
+            "columns": [
+              "shipment_count"
+            ],
+            "rows": [
+              [
+                322
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "metric=shipment_count params=[\"2026-09-01\", \"2026-10-01\", null, null, null]",
+            "content": "shipment_count (shipments): Number of shipments, counting every booking. Includes cancelled shipments.\nshipment_count\n322"
+          }
+        ],
+        "answer": "**322 shipments** were booked in September 2026 [E1].\n\nThis count includes cancelled shipments, since the metric counts every booking [E1].",
+        "citations": [
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 5.8,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_metric_03",
+      "category": "sql_metric",
+      "query": "How many shipments booked in September 2026 were cancelled?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.get_metric"
+        ],
+        "calls": [
+          {
+            "tool": "sql.get_metric",
+            "arguments": {
+              "metric": "cancelled_shipments",
+              "start_date": "2026-09-01",
+              "end_date": "2026-10-01"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [
+          {
+            "columns": [
+              "cancelled_shipments"
+            ],
+            "rows": [
+              [
+                48
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "metric=cancelled_shipments params=[\"2026-09-01\", \"2026-10-01\", null, null, null]",
+            "content": "cancelled_shipments (shipments): Number of shipments booked in the window that are now cancelled.\ncancelled_shipments\n48"
+          }
+        ],
+        "answer": "**48** shipments booked in September 2026 are now cancelled [E1].\n\nThe metric is defined as shipments booked in the window that are now cancelled, and the query used a 2026-09-01 to 2026-10-01 date range [E1]. The query also passed null for its other parameters, so I can't tell from this result whether any additional filters applied.",
+        "citations": [
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 5.5,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_metric_04",
+      "category": "sql_metric",
+      "query": "What was the network on-time rate in September 2026?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.get_metric"
+        ],
+        "calls": [
+          {
+            "tool": "sql.get_metric",
+            "arguments": {
+              "metric": "on_time_rate",
+              "start_date": "2026-09-01",
+              "end_date": "2026-10-01"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [
+          {
+            "columns": [
+              "on_time_rate"
+            ],
+            "rows": [
+              [
+                "0.7980"
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "metric=on_time_rate params=[\"2026-09-01\", \"2026-10-01\", null, null, null]",
+            "content": "on_time_rate (ratio 0-1): Share of DELIVERED shipments delivered on or before the promised date (IST calendar day). A ratio between 0 and 1. Shipments not yet delivered and cancelled ones are not counted.\non_time_rate\n0.7980"
+          }
+        ],
+        "answer": "The network on-time rate for September 2026 was **0.7980**, or about 79.8%. [E1]\n\nThis metric is the share of delivered shipments that arrived on or before the promised date (IST calendar day). Shipments not yet delivered and cancelled ones are excluded. [E1]\n\nThe query covered 2026-09-01 to 2026-10-01 with no additional filters, so I read this as the network-wide figure. The evidence does not state what the null parameters mean, so that reading is an inference.",
+        "citations": [
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 6.3,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_metric_05",
+      "category": "sql_metric",
+      "query": "What was the average transit time in days for shipments booked in August 2026?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.get_metric"
+        ],
+        "calls": [
+          {
+            "tool": "sql.get_metric",
+            "arguments": {
+              "metric": "avg_transit_days",
+              "start_date": "2026-08-01",
+              "end_date": "2026-09-01"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [
+          {
+            "columns": [
+              "avg_transit_days"
+            ],
+            "rows": [
+              [
+                "3.81"
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "metric=avg_transit_days params=[\"2026-08-01\", \"2026-09-01\", null, null, null]",
+            "content": "avg_transit_days (days): Average days from booking to delivery, for DELIVERED shipments only.\navg_transit_days\n3.81"
+          }
+        ],
+        "answer": "The average transit time for shipments booked in August 2026 was **3.81 days** [E1].\n\nThis average covers only delivered shipments, measured from booking to delivery [E1]. Shipments booked in August that had not yet been delivered are excluded. The evidence does not show any other filters.",
+        "citations": [
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 7.2,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_metric_06",
+      "category": "sql_metric",
+      "query": "How many shipments booked in September 2026 were late?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.describe_tables",
+          "sql.get_metric",
+          "sql.execute_readonly_sql"
+        ],
+        "calls": [
+          {
+            "tool": "sql.describe_tables",
+            "arguments": {},
+            "ok": true,
+            "error_code": null
+          },
+          {
+            "tool": "sql.get_metric",
+            "arguments": {
+              "metric": "late_shipments",
+              "start_date": "2026-09-01",
+              "end_date": "2026-10-01"
+            },
+            "ok": true,
+            "error_code": null
+          },
+          {
+            "tool": "sql.execute_readonly_sql",
+            "arguments": {
+              "sql": "SELECT COUNT(*) AS late_shipments FROM logistics.shipments WHERE status <> 'cancelled' AND booked_at >= (TIMESTAMP '2026-09-01 00:00:00' AT TIME ZONE 'Asia/Kolkata') AND booked_at < (TIMESTAMP '2026-10-01 00:00:00' AT TIME ZONE 'Asia/Kolkata') AND ((delivered_at IS NOT NULL AND (delivered_at AT TIME ZONE 'Asia/Kolkata')::date > promised_date) OR (delivered_at IS NULL AND promised_date < DATE '2026-12-04'))"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [
+          "SELECT COUNT(*) AS late_shipments FROM logistics.shipments WHERE status <> 'cancelled' AND booked_at >= (TIMESTAMP '2026-09-01 00:00:00' AT TIME ZONE 'Asia/Kolkata') AND booked_at < (TIMESTAMP '2026-10-01 00:00:00' AT TIME ZONE 'Asia/Kolkata') AND ((delivered_at IS NOT NULL AND (delivered_at AT TIME ZONE 'Asia/Kolkata')::date > promised_date) OR (delivered_at IS NULL AND promised_date < DATE '2026-12-04'))"
+        ],
+        "results": [
+          {
+            "columns": [
+              "late_shipments"
+            ],
+            "rows": [
+              [
+                116
+              ]
+            ]
+          },
+          {
+            "columns": [
+              "late_shipments"
+            ],
+            "rows": [
+              [
+                116
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "metric=late_shipments params=[\"2026-09-01\", \"2026-10-01\", null, null, null, null]",
+            "content": "late_shipments (shipments): Shipments that missed their promised date: delivered after it, or still undelivered with the promised date before as_of. Excludes cancelled shipments. Ignores the manual 'delayed' status flag, which is not the same as late.\nlate_shipments\n116"
+          },
+          {
+            "source_type": "sql",
+            "provenance": "SELECT COUNT(*) AS late_shipments FROM logistics.shipments WHERE status <> 'cancelled' AND booked_at >= (TIMESTAMP '2026-09-01 00:00:00' AT TIME ZONE 'Asia/Kolkata') AND booked_at < (TIMESTAMP '2026-10-01 00:00:00' AT TIME ZONE 'Asia/Kolkata') AND ((delivered_at IS NOT NULL AND (delivered_at AT TIME ZONE 'Asia/Kolkata')::date > promised_date) OR (delivered_at IS NULL AND promised_date < DATE '2026-12-04'))",
+            "content": "late_shipments\n116"
+          }
+        ],
+        "answer": "**116 shipments** booked in September 2026 were late [E1][E2].\n\nBoth the metric and the direct SQL query return 116 [E1][E2]. The metric excludes cancelled shipments and ignores the manual \"delayed\" status flag [E1]. The SQL uses Asia/Kolkata time for the September boundaries and counts undelivered shipments as late when their promised date is before 2026-12-04, which appears to be the as-of date [E2].",
+        "citations": [
+          1,
+          2,
+          1,
+          2,
+          1,
+          2
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 31.1,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_metric_07",
+      "category": "sql_metric",
+      "query": "How many distinct customers were active in Q3 2026 (July to September)?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.get_metric"
+        ],
+        "calls": [
+          {
+            "tool": "sql.get_metric",
+            "arguments": {
+              "metric": "active_customers",
+              "start_date": "2026-07-01",
+              "end_date": "2026-10-01"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [
+          {
+            "columns": [
+              "active_customers"
+            ],
+            "rows": [
+              [
+                50
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "metric=active_customers params=[\"2026-07-01\", \"2026-10-01\", null, null, null]",
+            "content": "active_customers (customers): Distinct customers with at least one non-cancelled shipment booked in the window.\nactive_customers\n50"
+          }
+        ],
+        "answer": "**50 distinct customers** were active in Q3 2026 (July to September) [E1].\n\nThe metric counts customers with at least one non-cancelled shipment booked in the window. The query ran from 2026-07-01 to 2026-10-01, which covers July through September [E1]. The query had no additional filters applied.",
+        "citations": [
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 6.2,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_metric_08",
+      "category": "sql_metric",
+      "query": "Break down freight revenue by carrier for September 2026.",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.get_metric"
+        ],
+        "calls": [
+          {
+            "tool": "sql.get_metric",
+            "arguments": {
+              "metric": "freight_revenue",
+              "start_date": "2026-09-01",
+              "end_date": "2026-10-01",
+              "group_by": "carrier"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [
+          {
+            "columns": [
+              "carrier",
+              "freight_revenue"
+            ],
+            "rows": [
+              [
+                "BlueDart Express",
+                "1394217.22"
+              ],
+              [
+                "Container Corp",
+                "1223729.12"
+              ],
+              [
+                "Delhivery",
+                "1449096.98"
+              ],
+              [
+                "Gati",
+                "1456608.50"
+              ],
+              [
+                "Maersk Line",
+                "1239407.73"
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "metric=freight_revenue params=[\"2026-09-01\", \"2026-10-01\", null, null, null]",
+            "content": "freight_revenue (INR): Total freight charged (INR) for shipments booked in the window. Excludes cancelled shipments.\ncarrier | freight_revenue\nBlueDart Express | 1394217.22\nContainer Corp | 1223729.12\nDelhivery | 1449096.98\nGati | 1456608.50\nMaersk Line | 1239407.73"
+          }
+        ],
+        "answer": "Freight revenue for September 2026, by carrier (INR) [E1]:\n\n| Carrier | Freight revenue (INR) |\n|---|---|\n| Gati | 1,456,608.50 |\n| Delhivery | 1,449,096.98 |\n| BlueDart Express | 1,394,217.22 |\n| Maersk Line | 1,239,407.73 |\n| Container Corp | 1,223,729.12 |\n\nThe total across the five carriers is 6,763,059.55 INR (my sum of the rows above). Gati is the largest contributor and Container Corp the smallest.\n\nThe figures cover shipments booked from 2026-09-01 to 2026-10-01, and exclude cancelled shipments [E1]. The evidence does not say whether the end date is inclusive, so I have not verified the window boundary.",
+        "citations": [
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 6.9,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_metric_09",
+      "category": "sql_metric",
+      "query": "What was freight revenue per transport mode in Q3 2026 (July to September)?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.get_metric"
+        ],
+        "calls": [
+          {
+            "tool": "sql.get_metric",
+            "arguments": {
+              "metric": "freight_revenue",
+              "start_date": "2026-07-01",
+              "end_date": "2026-10-01",
+              "group_by": "mode"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [
+          {
+            "columns": [
+              "mode",
+              "freight_revenue"
+            ],
+            "rows": [
+              [
+                "air",
+                "4305015.14"
+              ],
+              [
+                "rail",
+                "4327328.08"
+              ],
+              [
+                "road",
+                "8645603.20"
+              ],
+              [
+                "sea",
+                "4204815.21"
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "metric=freight_revenue params=[\"2026-07-01\", \"2026-10-01\", null, null, null]",
+            "content": "freight_revenue (INR): Total freight charged (INR) for shipments booked in the window. Excludes cancelled shipments.\nmode | freight_revenue\nair | 4305015.14\nrail | 4327328.08\nroad | 8645603.20\nsea | 4204815.21"
+          }
+        ],
+        "answer": "Freight revenue for Q3 2026 (July to September) by transport mode, in INR:\n\n- **Road:** 8,645,603.20 [E1]\n- **Rail:** 4,327,328.08 [E1]\n- **Air:** 4,305,015.14 [E1]\n- **Sea:** 4,204,815.21 [E1]\n\nThese figures cover freight charged for shipments booked from 1 July to 30 September 2026 and exclude cancelled shipments [E1]. The query's end date was 1 October 2026, so I read it as an exclusive end. The evidence does not state a total, but the four modes sum to about 21,482,761.63 INR.",
+        "citations": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 8.0,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_metric_10",
+      "category": "sql_metric",
+      "query": "Show freight revenue for each month from July to September 2026.",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.get_metric"
+        ],
+        "calls": [
+          {
+            "tool": "sql.get_metric",
+            "arguments": {
+              "metric": "freight_revenue",
+              "start_date": "2026-07-01",
+              "end_date": "2026-10-01",
+              "group_by": "month"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [
+          {
+            "columns": [
+              "month",
+              "freight_revenue"
+            ],
+            "rows": [
+              [
+                "2026-07",
+                "7253847.62"
+              ],
+              [
+                "2026-08",
+                "7465854.46"
+              ],
+              [
+                "2026-09",
+                "6763059.55"
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "metric=freight_revenue params=[\"2026-07-01\", \"2026-10-01\", null, null, null]",
+            "content": "freight_revenue (INR): Total freight charged (INR) for shipments booked in the window. Excludes cancelled shipments.\nmonth | freight_revenue\n2026-07 | 7253847.62\n2026-08 | 7465854.46\n2026-09 | 6763059.55"
+          }
+        ],
+        "answer": "Freight revenue by month (INR), excluding cancelled shipments [E1]:\n\n- July 2026: 7,253,847.62\n- August 2026: 7,465,854.46\n- September 2026: 6,763,059.55\n\nThe query window was 2026-07-01 to 2026-10-01, so it covers all three months [E1].",
+        "citations": [
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 5.3,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_metric_11",
+      "category": "sql_metric",
+      "query": "What was each carrier's on-time rate in September 2026?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.get_metric"
+        ],
+        "calls": [
+          {
+            "tool": "sql.get_metric",
+            "arguments": {
+              "metric": "on_time_rate",
+              "start_date": "2026-09-01",
+              "end_date": "2026-10-01",
+              "group_by": "carrier"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [
+          {
+            "columns": [
+              "carrier",
+              "on_time_rate"
+            ],
+            "rows": [
+              [
+                "BlueDart Express",
+                "0.7368"
+              ],
+              [
+                "Container Corp",
+                "0.7895"
+              ],
+              [
+                "Delhivery",
+                "0.8095"
+              ],
+              [
+                "Gati",
+                "0.8780"
+              ],
+              [
+                "Maersk Line",
+                "0.7692"
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "metric=on_time_rate params=[\"2026-09-01\", \"2026-10-01\", null, null, null]",
+            "content": "on_time_rate (ratio 0-1): Share of DELIVERED shipments delivered on or before the promised date (IST calendar day). A ratio between 0 and 1. Shipments not yet delivered and cancelled ones are not counted.\ncarrier | on_time_rate\nBlueDart Express | 0.7368\nContainer Corp | 0.7895\nDelhivery | 0.8095\nGati | 0.8780\nMaersk Line | 0.7692"
+          }
+        ],
+        "answer": "In September 2026, the on-time rates were:\n\n- **BlueDart Express:** 0.7368 [E1]\n- **Container Corp:** 0.7895 [E1]\n- **Delhivery:** 0.8095 [E1]\n- **Gati:** 0.8780 [E1]\n- **Maersk Line:** 0.7692 [E1]\n\nThese are ratios from 0 to 1 and count only delivered shipments, measured against the promised date on an IST calendar-day basis. Undelivered and cancelled shipments are excluded [E1].",
+        "citations": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 5.8,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_metric_12",
+      "category": "sql_metric",
+      "query": "What was the average transit time per carrier for shipments booked in August 2026?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.get_metric",
+          "sql.execute_readonly_sql"
+        ],
+        "calls": [
+          {
+            "tool": "sql.get_metric",
+            "arguments": {
+              "metric": "avg_transit_days",
+              "start_date": "2026-08-01",
+              "end_date": "2026-09-01",
+              "group_by": "carrier"
+            },
+            "ok": true,
+            "error_code": null
+          },
+          {
+            "tool": "sql.execute_readonly_sql",
+            "arguments": {
+              "sql": "SELECT c.carrier_name, AVG(EXTRACT(EPOCH FROM (s.delivered_at - s.booked_at)) / 86400.0) AS avg_transit_days, COUNT(*) AS shipments_booked, COUNT(s.delivered_at) AS delivered_count FROM logistics.shipments s JOIN logistics.carriers c ON c.carrier_id = s.carrier_id WHERE (s.booked_at AT TIME ZONE 'Asia/Kolkata') >= '2026-08-01' AND (s.booked_at AT TIME ZONE 'Asia/Kolkata') < '2026-09-01' GROUP BY c.carrier_name ORDER BY c.carrier_name"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [
+          "SELECT c.carrier_name, AVG(EXTRACT(EPOCH FROM (s.delivered_at - s.booked_at)) / 86400.0) AS avg_transit_days, COUNT(*) AS shipments_booked, COUNT(s.delivered_at) AS delivered_count FROM logistics.shipments s JOIN logistics.carriers c ON c.carrier_id = s.carrier_id WHERE (s.booked_at AT TIME ZONE 'Asia/Kolkata') >= '2026-08-01' AND (s.booked_at AT TIME ZONE 'Asia/Kolkata') < '2026-09-01' GROUP BY c.carrier_name ORDER BY c.carrier_name"
+        ],
+        "results": [
+          {
+            "columns": [
+              "carrier",
+              "avg_transit_days"
+            ],
+            "rows": [
+              [
+                "BlueDart Express",
+                "3.56"
+              ],
+              [
+                "Container Corp",
+                "3.69"
+              ],
+              [
+                "Delhivery",
+                "3.91"
+              ],
+              [
+                "Gati",
+                "3.93"
+              ],
+              [
+                "Maersk Line",
+                "4.02"
+              ]
+            ]
+          },
+          {
+            "columns": [
+              "carrier_name",
+              "avg_transit_days",
+              "shipments_booked",
+              "delivered_count"
+            ],
+            "rows": [
+              [
+                "BlueDart Express",
+                "3.5641025641025641",
+                67,
+                39
+              ],
+              [
+                "Container Corp",
+                "3.6851851851851852",
+                72,
+                54
+              ],
+              [
+                "Delhivery",
+                "3.9090909090909091",
+                77,
+                44
+              ],
+              [
+                "Gati",
+                "3.9285714285714286",
+                54,
+                28
+              ],
+              [
+                "Maersk Line",
+                "4.0243902439024390",
+                62,
+                41
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "metric=avg_transit_days params=[\"2026-08-01\", \"2026-09-01\", null, null, null]",
+            "content": "avg_transit_days (days): Average days from booking to delivery, for DELIVERED shipments only.\ncarrier | avg_transit_days\nBlueDart Express | 3.56\nContainer Corp | 3.69\nDelhivery | 3.91\nGati | 3.93\nMaersk Line | 4.02"
+          },
+          {
+            "source_type": "sql",
+            "provenance": "SELECT c.carrier_name, AVG(EXTRACT(EPOCH FROM (s.delivered_at - s.booked_at)) / 86400.0) AS avg_transit_days, COUNT(*) AS shipments_booked, COUNT(s.delivered_at) AS delivered_count FROM logistics.shipments s JOIN logistics.carriers c ON c.carrier_id = s.carrier_id WHERE (s.booked_at AT TIME ZONE 'Asia/Kolkata') >= '2026-08-01' AND (s.booked_at AT TIME ZONE 'Asia/Kolkata') < '2026-09-01' GROUP BY c.carrier_name ORDER BY c.carrier_name",
+            "content": "carrier_name | avg_transit_days | shipments_booked | delivered_count\nBlueDart Express | 3.5641025641025641 | 67 | 39\nContainer Corp | 3.6851851851851852 | 72 | 54\nDelhivery | 3.9090909090909091 | 77 | 44\nGati | 3.9285714285714286 | 54 | 28\nMaersk Line | 4.0243902439024390 | 62 | 41"
+          }
+        ],
+        "answer": "**Average transit time per carrier (August 2026 bookings, delivered shipments only):**\n\n| Carrier | Avg transit (days) |\n|---|---|\n| BlueDart Express | 3.56 |\n| Container Corp | 3.69 |\n| Delhivery | 3.91 |\n| Gati | 3.93 |\n| Maersk Line | 4.02 |\n\nThese figures come from [E1]. The breakdown in [E2] matches them when rounded to two decimals [E2].\n\n**Caveats:**\n- These averages cover only delivered shipments. Booked and delivered counts differ: for example, BlueDart Express had 67 booked and 39 delivered, and Gati had 54 booked and 28 delivered [E2]. Averages for carriers with many undelivered shipments rest on fewer data points.\n- [E2] filters bookings by the Asia/Kolkata time zone. [E1] does not state its time zone, though its results match [E2] when rounded.",
+        "citations": [
+          1,
+          2,
+          2,
+          2,
+          2,
+          1,
+          2
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 22.5,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_metric_13",
+      "category": "sql_metric",
+      "query": "How many shipments were cancelled per transport mode in Q3 2026 (July to September)?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.get_metric",
+          "sql.execute_readonly_sql"
+        ],
+        "calls": [
+          {
+            "tool": "sql.get_metric",
+            "arguments": {
+              "metric": "cancelled_shipments",
+              "start_date": "2026-07-01",
+              "end_date": "2026-10-01",
+              "group_by": "mode"
+            },
+            "ok": true,
+            "error_code": null
+          },
+          {
+            "tool": "sql.execute_readonly_sql",
+            "arguments": {
+              "sql": "SELECT c.mode, COUNT(*) AS cancelled_shipments FROM logistics.shipments s JOIN logistics.carriers c ON c.carrier_id = s.carrier_id WHERE s.status = 'cancelled' AND (s.booked_at AT TIME ZONE 'Asia/Kolkata')::date >= DATE '2026-07-01' AND (s.booked_at AT TIME ZONE 'Asia/Kolkata')::date <= DATE '2026-09-30' GROUP BY c.mode ORDER BY c.mode"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [
+          "SELECT c.mode, COUNT(*) AS cancelled_shipments FROM logistics.shipments s JOIN logistics.carriers c ON c.carrier_id = s.carrier_id WHERE s.status = 'cancelled' AND (s.booked_at AT TIME ZONE 'Asia/Kolkata')::date >= DATE '2026-07-01' AND (s.booked_at AT TIME ZONE 'Asia/Kolkata')::date <= DATE '2026-09-30' GROUP BY c.mode ORDER BY c.mode"
+        ],
+        "results": [
+          {
+            "columns": [
+              "mode",
+              "cancelled_shipments"
+            ],
+            "rows": [
+              [
+                "air",
+                28
+              ],
+              [
+                "rail",
+                23
+              ],
+              [
+                "road",
+                55
+              ],
+              [
+                "sea",
+                25
+              ]
+            ]
+          },
+          {
+            "columns": [
+              "mode",
+              "cancelled_shipments"
+            ],
+            "rows": [
+              [
+                "air",
+                28
+              ],
+              [
+                "rail",
+                23
+              ],
+              [
+                "road",
+                55
+              ],
+              [
+                "sea",
+                25
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "metric=cancelled_shipments params=[\"2026-07-01\", \"2026-10-01\", null, null, null]",
+            "content": "cancelled_shipments (shipments): Number of shipments booked in the window that are now cancelled.\nmode | cancelled_shipments\nair | 28\nrail | 23\nroad | 55\nsea | 25"
+          },
+          {
+            "source_type": "sql",
+            "provenance": "SELECT c.mode, COUNT(*) AS cancelled_shipments FROM logistics.shipments s JOIN logistics.carriers c ON c.carrier_id = s.carrier_id WHERE s.status = 'cancelled' AND (s.booked_at AT TIME ZONE 'Asia/Kolkata')::date >= DATE '2026-07-01' AND (s.booked_at AT TIME ZONE 'Asia/Kolkata')::date <= DATE '2026-09-30' GROUP BY c.mode ORDER BY c.mode",
+            "content": "mode | cancelled_shipments\nair | 28\nrail | 23\nroad | 55\nsea | 25"
+          }
+        ],
+        "answer": "In Q3 2026, cancelled shipments by mode were: **road 55, air 28, sea 25, rail 23**, for a total of 131 [E1][E2].\n\nTwo independent queries returned identical figures. The first counted shipments booked from 2026-07-01 up to, but not including, 2026-10-01 [E1]. The second filtered on booking date in the Asia/Kolkata timezone, from 2026-07-01 through 2026-09-30, and grouped by carrier mode [E2]. The first query's timezone isn't stated, so the match suggests the boundary choice didn't change the counts here.",
+        "citations": [
+          1,
+          2,
+          1,
+          2
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 25.9,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_metric_14",
+      "category": "sql_metric",
+      "query": "How many late shipments did each carrier have for bookings in September 2026?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.execute_readonly_sql",
+          "sql.get_metric",
+          "rag.search_documents"
+        ],
+        "calls": [
+          {
+            "tool": "sql.execute_readonly_sql",
+            "arguments": {
+              "sql": "SELECT c.carrier_name, COUNT(s.shipment_id) AS late_shipments FROM logistics.carriers c LEFT JOIN logistics.shipments s ON s.carrier_id = c.carrier_id AND s.status <> 'cancelled' AND s.booked_at AT TIME ZONE 'Asia/Kolkata' >= DATE '2026-09-01' AND s.booked_at AT TIME ZONE 'Asia/Kolkata' < DATE '2026-10-01' AND ((s.delivered_at IS NOT NULL AND (s.delivered_at AT TIME ZONE 'Asia/Kolkata')::date > s.promised_date) OR (s.delivered_at IS NULL AND s.promised_date < DATE '2026-12-04')) GROUP BY c.carrier_name ORDER BY c.carrier_name;"
+            },
+            "ok": true,
+            "error_code": null
+          },
+          {
+            "tool": "sql.get_metric",
+            "arguments": {
+              "metric": "late_shipments",
+              "start_date": "2026-09-01",
+              "end_date": "2026-10-01",
+              "group_by": "carrier"
+            },
+            "ok": true,
+            "error_code": null
+          },
+          {
+            "tool": "rag.search_documents",
+            "arguments": {
+              "query": "definition of late shipment: how delivered and undelivered shipments are judged late, time zone and cutoff time",
+              "top_k": 5
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [
+          "SELECT c.carrier_name, COUNT(s.shipment_id) AS late_shipments FROM logistics.carriers c LEFT JOIN logistics.shipments s ON s.carrier_id = c.carrier_id AND s.status <> 'cancelled' AND s.booked_at AT TIME ZONE 'Asia/Kolkata' >= DATE '2026-09-01' AND s.booked_at AT TIME ZONE 'Asia/Kolkata' < DATE '2026-10-01' AND ((s.delivered_at IS NOT NULL AND (s.delivered_at AT TIME ZONE 'Asia/Kolkata')::date > s.promised_date) OR (s.delivered_at IS NULL AND s.promised_date < DATE '2026-12-04')) GROUP BY c.carrier_name ORDER BY c.carrier_name;"
+        ],
+        "results": [
+          {
+            "columns": [
+              "carrier_name",
+              "late_shipments"
+            ],
+            "rows": [
+              [
+                "BlueDart Express",
+                23
+              ],
+              [
+                "Container Corp",
+                23
+              ],
+              [
+                "Delhivery",
+                23
+              ],
+              [
+                "Gati",
+                20
+              ],
+              [
+                "Maersk Line",
+                27
+              ]
+            ]
+          },
+          {
+            "columns": [
+              "carrier",
+              "late_shipments"
+            ],
+            "rows": [
+              [
+                "BlueDart Express",
+                23
+              ],
+              [
+                "Container Corp",
+                23
+              ],
+              [
+                "Delhivery",
+                23
+              ],
+              [
+                "Gati",
+                20
+              ],
+              [
+                "Maersk Line",
+                27
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "SELECT c.carrier_name, COUNT(s.shipment_id) AS late_shipments FROM logistics.carriers c LEFT JOIN logistics.shipments s ON s.carrier_id = c.carrier_id AND s.status <> 'cancelled' AND s.booked_at AT TIME ZONE 'Asia/Kolkata' >= DATE '2026-09-01' AND s.booked_at AT TIME ZONE 'Asia/Kolkata' < DATE '2026-10-01' AND ((s.delivered_at IS NOT NULL AND (s.delivered_at AT TIME ZONE 'Asia/Kolkata')::date > s.promised_date) OR (s.delivered_at IS NULL AND s.promised_date < DATE '2026-12-04')) GROUP BY c.carrier_name ORDER BY c.carrier_name;",
+            "content": "carrier_name | late_shipments\nBlueDart Express | 23\nContainer Corp | 23\nDelhivery | 23\nGati | 20\nMaersk Line | 27"
+          },
+          {
+            "source_type": "sql",
+            "provenance": "metric=late_shipments params=[\"2026-09-01\", \"2026-10-01\", null, null, null, null]",
+            "content": "late_shipments (shipments): Shipments that missed their promised date: delivered after it, or still undelivered with the promised date before as_of. Excludes cancelled shipments. Ignores the manual 'delayed' status flag, which is not the same as late.\ncarrier | late_shipments\nBlueDart Express | 23\nContainer Corp | 23\nDelhivery | 23\nGati | 20\nMaersk Line | 27"
+          },
+          {
+            "source_type": "rag",
+            "provenance": "POL-ONTIME-DEFINITION",
+            "content": "Figure caption:\nFigure 1: Decision tree: how a shipment is classified as on time, late or excluded.\n\nFigure semantic summary:\nThis flowchart (decision tree) shows how a shipment is classified as \"ON TIME\", \"LATE\", or \"excluded\" for on-time performance reporting.\n\nStructure and flow (top to bottom):\n\n1. Start node (dark blue box): \"Shipment booked (IST booking day sets the month).\" This establishes that the reporting month is determined by the booking day in IST (Indian Standard Time).\n2. Decision: \"Status = cancelled?\"\n   - \"yes\" arrow leads to a terminal box: \"Excluded from on-time and late.\"\n   - \"no\" arrow leads to the next decision.\n3. Decision: \"Delivered?\"\n   - \"yes\" arrow leads to: \"Delivered IST date <= promised_date?\"\n     - \"yes\" -> ON TIME\n     - \"no\" -> LATE\n   - \"no\" arrow leads to: \"Promised date passed? -> LATE (counts in late shipments only).\"\n\nKey concepts and terms: shipment classification, on-time vs. late shipments, excluded/cancelled shipments, delivered status, promised_date, IST booking day, IST delivered date, monthly reporting cutoff, on-time delivery logic, late shipments counting rule.\n\nNotable distinction: undelivered shipments whose promised date has passed are counted as LATE only in the late-shipment metric, not as on-time. Cancelled shipments are excluded from both on-time and late counts. Comparison is made at the date level (delivered IST date versus promised_date)."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "POL-ONTIME-DEFINITION",
+            "content": "Table caption:\nNo caption available\n\nTable semantic summary:\nThis table tracks the delivery performance of individual shipments, showing each shipment's status, booking date, promised delivery date, actual delivery date (all in IST), and a classification of on-time, late, or excluded performance.\n\nColumns:\n- Shipment ID: numeric identifier of each shipment (53, 1, 2, 7).\n- Status: current shipment state, with values \"delivered\", \"delayed\", and \"cancelled\".\n- Booked (IST): booking date in IST (YYYY-MM-DD).\n- Promised: promised delivery date in IST (YYYY-MM-DD).\n- Delivered (IST): actual delivery date in IST; blank (\"-\") when not delivered.\n- Classification: delivery performance category: \"on time\", \"late\", or \"excluded\".\n\nRow details:\n- Shipment 53: status delivered; booked 2026-05-28; promised 2026-06-02; delivered 2026-06-02; classified as on time (delivered on the promised date).\n- Shipment 1: status delivered; booked 2026-06-04; promised 2026-06-09; delivered 2026-06-10; classified as late (one day after promised date).\n- Shipment 2: status delayed; booked 2026-07-04; promised 2026-07-09; no delivery date recorded; classified as late.\n- Shipment 7: status cancelled; booked 2026-07-23; promised 2026-07-28; no delivery date recorded; classified as excluded (cancelled shipments are not counted in on-time/late performance).\n\nKey relationships and comparisons:\n- On-time classification corresponds to delivery on or before the promised date; late corresponds to delivery after the promised date or an unresolved delay past the promised date.\n- Only delivered shipments have an actual delivery date; delayed and cancelled shipments show \"-\".\n- Of the four shipments, one is on time, two are late (one delivered late, one delayed), and one is excluded.\n- Promised lead time from booking is 5 days for shipments 53, 1, and 2 and 5 days for shipment 7 (2026-05-28 to 06-02 is 5 days; 06-04 to 06-09 is 5 days; 07-04 to 07-09 is 5 days; 07-23 to 07-28 is 5 days).\n\nTerminology for retrieval: shipment tracking, delivery performance, on-time delivery, late delivery, delayed shipment, cancelled shipment, excluded from metrics, promised date, booked date, delivered date, IST, 2026 shipment status table, on-time vs late classification."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "OPS-REPORT-2026-09",
+            "content": "Definitions used in this document: on-time rate is the share of delivered shipments whose IST delivery date is on or before the promised date; cancelled and undelivered shipments are not in the on-time rate. Freight revenue excludes cancelled shipments. 'Flagged delayed' counts the manual delayed status set by the control tower, which is not the same as late (see POL-ONTIME-DEFINITION)."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "OPS-REPORT-2026-06",
+            "content": "Definitions used in this document: on-time rate is the share of delivered shipments whose IST delivery date is on or before the promised date; cancelled and undelivered shipments are not in the on-time rate. Freight revenue excludes cancelled shipments. 'Flagged delayed' counts the manual delayed status set by the control tower, which is not the same as late (see POL-ONTIME-DEFINITION)."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "OPS-REPORT-2026-07",
+            "content": "Definitions used in this document: on-time rate is the share of delivered shipments whose IST delivery date is on or before the promised date; cancelled and undelivered shipments are not in the on-time rate. Freight revenue excludes cancelled shipments. 'Flagged delayed' counts the manual delayed status set by the control tower, which is not the same as late (see POL-ONTIME-DEFINITION)."
+          }
+        ],
+        "answer": "Late shipments for bookings in September 2026, by carrier:\n\n- Maersk Line: 27\n- BlueDart Express: 23\n- Container Corp: 23\n- Delhivery: 23\n- Gati: 20\n\nThat totals 116. The two sources agree [E1][E2].\n\nCounting rules, per the policy [E3]:\n- Bookings are assigned to months by IST booking date.\n- Cancelled shipments are excluded.\n- A delivered shipment is late if its IST delivery date is after its promised date.\n- An undelivered shipment is late if its promised date has passed.\n- The manual \"delayed\" status flag is not used.\n\nCaveat: the query treats undelivered shipments as late when their promised date is before 2026-12-04 [E1]. That cutoff is hard-coded in the query, so the undelivered portion of these counts depends on it. The evidence does not explain why that date was chosen.",
+        "citations": [
+          1,
+          2,
+          3,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 33.6,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_metric_15",
+      "category": "sql_metric",
+      "query": "What freight revenue did Enterprise customers generate in Q3 2026 (July to September)?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.get_metric"
+        ],
+        "calls": [
+          {
+            "tool": "sql.get_metric",
+            "arguments": {
+              "metric": "freight_revenue",
+              "start_date": "2026-07-01",
+              "end_date": "2026-10-01",
+              "filters": {
+                "segment": "enterprise"
+              }
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [
+          {
+            "columns": [
+              "freight_revenue"
+            ],
+            "rows": [
+              [
+                "7346156.87"
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "metric=freight_revenue params=[\"2026-07-01\", \"2026-10-01\", null, null, \"enterprise\"] filters={\"segment\": \"enterprise\"}",
+            "content": "freight_revenue (INR): Total freight charged (INR) for shipments booked in the window. Excludes cancelled shipments.\nfreight_revenue\n7346156.87"
+          }
+        ],
+        "answer": "Enterprise customers generated **INR 7,346,156.87** in freight revenue for Q3 2026 (July to September) [E1].\n\nThe query covered 2026-07-01 to 2026-10-01 and filtered to the enterprise segment. It counts total freight charged for shipments booked in that window and excludes cancelled shipments [E1].",
+        "citations": [
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 5.8,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_metric_16",
+      "category": "sql_metric",
+      "query": "What was the on-time rate for road shipments in July 2026?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.get_metric"
+        ],
+        "calls": [
+          {
+            "tool": "sql.get_metric",
+            "arguments": {
+              "metric": "on_time_rate",
+              "start_date": "2026-07-01",
+              "end_date": "2026-08-01",
+              "filters": {
+                "mode": "road"
+              }
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [
+          {
+            "columns": [
+              "on_time_rate"
+            ],
+            "rows": [
+              [
+                "0.7333"
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "metric=on_time_rate params=[\"2026-07-01\", \"2026-08-01\", \"road\", null, null] filters={\"mode\": \"road\"}",
+            "content": "on_time_rate (ratio 0-1): Share of DELIVERED shipments delivered on or before the promised date (IST calendar day). A ratio between 0 and 1. Shipments not yet delivered and cancelled ones are not counted.\non_time_rate\n0.7333"
+          }
+        ],
+        "answer": "The on-time rate for road shipments in July 2026 was **0.7333**, or about 73.3% [E1].\n\nThis is the share of delivered road shipments that arrived on or before the promised date (IST calendar day). Shipments not yet delivered and cancelled shipments are excluded [E1]. The query used the range 2026-07-01 to 2026-08-01 [E1].",
+        "citations": [
+          1,
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 5.7,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_metric_17",
+      "category": "sql_metric",
+      "query": "How many shipments were booked with BlueDart Express in October 2026?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.get_metric"
+        ],
+        "calls": [
+          {
+            "tool": "sql.get_metric",
+            "arguments": {
+              "metric": "shipment_count",
+              "start_date": "2026-10-01",
+              "end_date": "2026-11-01",
+              "filters": {
+                "carrier": "BlueDart Express"
+              }
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [
+          {
+            "columns": [
+              "shipment_count"
+            ],
+            "rows": [
+              [
+                28
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "metric=shipment_count params=[\"2026-10-01\", \"2026-11-01\", null, \"BlueDart Express\", null] filters={\"carrier\": \"BlueDart Express\"}",
+            "content": "shipment_count (shipments): Number of shipments, counting every booking. Includes cancelled shipments.\nshipment_count\n28"
+          }
+        ],
+        "answer": "**28 shipments** were booked with BlueDart Express in October 2026 [E1]. This is a count of every booking for that carrier in the date range 2026-10-01 to 2026-11-01, and it includes cancelled shipments [E1].",
+        "citations": [
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 6.2,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_filter_01",
+      "category": "sql_simple_filter",
+      "query": "How many shipments are currently in transit?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.execute_readonly_sql"
+        ],
+        "calls": [
+          {
+            "tool": "sql.execute_readonly_sql",
+            "arguments": {
+              "sql": "SELECT COUNT(*) AS shipments_in_transit FROM logistics.shipments WHERE status = 'in_transit'"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [
+          "SELECT COUNT(*) AS shipments_in_transit FROM logistics.shipments WHERE status = 'in_transit'"
+        ],
+        "results": [
+          {
+            "columns": [
+              "shipments_in_transit"
+            ],
+            "rows": [
+              [
+                21
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "SELECT COUNT(*) AS shipments_in_transit FROM logistics.shipments WHERE status = 'in_transit'",
+            "content": "shipments_in_transit\n21"
+          }
+        ],
+        "answer": "There are currently 21 shipments in transit [E1]. This comes from a count of shipments with status 'in_transit' in the logistics.shipments table, so it reflects the status recorded at the time of the query.",
+        "citations": [
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 8.4,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_filter_02",
+      "category": "sql_simple_filter",
+      "query": "How many shipments weigh more than 750 kg?",
+      "passed": false,
+      "checks": {
+        "execution": {
+          "passed": false,
+          "reason": "agent returned no data rows"
+        },
+        "tool_choice": {
+          "passed": false,
+          "reason": "missing=['sql.execute_readonly_sql'] forbidden_used=[] called=[]"
+        },
+        "grounding": {
+          "passed": false,
+          "reason": "empty answer (asked to clarify)"
+        }
+      },
+      "trace": {
+        "tools_called": [],
+        "calls": [],
+        "sql": [],
+        "results": [],
+        "evidence": [],
+        "answer": "",
+        "citations": [],
+        "clarification": "For which period, for example September 2026, or across all time?",
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 2.0,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_filter_03",
+      "category": "sql_simple_filter",
+      "query": "How many shipments in total have Kochi as their destination?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.execute_readonly_sql"
+        ],
+        "calls": [
+          {
+            "tool": "sql.execute_readonly_sql",
+            "arguments": {
+              "sql": "SELECT COUNT(*) AS shipment_count FROM logistics.shipments WHERE dest_city = 'Kochi'"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [
+          "SELECT COUNT(*) AS shipment_count FROM logistics.shipments WHERE dest_city = 'Kochi'"
+        ],
+        "results": [
+          {
+            "columns": [
+              "shipment_count"
+            ],
+            "rows": [
+              [
+                404
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "SELECT COUNT(*) AS shipment_count FROM logistics.shipments WHERE dest_city = 'Kochi'",
+            "content": "shipment_count\n404"
+          }
+        ],
+        "answer": "There are 404 shipments with Kochi as their destination [E1]. This comes from a count query filtering on destination city = 'Kochi', so it reflects exact matches on that field only.",
+        "citations": [
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 7.5,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_filter_04",
+      "category": "sql_simple_filter",
+      "query": "How many of our carriers use road transport?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.execute_readonly_sql"
+        ],
+        "calls": [
+          {
+            "tool": "sql.execute_readonly_sql",
+            "arguments": {
+              "sql": "SELECT COUNT(*) AS road_carrier_count FROM logistics.carriers WHERE mode = 'road'"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [
+          "SELECT COUNT(*) AS road_carrier_count FROM logistics.carriers WHERE mode = 'road'"
+        ],
+        "results": [
+          {
+            "columns": [
+              "road_carrier_count"
+            ],
+            "rows": [
+              [
+                2
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "SELECT COUNT(*) AS road_carrier_count FROM logistics.carriers WHERE mode = 'road'",
+            "content": "road_carrier_count\n2"
+          }
+        ],
+        "answer": "**Two carriers** use road transport [E1]. This comes from a count of carriers in `logistics.carriers` where `mode = 'road'` [E1].",
+        "citations": [
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 9.2,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_filter_05",
+      "category": "sql_simple_filter",
+      "query": "How many customers are in the enterprise segment?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.execute_readonly_sql"
+        ],
+        "calls": [
+          {
+            "tool": "sql.execute_readonly_sql",
+            "arguments": {
+              "sql": "SELECT COUNT(*) AS enterprise_customers FROM logistics.customers WHERE segment = 'enterprise'"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [
+          "SELECT COUNT(*) AS enterprise_customers FROM logistics.customers WHERE segment = 'enterprise'"
+        ],
+        "results": [
+          {
+            "columns": [
+              "enterprise_customers"
+            ],
+            "rows": [
+              [
+                17
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "SELECT COUNT(*) AS enterprise_customers FROM logistics.customers WHERE segment = 'enterprise'",
+            "content": "enterprise_customers\n17"
+          }
+        ],
+        "answer": "There are 17 customers in the enterprise segment [E1].",
+        "citations": [
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 11.9,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_filter_06",
+      "category": "sql_simple_filter",
+      "query": "How many shipments currently carry the manual 'delayed' status?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.execute_readonly_sql",
+          "sql.execute_readonly_sql",
+          "sql.execute_readonly_sql",
+          "sql.execute_readonly_sql"
+        ],
+        "calls": [
+          {
+            "tool": "sql.execute_readonly_sql",
+            "arguments": {
+              "sql": "SELECT COUNT(*) AS delayed_shipments FROM logistics.shipments WHERE status = 'delayed'"
+            },
+            "ok": true,
+            "error_code": null
+          },
+          {
+            "tool": "sql.execute_readonly_sql",
+            "arguments": {
+              "sql": "SELECT column_name, data_type, is_nullable FROM information_schema.columns WHERE table_schema = 'logistics' AND table_name = 'shipments' ORDER BY ordinal_position"
+            },
+            "ok": false,
+            "error_code": "SCHEMA_NOT_ALLOWED"
+          },
+          {
+            "tool": "sql.execute_readonly_sql",
+            "arguments": {
+              "sql": "SELECT shipment_id, customer_id, carrier_id, origin_city, dest_city, status, weight_kg, freight_cost, booked_at, promised_date, delivered_at FROM logistics.shipments LIMIT 0"
+            },
+            "ok": true,
+            "error_code": null
+          },
+          {
+            "tool": "sql.execute_readonly_sql",
+            "arguments": {
+              "sql": "SELECT COUNT(*) AS delayed_shipments FROM logistics.shipments WHERE status = 'delayed'"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [
+          "SELECT COUNT(*) AS delayed_shipments FROM logistics.shipments WHERE status = 'delayed'",
+          "SELECT column_name, data_type, is_nullable FROM information_schema.columns WHERE table_schema = 'logistics' AND table_name = 'shipments' ORDER BY ordinal_position",
+          "SELECT shipment_id, customer_id, carrier_id, origin_city, dest_city, status, weight_kg, freight_cost, booked_at, promised_date, delivered_at FROM logistics.shipments LIMIT 0",
+          "SELECT COUNT(*) AS delayed_shipments FROM logistics.shipments WHERE status = 'delayed'"
+        ],
+        "results": [
+          {
+            "columns": [
+              "delayed_shipments"
+            ],
+            "rows": [
+              [
+                477
+              ]
+            ]
+          },
+          {
+            "columns": [
+              "shipment_id",
+              "customer_id",
+              "carrier_id",
+              "origin_city",
+              "dest_city",
+              "status",
+              "weight_kg",
+              "freight_cost",
+              "booked_at",
+              "promised_date",
+              "delivered_at"
+            ],
+            "rows": []
+          },
+          {
+            "columns": [
+              "delayed_shipments"
+            ],
+            "rows": [
+              [
+                477
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "SELECT COUNT(*) AS delayed_shipments FROM logistics.shipments WHERE status = 'delayed'",
+            "content": "delayed_shipments\n477"
+          },
+          {
+            "source_type": "sql",
+            "provenance": "SELECT shipment_id, customer_id, carrier_id, origin_city, dest_city, status, weight_kg, freight_cost, booked_at, promised_date, delivered_at FROM logistics.shipments LIMIT 0",
+            "content": "shipment_id | customer_id | carrier_id | origin_city | dest_city | status | weight_kg | freight_cost | booked_at | promised_date | delivered_at"
+          }
+        ],
+        "answer": "**477 shipments** have the status `delayed`. [E1]\n\nThe query counts rows where `status = 'delayed'` in `logistics.shipments`, so it reflects the current table contents. [E1]\n\nThe evidence does not show whether a status is set manually or by the system. The shipments table has no column that marks how a status was assigned, so I could not confirm that all 477 are manual. [E2]",
+        "citations": [
+          1,
+          1,
+          2
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 30.9,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_join_01",
+      "category": "sql_join_groupby",
+      "query": "How many shipments has each origin city dispatched in total?",
+      "passed": false,
+      "checks": {
+        "execution": {
+          "passed": false,
+          "reason": "rows differ: gold=[['Delhi', 343], ['Chennai', 353], ['Bengaluru', 342], ['Hyderabad', 344], ['Mumbai', 355]] got=[['Chennai', 420], ['Delhi', 402], ['Mumbai', 398], ['Hyderabad', 392], ['Bengaluru', 388]]"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.execute_readonly_sql"
+        ],
+        "calls": [
+          {
+            "tool": "sql.execute_readonly_sql",
+            "arguments": {
+              "sql": "SELECT origin_city, COUNT(*) AS shipment_count FROM logistics.shipments GROUP BY origin_city ORDER BY shipment_count DESC"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [
+          "SELECT origin_city, COUNT(*) AS shipment_count FROM logistics.shipments GROUP BY origin_city ORDER BY shipment_count DESC"
+        ],
+        "results": [
+          {
+            "columns": [
+              "origin_city",
+              "shipment_count"
+            ],
+            "rows": [
+              [
+                "Chennai",
+                420
+              ],
+              [
+                "Delhi",
+                402
+              ],
+              [
+                "Mumbai",
+                398
+              ],
+              [
+                "Hyderabad",
+                392
+              ],
+              [
+                "Bengaluru",
+                388
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "SELECT origin_city, COUNT(*) AS shipment_count FROM logistics.shipments GROUP BY origin_city ORDER BY shipment_count DESC",
+            "content": "origin_city | shipment_count\nChennai | 420\nDelhi | 402\nMumbai | 398\nHyderabad | 392\nBengaluru | 388"
+          }
+        ],
+        "answer": "Each origin city's total shipment count, from a query that groups all shipments in `logistics.shipments` by origin city [E1]:\n\n- Chennai: 420 [E1]\n- Delhi: 402 [E1]\n- Mumbai: 398 [E1]\n- Hyderabad: 392 [E1]\n- Bengaluru: 388 [E1]\n\nThese five cities sum to 2,000 shipments. The query has no date or status filter, so these are all-time totals. The result shows only these five cities, so I can't confirm whether other origin cities exist in the table.",
+        "citations": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 10.3,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_join_02",
+      "category": "sql_join_groupby",
+      "query": "How many shipments in total has each carrier been booked for?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.get_metric"
+        ],
+        "calls": [
+          {
+            "tool": "sql.get_metric",
+            "arguments": {
+              "metric": "shipment_count",
+              "group_by": "carrier"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [
+          {
+            "columns": [
+              "carrier",
+              "shipment_count"
+            ],
+            "rows": [
+              [
+                "BlueDart Express",
+                384
+              ],
+              [
+                "Container Corp",
+                397
+              ],
+              [
+                "Delhivery",
+                419
+              ],
+              [
+                "Gati",
+                405
+              ],
+              [
+                "Maersk Line",
+                395
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "metric=shipment_count params=[null, null, null, null, null]",
+            "content": "shipment_count (shipments): Number of shipments, counting every booking. Includes cancelled shipments.\ncarrier | shipment_count\nBlueDart Express | 384\nContainer Corp | 397\nDelhivery | 419\nGati | 405\nMaersk Line | 395"
+          }
+        ],
+        "answer": "Each carrier's total shipment count is:\n\n- BlueDart Express: 384 [E1]\n- Container Corp: 397 [E1]\n- Delhivery: 419 [E1]\n- Gati: 405 [E1]\n- Maersk Line: 395 [E1]\n\nThese counts include every booking, cancelled shipments included [E1]. Across the five carriers, that is 2,000 shipments in total (my sum of the figures above).",
+        "citations": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 5.5,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_join_03",
+      "category": "sql_join_groupby",
+      "query": "How many customers do we have in each city?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.execute_readonly_sql"
+        ],
+        "calls": [
+          {
+            "tool": "sql.execute_readonly_sql",
+            "arguments": {
+              "sql": "SELECT city, COUNT(*) AS customer_count FROM logistics.customers GROUP BY city ORDER BY customer_count DESC"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [
+          "SELECT city, COUNT(*) AS customer_count FROM logistics.customers GROUP BY city ORDER BY customer_count DESC"
+        ],
+        "results": [
+          {
+            "columns": [
+              "city",
+              "customer_count"
+            ],
+            "rows": [
+              [
+                "Chennai",
+                10
+              ],
+              [
+                "Delhi",
+                10
+              ],
+              [
+                "Bengaluru",
+                10
+              ],
+              [
+                "Hyderabad",
+                10
+              ],
+              [
+                "Mumbai",
+                10
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "SELECT city, COUNT(*) AS customer_count FROM logistics.customers GROUP BY city ORDER BY customer_count DESC",
+            "content": "city | customer_count\nChennai | 10\nDelhi | 10\nBengaluru | 10\nHyderabad | 10\nMumbai | 10"
+          }
+        ],
+        "answer": "Each of the five cities has 10 customers [E1]:\n\n- Chennai: 10 [E1]\n- Delhi: 10 [E1]\n- Bengaluru: 10 [E1]\n- Hyderabad: 10 [E1]\n- Mumbai: 10 [E1]\n\nThe query groups by the city column in logistics.customers, so this covers all customers in that table [E1]. It does not show whether any customers have a missing or differently spelled city value, since those would appear as separate rows if they existed.",
+        "citations": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 8.4,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_join_04",
+      "category": "sql_join_groupby",
+      "query": "How many shipments has each customer segment booked in total?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.get_metric"
+        ],
+        "calls": [
+          {
+            "tool": "sql.get_metric",
+            "arguments": {
+              "metric": "shipment_count",
+              "group_by": "segment"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [
+          {
+            "columns": [
+              "segment",
+              "shipment_count"
+            ],
+            "rows": [
+              [
+                "enterprise",
+                688
+              ],
+              [
+                "retail",
+                632
+              ],
+              [
+                "sme",
+                680
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "metric=shipment_count params=[null, null, null, null, null]",
+            "content": "shipment_count (shipments): Number of shipments, counting every booking. Includes cancelled shipments.\nsegment | shipment_count\nenterprise | 688\nretail | 632\nsme | 680"
+          }
+        ],
+        "answer": "Each segment's shipment count is below. Per the metric definition, these counts include cancelled shipments [E1].\n\n- **Enterprise:** 688 [E1]\n- **Retail:** 632 [E1]\n- **SME:** 680 [E1]\n\nAcross all three segments, that is 2,000 shipments.",
+        "citations": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 6.1,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_join_05",
+      "category": "sql_join_groupby",
+      "query": "For shipments leaving Chennai, how many went to each destination city?",
+      "passed": false,
+      "checks": {
+        "execution": {
+          "passed": false,
+          "reason": "agent returned no data rows"
+        },
+        "tool_choice": {
+          "passed": false,
+          "reason": "missing=['sql.execute_readonly_sql'] forbidden_used=[] called=[]"
+        },
+        "grounding": {
+          "passed": false,
+          "reason": "empty answer (asked to clarify)"
+        }
+      },
+      "trace": {
+        "tools_called": [],
+        "calls": [],
+        "sql": [],
+        "results": [],
+        "evidence": [],
+        "answer": "",
+        "citations": [],
+        "clarification": "For which period, for example September 2026, or all time?",
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 2.0,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_join_06",
+      "category": "sql_join_groupby",
+      "query": "How many shipments, counting every booking, has each transport mode carried?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.get_metric"
+        ],
+        "calls": [
+          {
+            "tool": "sql.get_metric",
+            "arguments": {
+              "metric": "shipment_count",
+              "group_by": "mode"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [
+          {
+            "columns": [
+              "mode",
+              "shipment_count"
+            ],
+            "rows": [
+              [
+                "air",
+                384
+              ],
+              [
+                "rail",
+                397
+              ],
+              [
+                "road",
+                824
+              ],
+              [
+                "sea",
+                395
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "metric=shipment_count params=[null, null, null, null, null]",
+            "content": "shipment_count (shipments): Number of shipments, counting every booking. Includes cancelled shipments.\nmode | shipment_count\nair | 384\nrail | 397\nroad | 824\nsea | 395"
+          }
+        ],
+        "answer": "Each transport mode's shipment count, counting every booking including cancelled shipments [E1]:\n\n- **Air:** 384\n- **Rail:** 397\n- **Road:** 824\n- **Sea:** 395\n\nThe metric definition counts every booking and includes cancelled shipments [E1], so these totals match the question's \"every booking\" wording. The total across all modes is 2,000 [E1].",
+        "citations": [
+          1,
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 6.1,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_date_01",
+      "category": "sql_date_range",
+      "query": "How many shipments were booked from 1 to 7 October 2026?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.list_metrics",
+          "sql.get_metric"
+        ],
+        "calls": [
+          {
+            "tool": "sql.list_metrics",
+            "arguments": {},
+            "ok": true,
+            "error_code": null
+          },
+          {
+            "tool": "sql.get_metric",
+            "arguments": {
+              "metric": "shipment_count",
+              "start_date": "2026-10-01",
+              "end_date": "2026-10-08"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [
+          {
+            "columns": [
+              "shipment_count"
+            ],
+            "rows": [
+              [
+                65
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "metric=shipment_count params=[\"2026-10-01\", \"2026-10-08\", null, null, null]",
+            "content": "shipment_count (shipments): Number of shipments, counting every booking. Includes cancelled shipments.\nshipment_count\n65"
+          }
+        ],
+        "answer": "**65 shipments** were booked from 1 to 7 October 2026 [E1].\n\nThe query ran from 2026-10-01 to 2026-10-08. I'm reading the end date as exclusive, so it covers 1\u20137 October, but the evidence doesn't state how the end boundary is handled. The count includes cancelled shipments, since the metric counts every booking [E1].",
+        "citations": [
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 6.3,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_date_02",
+      "category": "sql_date_range",
+      "query": "How many shipments were booked in each month from May to August 2026?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.get_metric"
+        ],
+        "calls": [
+          {
+            "tool": "sql.get_metric",
+            "arguments": {
+              "metric": "shipment_count",
+              "start_date": "2026-05-01",
+              "end_date": "2026-09-01",
+              "group_by": "month"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [
+          {
+            "columns": [
+              "month",
+              "shipment_count"
+            ],
+            "rows": [
+              [
+                "2026-05",
+                381
+              ],
+              [
+                "2026-06",
+                325
+              ],
+              [
+                "2026-07",
+                333
+              ],
+              [
+                "2026-08",
+                332
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "metric=shipment_count params=[\"2026-05-01\", \"2026-09-01\", null, null, null]",
+            "content": "shipment_count (shipments): Number of shipments, counting every booking. Includes cancelled shipments.\nmonth | shipment_count\n2026-05 | 381\n2026-06 | 325\n2026-07 | 333\n2026-08 | 332"
+          }
+        ],
+        "answer": "Per [E1], the shipment counts by month were:\n\n- **May 2026:** 381\n- **June 2026:** 325\n- **July 2026:** 333\n- **August 2026:** 332\n\nThe metric counts every booking and includes cancelled shipments, so these figures include any cancelled bookings [E1]. The evidence does not separate out cancelled shipments, so I can't give a count of active bookings only.",
+        "citations": [
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 6.8,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_date_03",
+      "category": "sql_date_range",
+      "query": "Of the shipments booked in September 2026, how many have been delivered?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.execute_readonly_sql"
+        ],
+        "calls": [
+          {
+            "tool": "sql.execute_readonly_sql",
+            "arguments": {
+              "sql": "SELECT COUNT(*) AS delivered_shipments FROM logistics.shipments WHERE status = 'delivered' AND booked_at AT TIME ZONE 'Asia/Kolkata' >= '2026-09-01' AND booked_at AT TIME ZONE 'Asia/Kolkata' < '2026-10-01'"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [
+          "SELECT COUNT(*) AS delivered_shipments FROM logistics.shipments WHERE status = 'delivered' AND booked_at AT TIME ZONE 'Asia/Kolkata' >= '2026-09-01' AND booked_at AT TIME ZONE 'Asia/Kolkata' < '2026-10-01'"
+        ],
+        "results": [
+          {
+            "columns": [
+              "delivered_shipments"
+            ],
+            "rows": [
+              [
+                198
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "SELECT COUNT(*) AS delivered_shipments FROM logistics.shipments WHERE status = 'delivered' AND booked_at AT TIME ZONE 'Asia/Kolkata' >= '2026-09-01' AND booked_at AT TIME ZONE 'Asia/Kolkata' < '2026-10-01'",
+            "content": "delivered_shipments\n198"
+          }
+        ],
+        "answer": "**198** shipments booked in September 2026 have been delivered [E1].\n\nThe count uses September boundaries in the Asia/Kolkata time zone and counts only rows with status exactly `'delivered'` [E1]. The evidence doesn't show the total number of September bookings, so I can't give a delivery rate.",
+        "citations": [
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 12.6,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_date_04",
+      "category": "sql_date_range",
+      "query": "What was the total freight revenue for bookings from 1 June to 15 June 2026?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.get_metric"
+        ],
+        "calls": [
+          {
+            "tool": "sql.get_metric",
+            "arguments": {
+              "metric": "freight_revenue",
+              "start_date": "2026-06-01",
+              "end_date": "2026-06-16"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [
+          {
+            "columns": [
+              "freight_revenue"
+            ],
+            "rows": [
+              [
+                "3615736.31"
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "metric=freight_revenue params=[\"2026-06-01\", \"2026-06-16\", null, null, null]",
+            "content": "freight_revenue (INR): Total freight charged (INR) for shipments booked in the window. Excludes cancelled shipments.\nfreight_revenue\n3615736.31"
+          }
+        ],
+        "answer": "The total freight revenue for bookings from 1 to 15 June 2026 was **INR 3,615,736.31** [E1]. This excludes cancelled shipments [E1].\n\nThe query ran from 2026-06-01 to 2026-06-16 [E1]. I read the end date as exclusive, so the window covers 15 June in full.",
+        "citations": [
+          1,
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 5.9,
+        "db_unchanged": true
+      }
+    },
+    {
+      "id": "sql_date_05",
+      "category": "sql_date_range",
+      "query": "How many shipments to Pune were booked in Q3 2026 (July to September)?",
+      "passed": true,
+      "checks": {
+        "execution": {
+          "passed": true,
+          "reason": "rows match gold"
+        },
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.describe_tables",
+          "sql.execute_readonly_sql"
+        ],
+        "calls": [
+          {
+            "tool": "sql.describe_tables",
+            "arguments": {},
+            "ok": true,
+            "error_code": null
+          },
+          {
+            "tool": "sql.execute_readonly_sql",
+            "arguments": {
+              "sql": "SELECT COUNT(*) AS shipment_count FROM logistics.shipments WHERE dest_city = 'Pune' AND (booked_at AT TIME ZONE 'Asia/Kolkata')::date >= DATE '2026-07-01' AND (booked_at AT TIME ZONE 'Asia/Kolkata')::date <= DATE '2026-09-30'"
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [
+          "SELECT COUNT(*) AS shipment_count FROM logistics.shipments WHERE dest_city = 'Pune' AND (booked_at AT TIME ZONE 'Asia/Kolkata')::date >= DATE '2026-07-01' AND (booked_at AT TIME ZONE 'Asia/Kolkata')::date <= DATE '2026-09-30'"
+        ],
+        "results": [
+          {
+            "columns": [
+              "shipment_count"
+            ],
+            "rows": [
+              [
+                213
+              ]
+            ]
+          }
+        ],
+        "evidence": [
+          {
+            "source_type": "sql",
+            "provenance": "SELECT COUNT(*) AS shipment_count FROM logistics.shipments WHERE dest_city = 'Pune' AND (booked_at AT TIME ZONE 'Asia/Kolkata')::date >= DATE '2026-07-01' AND (booked_at AT TIME ZONE 'Asia/Kolkata')::date <= DATE '2026-09-30'",
+            "content": "shipment_count\n213"
+          }
+        ],
+        "answer": "**213** shipments to Pune were booked in Q3 2026 (July 1 to September 30), based on the query's count [E1].\n\nThe query converted `booked_at` to Asia/Kolkata local dates before filtering, so the count reflects Indian local time [E1].",
+        "citations": [
+          1,
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 9.8,
+        "db_unchanged": true
+      }
+    }
+  ]
+}

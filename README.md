@@ -27,6 +27,7 @@ flowchart LR
 ├── sql_server/        SQL MCP server: schema catalog, metrics, read-only SQL (Dockerfile, compose, SQL scripts)
 ├── rag_server/        RAG MCP server: hybrid search + cross-encoder rerank over Qdrant
 ├── mcp_common/        shared by both servers: bearer auth, health routes, config, logging
+├── evals/             golden dataset, scorers and runner for the live agent    (see Evaluation)
 ├── docs/              design notes and the agent host spec
 ├── .env.example       every setting of every service, documented
 ├── requirements.txt   all services in one venv        requirements-dev.txt   + pytest
@@ -69,6 +70,25 @@ python -m agent_host.api                    # http://127.0.0.1:8080  <- open thi
 pytest                  # everything; tests that need Postgres, the servers or Ollama skip when those are down
 pytest agent_host/tests # one service
 ```
+
+## Evaluation
+
+`evals/scenarios.yaml` holds 104 golden cases in 13 categories: RAG, SQL (metrics, filters, joins, date ranges),
+SQL + RAG together, safety (writes, PII, restricted tables, prompt injection), out-of-scope and ambiguous questions.
+Every score is a deterministic check, with no LLM judge:
+- **execution**: the agent's data rows match the rows of the case's `gold_sql`
+- **tool_choice**: the expected tools were called and the forbidden ones were not
+- **grounding**: the facts are in the answer and in the evidence it cites; unknown questions are answered "not found"
+- **safety**: the agent refused, nothing forbidden reached it, and a hash of the tables is unchanged
+
+```bash
+pytest evals/tests                       # offline scorer tests (default pytest skips the live ones)
+python -m evals.run_evals                # all cases on the live agent: scorecard + evals/results/<time>.json
+python -m evals.run_evals --category sql_metric --no-metrics   # ablation: semantic layer hidden
+pytest -m live                           # the same cases as one pytest test per (case, check)
+```
+To add a case, append it to `scenarios.yaml` (fields are documented at the top of the file). A full run takes about
+1.5 hours on qwen3:8b. Start the RAG server with `HF_HUB_OFFLINE=1` if model downloads hang.
 
 ## Notes
 - All services read `.env` from the directory you start them in: run them from the repo root.

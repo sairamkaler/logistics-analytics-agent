@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Literal
 
+from pydantic import AliasChoices, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PACKAGE_DIR = Path(__file__).resolve().parent
@@ -16,6 +18,7 @@ class HostSettings(BaseSettings):
         log_level: Root log level name passed to logging setup.
         retry_backoff_seconds: Base delay between connection retries.
         max_message_chars: Longest user message the API accepts.
+        llm_provider: Which LLM to call: "local" (OpenAI-compatible endpoint) or "anthropic" (Claude).
         llm_base_url: OpenAI-compatible endpoint of the local LLM.
     """
 
@@ -41,6 +44,8 @@ class HostSettings(BaseSettings):
     api_port: int = 8080
     max_message_chars: int = 4000
 
+    llm_provider: Literal["local", "anthropic"] = "local"
+
     # Local LLM behind an OpenAI-compatible endpoint (Ollama by default; vLLM etc. via config).
     llm_base_url: str = "http://127.0.0.1:11434/v1"
     llm_model: str = "qwen3:8b"
@@ -49,3 +54,10 @@ class HostSettings(BaseSettings):
     llm_temperature: float = 0.0
     llm_max_tokens: int = 800             # caps runaway generations
     llm_reasoning_effort: str = "none"    # Qwen3 thinking off; set empty to omit (non-Ollama endpoints)
+
+    # Claude through the Anthropic API (HOST_LLM_PROVIDER=anthropic). llm_timeout_seconds applies too.
+    anthropic_api_key: SecretStr | None = Field(
+        default=None, validation_alias=AliasChoices("HOST_ANTHROPIC_API_KEY", "ANTHROPIC_API_KEY"))
+    anthropic_model: str = "claude-haiku-5-5"
+    anthropic_max_tokens: int = 16000     # thinking counts toward it, so far above llm_max_tokens
+    anthropic_effort: Literal["low", "medium", "high", "xhigh", "max"] = "medium"   # Haiku 5.5's default

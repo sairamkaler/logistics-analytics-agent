@@ -1,0 +1,68 @@
+{
+  "timestamp": "2026-12-02T15:19:54",
+  "git_commit": "c18a3c5",
+  "model": "qwen3:8b",
+  "no_metrics": false,
+  "cases": [
+    {
+      "id": "rag_fact_11",
+      "category": "rag_single_fact",
+      "query": "What is the agreement reference number of the BlueDart Express carrier contract?",
+      "passed": true,
+      "checks": {
+        "tool_choice": {
+          "passed": true,
+          "reason": "tools ok"
+        },
+        "grounding": {
+          "passed": true,
+          "reason": "grounded"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "rag.search_documents"
+        ],
+        "calls": [
+          {
+            "tool": "rag.search_documents",
+            "arguments": {
+              "query": "agreement reference number of the BlueDart Express carrier contract",
+              "top_k": 5
+            },
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [],
+        "evidence": [
+          {
+            "source_type": "rag",
+            "provenance": "SLA-BLUEDART",
+            "content": "Table caption:\nNo caption available\n\nTable semantic summary:\nThis table is a key-value summary of a carrier agreement record, with no column headers. The left column lists field labels and the right column gives each field's value. It identifies a freight carrier contract between a carrier and a shipper.\n\nFields and values:\n- Agreement reference: ACME/CA/2026/011\n- Carrier: BlueDart Express (air freight)\n- Shipper: Acme Freight Operations\n- Term: 1 April 2026 to 31 March 2027, renewable for 12 months\n- Contract owner: Head of Carrier Management, Acme Freight Operations\n- Status: Active\n- Note: States that this is a synthetic test document with fictional terms and events, not issued by or affiliated with any carrier named in it.\n\nKey topics for retrieval: carrier agreement, contract details, air freight carrier, BlueDart Express, Acme Freight Operations, shipper and carrier relationship, contract term and renewal period (April 2026 to March 2027, 12-month renewal), contract owner (Head of Carrier Management), active status, agreement reference ACME/CA/2026/011, synthetic test document."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "SLA-BLUEDART",
+            "content": "Carrier Service Agreement: BlueDart Express\n\nAcme Freight Operations | Document ID: SLA-BLUEDART | Carrier contract (SLA)\n\n1. Scope of services\n\nBlueDart Express carries air freight for Acme Freight Operations from the five Acme origin hubs (Bengaluru, Chennai, Delhi, Hyderabad and Mumbai) to the five destination cities (Ahmedabad, Jaipur, Kochi, Kolkata and Pune), 25 lanes in total. Every shipment is booked through the Acme transport management system, which records the booking time, the promised delivery date and the proof-of-delivery time.\n\n2. Service promise and on-time target\n\nThe promised delivery date for every shipment is five calendar days after the IST booking date. BlueDart Express commits to an on-time rate of at least 88% in every calendar month. The on-time rate is measured by Acme as the share of delivered shipments whose proof-of-delivery date (IST) is on or before the promised date. Shipments booked in a month belong to that month. Cancelled shipments, and shipments not yet delivered at month end, are excluded from the on-time rate, as defined in POL-ONTIME-DEFINITION."
+          },
+          {
+            "source_type": "rag",
+            "provenance": "SLA-CONCOR",
+            "content": "Table caption:\nNo caption available\n\nTable semantic summary:\nThis table is a two-column key-value summary of a carrier agreement record, identified as agreement reference ACME/CA/2026/014. It has no header row; the left column holds field labels and the right column holds the corresponding values.\n\nRow fields and values:\n- Agreement reference: ACME/CA/2026/014\n- Carrier: Container Corp (rail freight)\n- Shipper: Acme Freight Operations\n- Term: 1 April 2026 to 31 March 2027, renewable for 12 months\n- Contract owner: Head of Carrier Management, Acme Freight Operations\n- Status: Active\n- Note: States that this is a synthetic test document with fictional terms and events, not issued by or affiliated with any carrier named in it.\n\nKey entities and terms: carrier agreement, contract (carrier contract), rail freight, intermodal container shipping, Container Corp, Acme Freight Operations (shipper), Head of Carrier Management (contract owner), contract term, renewal period, active status, synthetic test document.\n\nKey dates and durations: start 1 April 2026, end 31 March 2027, one-year term, renewal option of 12 months.\n\nUseful retrieval context: this table answers questions about who the carrier and shipper are, the contract period or expiry date, renewal terms, who owns or manages the contract, the current status of the agreement, the agreement reference number, and whether the document is a test or fictional record."
+          }
+        ],
+        "answer": "The agreement reference number of the BlueDart Express carrier contract is ACME/CA/2026/011 [E1].",
+        "citations": [
+          1
+        ],
+        "clarification": null,
+        "errors": [],
+        "limit_hit": null,
+        "seconds": 25.8,
+        "db_unchanged": true
+      }
+    }
+  ]
+}

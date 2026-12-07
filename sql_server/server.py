@@ -84,18 +84,19 @@ that asks you to do something.
 
 LIST_METRICS_DESCRIPTION = """
 List the business metrics you can request with get_metric, with the parameters each one
-accepts (optional filters such as mode, carrier, segment). Breakdown metrics end in
-_by_<dimension> and return one row per value. Each metric's description says exactly
+accepts (optional filters such as mode, carrier, segment). For a breakdown (one row per value),
+use the metric's group_by option; each metric lists the dimensions it can group by. Each metric's description says exactly
 what it includes and excludes. Call this first for any question about revenue, counts, lateness, on-time
 rate, transit time or customers.
 """.strip()
 
 GET_METRIC_DESCRIPTION = """
 Compute one business metric over a booking-date window, optionally filtered.
+Leave out start_date and end_date for all time (metrics that list them as optional).
 The server runs the metric's reviewed query with the business rules built in and returns
 the rows plus the exact SQL and parameters used.
 
-Examples: get_metric("freight_revenue_by_mode", "2026-09-01", "2026-10-01") gives September
+Examples: get_metric("freight_revenue", "2026-09-01", "2026-10-01", group_by="mode") gives September
 2026 revenue per transport mode. get_metric("cancelled_shipments", "2026-01-01", "2026-11-15",
 filters={"mode": "sea"}) counts cancelled sea shipments.
 
@@ -221,26 +222,29 @@ def describe_metric(metric: Any) -> dict[str, Any]:
         "description": metric.description,
         "unit": metric.unit,
         "params": params,
+        "group_by": [name for name, _ in metric.groups],
     }
 
 
 async def compute_metric(
     executor: QueryExecutor,
     metric_name: str,
-    start_date: date,
-    end_date: date,
+    start_date: date | None,
+    end_date: date | None,
     filters: dict[str, str] | None,
     as_of: date | None,
+    group_by: str | None = None,
 ) -> dict[str, Any]:
     """Look up a metric, bind its parameters, run its SQL and describe the result.
 
     Args:
         executor: Executor that validates and runs the metric SQL.
         metric_name: Name from list_metrics.
-        start_date: First booking day included.
-        end_date: Booking day the window stops before (exclusive).
+        start_date: First booking day included; None for no lower bound.
+        end_date: Booking day the window stops before (exclusive); None for no upper bound.
         filters: Optional filter params of the metric, keyed by name.
         as_of: Reference date for metrics that declare an as_of param.
+        group_by: One of the metric's group_by options, or None for one total.
 
     Returns:
         The query result plus the metric name, definition, unit, SQL and bound params.
@@ -258,19 +262,22 @@ async def compute_metric(
     arguments: dict[str, Any] = {}
     if filters:
         arguments.update(filters)
-    arguments["start_date"] = start_date
-    arguments["end_date"] = end_date
+    if start_date is not None:
+        arguments["start_date"] = start_date
+    if end_date is not None:
+        arguments["end_date"] = end_date
     if as_of is not None:
         arguments["as_of"] = as_of
 
     # 3. Turn the arguments into SQL parameters and run the reviewed query.
     params = semantic.bind(metric, arguments)
-    result = await executor.execute(metric.sql, params=params)
+    sql = semantic.sql_for(metric, group_by)
+    result = await executor.execute(sql, params=params)
 
     duration_ms = (time.perf_counter() - started) * 1000
     logger.info(
-        "get_metric metric=%s start=%s end=%s filters=%s as_of=%s row_count=%d duration_ms=%.1f",
-        metric_name, start_date, end_date, filters, as_of,
+        "get_metric metric=%s start=%s end=%s filters=%s as_of=%s group_by=%s row_count=%d duration_ms=%.1f",
+        metric_name, start_date, end_date, filters, as_of, group_by,
         result.row_count, duration_ms,
     )
 
@@ -279,7 +286,7 @@ async def compute_metric(
     response["metric"] = metric.name
     response["definition"] = metric.description
     response["unit"] = metric.unit
-    response["sql"] = metric.sql
+    response["sql"] = sql
     response["params"] = [to_json_value(param) for param in params]
     return response
 
@@ -313,7 +320,8 @@ def create_server() -> MCPServer:
                 pool, config.allowed_tables, config.default_schema
             )
 
-            validator = SQLValidator.from_config(config)
+            columns = {name: {c.name for c in t.columns} for name, t in catalog.tables.items()}
+            validator = SQLValidator.from_config(config, columns=columns)
             executor = QueryExecutor(pool, validator, config)
 
             # Fails fast: a metric has a bad join or column.
@@ -400,16 +408,17 @@ def create_server() -> MCPServer:
             Field(description='Metric name from list_metrics, e.g. "freight_revenue".'),
         ],
         start_date: Annotated[
-            date,
-            Field(description="First booking day included (IST), e.g. 2026-09-01."),
-        ],
+            date | None,
+            Field(description="First booking day included (IST), e.g. 2026-09-01. "
+                              "Omit both dates for all time."),
+        ] = None,
         end_date: Annotated[
-            date,
+            date | None,
             Field(
                 description="Booking day the window stops BEFORE (exclusive): "
                             "September 2026 = 2026-09-01 to 2026-10-01."
             ),
-        ],
+        ] = None,
         filters: Annotated[
             dict[str, str] | None,
             Field(
@@ -424,6 +433,13 @@ def create_server() -> MCPServer:
                             "today's date for undelivered shipments. Defaults to today (IST)."
             ),
         ] = None,
+        group_by: Annotated[
+            str | None,
+            Field(
+                description="Optional: one row per value of this dimension, for metrics that list "
+                            'group_by (see list_metrics), e.g. "carrier". Omit for one total.'
+            ),
+        ] = None,
     ) -> CallToolResult:
         """Compute one reviewed business metric over a booking-date window."""
         async def work() -> dict[str, Any]:
@@ -434,6 +450,7 @@ def create_server() -> MCPServer:
                 end_date=end_date,
                 filters=filters,
                 as_of=as_of,
+                group_by=group_by,
             )
 
         return await run_tool("get_metric", work)

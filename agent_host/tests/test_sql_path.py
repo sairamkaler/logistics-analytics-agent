@@ -105,6 +105,15 @@ async def test_unknown_metric_is_fixed_before_any_tool_call():
     assert "unknown metric 'late_shipment'" in [u for n, u in llm.log if n == "sql"][1]
 
 
+async def test_invented_by_metric_for_one_value_points_to_the_base_metric_filter():
+    llm = ScriptedLLM(plan=[plan_reply(step("s1", "sql", Q))],
+                      sql=[metric_plan(metric="late_shipments_by_carrier"), metric_plan()], grade=[GOOD], synth=["97 [E1]"])
+    agent, hub = setup(llm)
+    await agent.ask(Q)
+    assert names(hub) == ["list_metrics", "get_metric"]
+    assert "use metric 'late_shipments' with filters {\"carrier\"" in [u for n, u in llm.log if n == "sql"][1]
+
+
 async def test_select_star_is_rejected_before_execution():
     good = "SELECT shipment_id FROM logistics.shipments"
     llm = ScriptedLLM(plan=[plan_reply(step("s1", "sql", "list ids"))],
@@ -213,6 +222,43 @@ async def test_metric_with_no_period_quote_is_rejected():
     assert "get_metric" not in names(hub)
 
 
+_ALL_TIME = [{"name": "start_date", "type": "date", "required": False}, {"name": "end_date", "type": "date", "required": False}]
+ALL_TIME_CATALOG = {"metrics": [*CATALOG["metrics"],
+    {"name": "shipment_count", "description": "Shipments.", "unit": "shipments", "params": [*_ALL_TIME, _MODE]}]}
+
+
+async def test_no_period_in_question_uses_an_all_time_metric_without_dates():
+    q = "How many shipments have been booked in total?"
+    llm = ScriptedLLM(plan=[plan_reply(step("s1", "sql", q))],
+                      sql=[metric_plan(metric="shipment_count", period_quote=None, start_date=None, end_date=None)],
+                      grade=[GOOD], synth=["x [E1]"])
+    agent, hub = setup(llm, payloads={"sql.list_metrics": ALL_TIME_CATALOG})
+    await agent.ask(q)
+    first = [u for n, u in llm.log if n == "sql"][0]
+    assert "Metric catalog:" in first and "[needs a period]" in first      # date-required metrics are marked
+    assert names(hub) == ["list_metrics", "get_metric"]
+    assert hub.calls[1][2] == {"metric": "shipment_count"}                  # no dates sent: all time
+
+
+async def test_metric_that_needs_a_period_is_rejected_without_one():
+    q = "How many shipments were late?"
+    llm = ScriptedLLM(plan=[plan_reply(step("s1", "sql", q))],
+                      sql=[metric_plan(period_quote=None, start_date=None, end_date=None), sql_plan(None), sql_plan("SELECT 1")],
+                      grade=[GOOD], synth=["x [E1]"])
+    agent, hub = setup(llm)
+    await agent.ask(q)
+    assert "get_metric" not in names(hub)
+    assert "needs a time period" in [u for n, u in llm.log if n == "sql"][1]
+
+
+async def test_question_with_a_period_still_gets_the_metric_catalog():
+    llm = ScriptedLLM(plan=[plan_reply(step("s1", "sql", Q))], sql=[metric_plan()], grade=[GOOD], synth=["x [E1]"])
+    agent, hub = setup(llm)
+    await agent.ask(Q)
+    first = [u for n, u in llm.log if n == "sql"][0]
+    assert "Metric catalog:" in first and "names no time period" not in first
+
+
 def test_what_counts_as_a_period():
     from agent_host.agent.sql_path import names_a_period
     for ok in ["September 2026", "last month", "this year", "Q3 2026", "in 2025", "from January 2026 up to today", "yesterday"]:
@@ -266,3 +312,65 @@ def test_catalog_is_read_from_text_when_the_server_sends_no_structured_data():
     result = CallResult(server="sql", tool="list_metrics", arguments={}, ok=True,
                         text=json.dumps(CATALOG), data=None, latency_ms=1)
     assert set(_catalog(result)["metrics"]) == {"late_shipments", "freight_revenue", "freight_revenue_by_mode"}
+
+
+# ---- group_by on a metric ----------------------------------------------------- #
+_GROUPED = {"name": "shipment_count", "description": "Shipments.", "unit": "shipments",
+            "params": [*_ALL_TIME, _MODE, {"name": "segment", "type": "text", "required": False,
+                                           "values": ["retail", "sme", "enterprise"]}],
+            "group_by": ["segment", "carrier", "mode", "month"]}
+
+
+def _metric_plan_check(sub_question: str, **kw) -> None:
+    from agent_host.agent.schemas import SqlPlan
+    from agent_host.agent.sql_path import validate_plan
+    plan = SqlPlan.model_validate_json(metric_plan(**{"metric": "shipment_count", "period_quote": None,
+                                                      "start_date": None, "end_date": None, **kw}))
+    validate_plan(plan, {"metrics": {"shipment_count": _GROUPED}}, False, sub_question)
+
+
+async def test_group_by_is_shown_in_the_catalog_and_sent_to_get_metric():
+    q = "How many shipments in total has each carrier been booked for?"
+    llm = ScriptedLLM(plan=[plan_reply(step("s1", "sql", q))],
+                      sql=[metric_plan(metric="shipment_count", period_quote=None, start_date=None, end_date=None,
+                                       group_by="carrier")], grade=[GOOD], synth=["x [E1]"])
+    agent, hub = setup(llm, payloads={"sql.list_metrics": {"metrics": [_GROUPED]}})
+    await agent.ask(q)
+    assert "[group_by: segment|carrier|mode|month]" in [u for n, u in llm.log if n == "sql"][0]
+    assert hub.calls[1][2] == {"metric": "shipment_count", "group_by": "carrier"}
+
+
+def test_group_by_must_be_listed_and_asked_for():
+    import pytest
+    _metric_plan_check("How many shipments has each transport mode carried?", group_by="mode")      # no error
+    with pytest.raises(ValueError, match="cannot group by"):
+        _metric_plan_check("How many shipments went to each destination city?", group_by="dest_city")
+    with pytest.raises(ValueError, match="not in the sub-question"):
+        _metric_plan_check("How many shipments have been booked in total?", group_by="carrier")
+
+
+def test_filter_that_is_a_group_by_option_hints_at_group_by():
+    import pytest
+    with pytest.raises(ValueError, match='set group_by "segment" instead of a filter'):
+        _metric_plan_check("How many shipments has each customer segment booked in total?",
+                           filters={"segment": "retail"})
+
+
+def test_group_by_the_metric_lacks_names_metrics_that_have_it_or_sql():
+    import pytest
+    from agent_host.agent.schemas import SqlPlan
+    from agent_host.agent.sql_path import validate_plan
+    cat = {"metrics": {"shipment_count": _GROUPED, "on_time_rate": {"name": "on_time_rate", "params": _ALL_TIME,
+                                                                    "group_by": ["carrier"]}}}
+    plan = lambda g: SqlPlan.model_validate_json(metric_plan(metric="on_time_rate", period_quote=None, start_date=None,
+                                                             end_date=None, group_by=g))
+    with pytest.raises(ValueError, match="Metrics that can group by 'mode': shipment_count"):
+        validate_plan(plan("mode"), cat, False, "What is the on-time rate per transport mode?")
+    with pytest.raises(ValueError, match="No metric groups by 'week': use SQL"):
+        validate_plan(plan("week"), cat, False, "What is the on-time rate per week?")
+
+
+def test_unknown_by_metric_points_at_group_by():
+    import pytest
+    with pytest.raises(ValueError, match="with group_by \"carrier\""):
+        _metric_plan_check("How many shipments per carrier?", **{"metric": "shipment_count_by_carrier"})

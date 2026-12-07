@@ -60,7 +60,7 @@ SQL steps (`tool_domain: sql`, when the server offers `list_metrics`, `get_metri
 
 1. `list_metrics` (cached, `HOST_CATALOG_TTL_SECONDS`) gives the metric and dimension catalog.
 2. **One LLM decision per attempt** (`SqlPlan`): a metric request, or, when no metric fits, `use_metric=false`. Then `describe_tables` is fetched (cached) and the LLM writes one `SELECT`.
-3. **Checked before any tool call**, so mistakes cost no round trip: unknown metric, a filter the metric does not have or a value outside its allowed list (breakdowns are separate `*_by_<dimension>` metrics), missing or reversed dates, `SELECT *`, multiple statements.
+3. **Checked before any tool call**, so mistakes cost no round trip: unknown metric, a filter the metric does not have or a value outside its allowed list (a breakdown is the metric's `group_by` option, limited to the dimensions the metric lists), missing or reversed dates, `SELECT *`, multiple statements.
 4. **A metric needs a real period.** The LLM must quote the words of the question that name it (`period_quote`); a quote that is not in the question, or is not a period ("shipments table", "up to today"), is rejected, so all-time questions go to SQL instead of getting an invented date window. A partial quote is fine when the question as a whole names the period (`so far` in "in 2026 so far").
 5. If the server returns an error the LLM can fix (`INVALID_ARGUMENT`, `INVALID_OBJECT`, `PERMISSION_DENIED`, `TABLE_NOT_ALLOWED`, ...), it sees the error text and tries again, up to `HOST_SQL_MAX_RETRIES`=2 times. Errors rewording cannot fix (`DB_UNAVAILABLE`, `INTERNAL_ERROR`) are not retried.
 

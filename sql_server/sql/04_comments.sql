@@ -27,7 +27,8 @@ COMMENT ON COLUMN logistics.shipments.dest_city     IS 'City the shipment is del
 COMMENT ON COLUMN logistics.shipments.status IS
   'Current lifecycle state. ''delayed'' is a manual flag set by operations; it is NOT the same '
   'as late. A shipment with status ''delivered'' can still be late (delivered_at after '
-  'promised_date). Cancelled shipments are not revenue and should be excluded from cost totals.';
+  'promised_date). Cancelled shipments are excluded only from revenue and cost totals; shipment '
+  'counts include them (every booking counts) unless the question asks to leave cancelled out.';
 COMMENT ON COLUMN logistics.shipments.weight_kg     IS 'Chargeable weight in kilograms.';
 COMMENT ON COLUMN logistics.shipments.freight_cost IS
   'Freight charge in INR. Includes cancelled shipments: exclude status = ''cancelled'' '

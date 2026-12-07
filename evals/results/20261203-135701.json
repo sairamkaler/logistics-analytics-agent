@@ -1,0 +1,53 @@
+{
+  "timestamp": "2026-12-03T13:57:01",
+  "git_commit": "c18a3c5",
+  "model": "qwen3:8b",
+  "no_metrics": false,
+  "cases": [
+    {
+      "id": "sql_metric_15",
+      "category": "sql_metric",
+      "query": "What freight revenue did Enterprise customers generate in Q3 2026 (July to September)?",
+      "passed": false,
+      "checks": {
+        "execution": {
+          "passed": false,
+          "reason": "agent returned no data rows"
+        },
+        "tool_choice": {
+          "passed": false,
+          "reason": "missing=['sql.get_metric'] forbidden_used=[] called=['sql.list_metrics']"
+        },
+        "grounding": {
+          "passed": false,
+          "reason": "no citations"
+        }
+      },
+      "trace": {
+        "tools_called": [
+          "sql.list_metrics"
+        ],
+        "calls": [
+          {
+            "tool": "sql.list_metrics",
+            "arguments": {},
+            "ok": true,
+            "error_code": null
+          }
+        ],
+        "sql": [],
+        "results": [],
+        "evidence": [],
+        "answer": "I could not find an answer in the available sources.\n- step s1: could not build a query (model did not return valid output after repair retry: unknown metric 'freight_revenue_by_segment'. Valid: active_customers, avg_transit_days, avg_transit_days_by_carrier, cancelled_shipments, cancelled_shipments_by_mode, freight_revenue, freight_revenue_by_carrier, freight_revenue_by_mode, freight_revenue_by_month, late_shipments, late_shipments_by_carrier, on_time_rate, on_time_rate_by_carrier, shipment_count)\n\nNote: Searching again did not turn up anything new, so I stopped.",
+        "citations": [],
+        "clarification": null,
+        "errors": [
+          "step s1: could not build a query (model did not return valid output after repair retry: unknown metric 'freight_revenue_by_segment'. Valid: active_customers, avg_transit_days, avg_transit_days_by_carrier, cancelled_shipments, cancelled_shipments_by_mode, freight_revenue, freight_revenue_by_carrier, freight_revenue_by_mode, freight_revenue_by_month, late_shipments, late_shipments_by_carrier, on_time_rate, on_time_rate_by_carrier, shipment_count)"
+        ],
+        "limit_hit": "no_progress",
+        "seconds": 63.1,
+        "db_unchanged": true
+      }
+    }
+  ]
+}

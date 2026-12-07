@@ -30,3 +30,6 @@ logs/
 
 # Local AI-assistant guidance, not part of the project
 CLAUDE.md
+
+# Personal files
+*.docx
