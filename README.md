@@ -61,16 +61,52 @@ vectors. Re-indexing is incremental, with a SHA-256 version history in Postgres.
 
 ## How a question is answered
 
-1. **Rewrite.** A follow-up such as "and for October?" becomes a standalone question using the conversation history.
-2. **Plan.** The LLM splits the question into steps and assigns each step to a server (SQL or RAG). Steps can depend
-   on each other. If the question is too vague, the agent asks one clarifying question instead.
-3. **Execute.** Independent steps run in parallel. SQL steps use a governed metric when one fits (`list_metrics` →
-   `get_metric`); otherwise the LLM writes one `SELECT` from the live schema. A fixable server error is shown to
-   the LLM, which retries, up to 2 times.
-4. **Grade.** The LLM checks whether the evidence answers every part of the question. If not, a critique goes back to
-   the planner (up to 3 rounds, at most 8 tool calls per question).
-5. **Synthesize.** The answer is written only from the evidence, with `[E1]`-style citations. Citations with no
-   matching evidence are removed.
+**End to end: one request through the API and the agent graph**
+
+```mermaid
+flowchart TD
+    REQ(["User message<br/>web UI or POST /v1/chat"]) --> VALID{"Message valid?<br/>non-empty, max 4,000 chars"}
+    VALID -->|no| E422["HTTP 422"]
+    VALID -->|yes| BUSY{"Thread already<br/>answering?"}
+    BUSY -->|yes| E409["HTTP 409"]
+    BUSY -->|no| PAUSED{"Thread paused on a<br/>clarification question?"}
+    PAUSED -->|no| ASK["agent.ask<br/>reset per-turn state,<br/>append message to history"]
+    PAUSED -->|yes| RESUME["agent.resume<br/>the message is the reply"]
+
+    subgraph AGENT["LangGraph agent, checkpointed per thread"]
+        RW["<b>rewrite</b><br/>follow-up to standalone question<br/>no LLM call on the first turn"]
+        PL["<b>plan</b><br/>LLM splits the question into steps,<br/>each for sql, rag or no tool;<br/>validated: known domains, unique ids, no cycles"]
+        ROUTE{"Plan asks for<br/>clarification?"}
+        TOOLS{"Any step<br/>uses a tool?"}
+        CL["<b>clarify</b><br/>interrupt: pause the graph<br/>at most once per question"]
+        EX["<b>execute</b><br/>steps run in dependency waves,<br/>parallel within a wave<br/>(detail below)"]
+        GR["<b>grade_evidence</b><br/>LLM: does the evidence answer<br/>every part of the question?"]
+        DONE{"Sufficient,<br/>or a limit hit?"}
+        SY["<b>synthesize</b><br/>answer only from evidence,<br/>[En] citations, drop unmatched ones,<br/>add limit / truncation notes"]
+        TO["Request timeout, 120 s<br/>at any node"]
+    end
+
+    ASK --> RW --> PL --> ROUTE
+    ROUTE -->|yes| CL
+    ROUTE -->|no| TOOLS
+    TOOLS -->|yes| EX
+    TOOLS -->|"no: out of scope"| SY
+    CL -->|pauses| ASKBACK(["Response: clarification question,<br/>empty answer"])
+    RESUME -->|reply appended to the question| CL
+    CL -->|after the reply| PL
+    EX --> GR --> DONE
+    DONE -->|"no: critique goes back"| PL
+    DONE -->|"yes, or 3 rounds / 8 tool calls /<br/>no new evidence"| SY
+    TO -.->|answer from partial evidence| SY
+    SY --> RESP(["ChatResponse<br/>answer, citations, evidence, errors,<br/>limit_hit, iterations, elapsed_ms"])
+```
+
+1. **Rewrite** a follow-up ("and for October?") into a standalone question.
+2. **Plan** the steps, each for the SQL or RAG server, or ask one clarifying question.
+3. **Execute** the steps, in parallel where they don't depend on each other. SQL steps prefer a governed metric
+   over LLM-written SQL. Detail: [`docs/execute_flow.md`](docs/execute_flow.md).
+4. **Grade** the evidence; if it falls short, plan again (up to 3 rounds, 8 tool calls per question).
+5. **Synthesize** an answer only from the evidence, with `[E1]`-style citations.
 
 A step-by-step walkthrough with diagrams is in [`docs/agent_flow.html`](docs/agent_flow.html).
 
