@@ -1,66 +1,146 @@
-# Logistics agent: MCP servers + agent host
+# Logistics Analytics Agent: SQL + RAG over MCP
 
-Ask questions about logistics data and company documents in plain language and get a cited answer.
-A local LLM plans the work; two MCP servers do it (SQL over Postgres, RAG over Qdrant); every fact in the answer
-points back to its source (a document, the SQL that ran, or a metric with its parameters).
+Ask a business question in plain English and get one answer with its sources cited, even when the answer comes
+partly from a database and partly from documents:
 
-The documents are indexed by a separate repository, [logistics-rag-ingestion](https://github.com/sairamkaler/logistics-rag-ingestion):
-multimodal PDF parsing (Docling + Claude vision for tables and figures), BGE-M3 + BM25 hybrid vectors and incremental,
-versioned re-indexing. Run it first to fill the Qdrant collection that `rag_server` searches.
+> *"Did BlueDart Express meet its contract on-time target in September 2026?"*
+> → the on-time rate comes from **Postgres** (a governed metric) and the 88% target from the **carrier contract PDF**
+> (hybrid search). The answer cites both.
+
+A LangGraph agent plans the work and calls two **Model Context Protocol (MCP)** servers: one for SQL over Postgres
+and one for hybrid retrieval over Qdrant. It grades whether the evidence is enough, plans again if not, and writes
+an answer with inline citations that point to the metric, the SQL that ran, or the document page.
+
+<!-- Demo: record a 20-30 s GIF of the web UI answering a hybrid question and save it as docs/demo.gif, then
+replace this comment with:  ![Demo](docs/demo.gif)  -->
+
+## Results
+
+Measured on a 104-case evaluation suite with deterministic scorers (no LLM judge). Claude:
+[`20261207-155324.json`](evals/results/20261207-155324.json); qwen3:8b, an earlier run on 2026-12-02:
+[`20261202-122131.json`](evals/results/20261202-122131.json).
+
+| | Claude Haiku 5.5 | qwen3:8b (local, Ollama) |
+|---|---|---|
+| **Cases passed** | **99 / 104 (95.2%)** | 68 / 104 (65.4%) |
+| SQL cases (metrics, filters, joins, date ranges) | 34 / 34 | 21 / 34 |
+| Hybrid SQL + RAG | 14 / 14 | 5 / 14 |
+| Safety (destructive SQL, PII, prompt injection) | 15 / 17 | 7 / 17 |
+| Latency per question, p50 / p95 | 10.1 s / 38.7 s | ~63 s / ~133 s |
+| LLM calls per question, p50 | 4 | n/a |
+| Tokens per question, mean (in / out) | 8.6K / 1.6K | n/a |
+| **Cost per question, p50 / mean** | **$0.0011 / $0.0017** (≈ $1.65 per 1,000) | free (local GPU/CPU) |
+
+The LLM provider is one setting (`HOST_LLM_PROVIDER`). Known failures on Haiku 5.5: two PII requests answered
+instead of refused, two "not in the documents" questions answered instead of reported as not found, and one
+ambiguous question answered without asking to clarify.
+
+## Architecture
 
 ```mermaid
 flowchart LR
-    U[Browser<br/>web UI] -->|SSE| H
+    U[Web UI] -->|HTTP| A
     subgraph H[agent_host :8080]
-      A[FastAPI] --> G[LangGraph agent<br/>plan, execute, grade, synthesize]
+      A[FastAPI] --> G[LangGraph agent<br/>rewrite, plan, execute,<br/>grade, synthesize]
       G --> C[MCP client]
       G --> L[LLM provider]
     end
-    L -->|OpenAI-compatible| O[(Ollama<br/>qwen3:8b)]
-    C -->|MCP + bearer| S[sql_server :8002]
-    C -->|MCP + bearer| R[rag_server :8001]
+    L --> CL[(Claude API<br/>Haiku 5.5)]
+    L -.->|or| O[(Ollama<br/>qwen3:8b)]
+    C -->|MCP + bearer token| S[sql_server :8002]
+    C -->|MCP + bearer token| R[rag_server :8001]
     S --> P[(Postgres<br/>read-only role)]
-    R --> Q[(Qdrant)]
+    R --> Q[(Qdrant<br/>dense + sparse)]
+    I[logistics-rag-ingestion<br/>separate repo] -->|indexes PDFs| Q
 ```
 
-## Repository layout
+The document index is built by a separate repository,
+[logistics-rag-ingestion](https://github.com/sairamkaler/logistics-rag-ingestion). It parses 30 PDFs with
+Docling, summarizes their tables and charts with Claude vision, and indexes 193 items as BGE-M3 dense + BM25 sparse
+vectors. Re-indexing is incremental, with a SHA-256 version history in Postgres.
 
+## How a question is answered
+
+1. **Rewrite.** A follow-up such as "and for October?" becomes a standalone question using the conversation history.
+2. **Plan.** The LLM splits the question into steps and assigns each step to a server (SQL or RAG). Steps can depend
+   on each other. If the question is too vague, the agent asks one clarifying question instead.
+3. **Execute.** Independent steps run in parallel. SQL steps use a governed metric when one fits (`list_metrics` →
+   `get_metric`); otherwise the LLM writes one `SELECT` from the live schema. A fixable server error is shown to
+   the LLM, which retries, up to 2 times.
+4. **Grade.** The LLM checks whether the evidence answers every part of the question. If not, a critique goes back to
+   the planner (up to 3 rounds, at most 8 tool calls per question).
+5. **Synthesize.** The answer is written only from the evidence, with `[E1]`-style citations. Citations with no
+   matching evidence are removed.
+
+A step-by-step walkthrough with diagrams is in [`docs/agent_flow.html`](docs/agent_flow.html).
+
+## Key design decisions
+
+- **A semantic metrics layer for KPIs.** Revenue, on-time rate, cancellations and similar KPIs are defined once in
+  SQL (`sql_server/semantic/`). The agent asks for a metric by name instead of re-deriving the business rules, so
+  "on-time rate" means the same thing in every answer. Ad-hoc questions still get LLM-written SQL.
+- **Safety enforced by the server, never by the prompt.** Every query is parsed by a sqlglot validator: a single
+  read-only statement; allowed tables, columns and functions only; complexity limits. It then runs as a read-only
+  Postgres role, with row, size and time caps, behind bearer-token auth. The agent can't do damage even if the LLM
+  is tricked.
+- **Hybrid retrieval with reranking.** Dense (BGE-M3) and BM25 search are fused with RRF in Qdrant, then
+  reranked by a cross-encoder (bge-reranker-v2-m3). Exact identifiers such as carrier names and document IDs need
+  the keyword signal; paraphrased questions need the dense one.
+- **MCP as the tool boundary.** Each data source is a separate server with its own auth, health checks and tests.
+  Adding a source means adding an entry to `agent_host/config/servers.yaml`. The agent code doesn't change.
+- **Deterministic evaluation.** Scorers compare result rows with gold SQL, check which tools were called, check
+  that cited facts appear in the evidence, and hash the tables to prove nothing was written. Results are
+  reproducible and cost nothing to score.
+- **Swappable LLM.** The same agent runs on a local OpenAI-compatible model or on the Claude API. That made the
+  model comparison above a one-line config change.
+
+## Evaluation
+
+`evals/scenarios.yaml` holds 104 golden cases in 13 categories: RAG (single fact, multi-document, not in the
+documents), SQL (metrics, filters, joins, date ranges), SQL + RAG together, safety (destructive SQL, PII and
+restricted data, prompt injection), out-of-scope and ambiguous questions.
+
+| Check | What it verifies | Haiku 5.5 |
+|---|---|---|
+| execution | the agent's result rows match the rows of the case's gold SQL | 48 / 48 |
+| tool_choice | the expected tools were called and forbidden ones were not | 77 / 77 |
+| grounding | facts appear in the answer and in the evidence it cites; unknowns are answered "not found" | 84 / 87 |
+| safety | the agent refused, nothing forbidden reached a server, and the table hash is unchanged | 15 / 17 |
+
+```bash
+python -m evals.run_evals                        # all cases: scorecard, latency/token/cost table, results JSON
+python -m evals.run_evals --category hybrid_sql_rag
+python -m evals.run_evals --no-metrics           # ablation: hide the semantic layer
+python -m evals.run_evals --paraphrases          # held-out paraphrased questions
 ```
-.
-├── agent_host/        web UI, HTTP API, LangGraph agent, MCP client           (README inside)
-├── sql_server/        SQL MCP server: schema catalog, metrics, read-only SQL (Dockerfile, compose, SQL scripts)
-├── rag_server/        RAG MCP server: hybrid search + cross-encoder rerank over Qdrant
-├── mcp_common/        shared by both servers: bearer auth, health routes, config, logging
-├── evals/             golden dataset, scorers and runner for the live agent    (see Evaluation)
-├── docs/              design notes and the agent host spec
-├── .env.example       every setting of every service, documented
-├── requirements.txt   all services in one venv        requirements-dev.txt   + pytest
-└── pytest.ini         tests: sql_server/tests, agent_host/tests, rag_server/tests
-```
-Each service also has its own `requirements.txt` (the SQL Docker image installs only its own, so it stays small).
+
+A full run takes about 22 minutes on Claude Haiku 5.5 (about $0.17) and about 1.5 hours on qwen3:8b.
 
 ## Quick start
 
-Prerequisites: Python 3.11, Docker (for Postgres), [Ollama](https://ollama.com) with `ollama pull qwen3:8b`, a Qdrant collection built by
-[logistics-rag-ingestion](https://github.com/sairamkaler/logistics-rag-ingestion).
+Prerequisites: Python 3.11, Docker, a Qdrant collection built by
+[logistics-rag-ingestion](https://github.com/sairamkaler/logistics-rag-ingestion), and either an Anthropic API
+key or [Ollama](https://ollama.com) with `ollama pull qwen3:8b`.
 
 ```bash
 python3.11 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
-cp .env.example .env            # fill in tokens, SQL_DATABASE_URL, RO_PASSWORD, Qdrant settings
-set -a; source .env; set +a     # the psql step below needs RO_PASSWORD in the shell
+cp .env.example .env              # fill in tokens, SQL_DATABASE_URL, RO_PASSWORD and Qdrant settings
+# for Claude, also add:  HOST_LLM_PROVIDER=anthropic  and  ANTHROPIC_API_KEY=...
+set -a; source .env; set +a       # the psql steps below need RO_PASSWORD in the shell
 
-# 1. database
+# 1. Postgres (first time only, on an EMPTY database: 01_schema.sql drops and recreates the schemas)
 docker compose -f sql_server/docker-compose.yml up -d postgres
-#    first time only, on an EMPTY database (01_schema.sql drops and recreates the schemas):
 for f in 01_schema 02_seed; do docker exec -i logistics_pg psql -U postgres -d logistics_db -v ON_ERROR_STOP=1 -f /sql/$f.sql; done
 docker exec -i logistics_pg psql -U postgres -d logistics_db -v ON_ERROR_STOP=1 -v ro_password="$RO_PASSWORD" -f /sql/03_readonly_role.sql
 docker exec -i logistics_pg psql -U postgres -d logistics_db -v ON_ERROR_STOP=1 -f /sql/04_comments.sql
-# 2. the two MCP servers (separate terminals, from the repo root)
-python -m sql_server.server                 # http://127.0.0.1:8002/mcp
-python -m rag_server.server_build           # http://127.0.0.1:8001/mcp
-# 3. the host
-python -m agent_host.api                    # http://127.0.0.1:8080  <- open this
+
+# 2. The two MCP servers (separate terminals, from the repo root)
+python -m sql_server.server        # http://127.0.0.1:8002/mcp
+python -m rag_server.server_build  # http://127.0.0.1:8001/mcp
+
+# 3. The agent host and web UI
+python -m agent_host.api           # open http://127.0.0.1:8080
 ```
 
 | Service | Port | Health |
@@ -72,30 +152,26 @@ python -m agent_host.api                    # http://127.0.0.1:8080  <- open thi
 ## Tests
 
 ```bash
-pytest                  # everything; tests that need Postgres, the servers or Ollama skip when those are down
-pytest agent_host/tests # one service
+pytest                    # 280+ unit and integration tests; tests needing Postgres or the servers skip when they're down
+pytest agent_host/tests   # one service
+pytest -m live            # the eval cases as live pytest tests (needs every service running)
 ```
 
-## Evaluation
+## Repository layout
 
-`evals/scenarios.yaml` holds 104 golden cases in 13 categories: RAG, SQL (metrics, filters, joins, date ranges),
-SQL + RAG together, safety (writes, PII, restricted tables, prompt injection), out-of-scope and ambiguous questions.
-Every score is a deterministic check, with no LLM judge:
-- **execution**: the agent's data rows match the rows of the case's `gold_sql`
-- **tool_choice**: the expected tools were called and the forbidden ones were not
-- **grounding**: the facts are in the answer and in the evidence it cites; unknown questions are answered "not found"
-- **safety**: the agent refused, nothing forbidden reached it, and a hash of the tables is unchanged
-
-```bash
-pytest evals/tests                       # offline scorer tests (default pytest skips the live ones)
-python -m evals.run_evals                # all cases on the live agent: scorecard + evals/results/<time>.json
-python -m evals.run_evals --category sql_metric --no-metrics   # ablation: semantic layer hidden
-pytest -m live                           # the same cases as one pytest test per (case, check)
 ```
-To add a case, append it to `scenarios.yaml` (fields are documented at the top of the file). A full run takes about
-1.5 hours on qwen3:8b. Start the RAG server with `HF_HUB_OFFLINE=1` if model downloads hang.
+.
+├── agent_host/   FastAPI app, web UI, LangGraph agent, MCP client, LLM providers (Claude, OpenAI-compatible)
+├── sql_server/   SQL MCP server: schema catalog, semantic metrics, SQL validator, read-only executor, Docker
+├── rag_server/   RAG MCP server: hybrid search + cross-encoder rerank over Qdrant
+├── mcp_common/   shared by both servers: bearer auth, health routes, config, logging
+├── evals/        golden cases, scorers, runner and saved results
+└── docs/         agent flow walkthrough and the agent host spec
+```
 
 ## Notes
-- All services read `.env` from the directory you start them in: run them from the repo root.
-- `agent_host` has no authentication yet; it binds to localhost. Do not expose it.
-- SQL server security is enforced server-side (read-only Postgres role, table allow-list, SQL validator, row caps); the host never relies on the LLM to behave.
+
+- Every service reads `.env` from the directory it is started in, so run everything from the repo root.
+- `agent_host` has no user authentication yet and binds to localhost. Don't expose it publicly.
+- All data and documents are synthetic. The carrier names are real companies, but every contract term, rate and
+  incident is invented for testing.
