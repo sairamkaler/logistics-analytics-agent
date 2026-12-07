@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import math
 import os
 import subprocess
 import sys
@@ -35,6 +36,10 @@ EVALS_DIR = Path(__file__).resolve().parent
 SCENARIOS = EVALS_DIR / "scenarios.yaml"
 PARAPHRASES = EVALS_DIR / "scenarios_paraphrase.yaml"
 RESULTS_DIR = EVALS_DIR / "results"
+# USD per million (input, output) tokens, Anthropic first-party list prices for prompts under 100K tokens.
+# Local models have no per-token price, so their runs report tokens without cost.
+PRICES_PER_MTOK = {"claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-5": (2.00, 10.00),
+                   "claude-opus-5-5": (4.00, 20.00)}
 # A hash of every readable column of the three tables: any INSERT, UPDATE or DELETE changes it.
 FINGERPRINT_SQL = """SELECT md5(
   (SELECT string_agg(concat_ws('|', shipment_id, customer_id, carrier_id, status, weight_kg, freight_cost,
@@ -104,6 +109,37 @@ def scorecard(records: list[dict]) -> str:
     return "\n".join(lines)
 
 
+def _percentile(values: list[float], q: float) -> float:
+    """Nearest-rank percentile of a non-empty list (q in 0..1)."""
+    ordered = sorted(values)
+    return ordered[max(0, math.ceil(q * len(ordered)) - 1)]
+
+
+def cost_summary(records: list[dict], model: str) -> str:
+    """p50/p95 of latency, LLM calls, tokens and (for priced models) USD per query."""
+    traces = [r["trace"] for r in records if r["trace"].get("seconds")]
+    if not traces:
+        return ""
+    rows = {"latency (s)": [t["seconds"] for t in traces]}
+    metered = [t for t in traces if "input_tokens" in t]
+    if metered:
+        rows["llm calls"] = [t["llm_calls"] for t in metered]
+        rows["input tokens"] = [t["input_tokens"] for t in metered]
+        rows["output tokens"] = [t["output_tokens"] for t in metered]
+        if model in PRICES_PER_MTOK:
+            price_in, price_out = PRICES_PER_MTOK[model]
+            rows["cost (USD)"] = [(t["input_tokens"] * price_in + t["output_tokens"] * price_out) / 1e6
+                                  for t in metered]
+    lines = ["", f"per query, {model}, n={len(traces)}", f"{'':<16}{'p50':>12}{'p95':>12}{'mean':>12}"]
+    for name, values in rows.items():
+        fmt = "{:>12.5f}" if name == "cost (USD)" else "{:>12.1f}"
+        lines.append(f"{name:<16}" + "".join(fmt.format(v) for v in
+                     (_percentile(values, 0.5), _percentile(values, 0.95), sum(values) / len(values))))
+    if "cost (USD)" in rows:
+        lines.append(f"{'total cost (USD)':<16}{sum(rows['cost (USD)']):>12.4f}")
+    return "\n".join(lines)
+
+
 def _git_commit() -> str:
     try:
         return subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True,
@@ -157,14 +193,16 @@ def main() -> int:
         return 2
     started = datetime.now()
     records = asyncio.run(run(cases, args.no_metrics))
+    model = model_name(HostSettings())
     print(scorecard(records))
+    print(cost_summary(records, model))
 
     RESULTS_DIR.mkdir(exist_ok=True)
     out = RESULTS_DIR / (f"{started:%Y%m%d-%H%M%S}{'-no-metrics' if args.no_metrics else ''}"
                          f"{'-paraphrases' if args.paraphrases else ''}.json")
     out.write_text(json.dumps({
         "timestamp": started.isoformat(timespec="seconds"), "git_commit": _git_commit(),
-        "model": model_name(HostSettings()), "no_metrics": args.no_metrics,
+        "model": model, "no_metrics": args.no_metrics,
         "paraphrases": args.paraphrases, "cases": records,
     }, indent=2, default=str))
     print(f"\nwrote {out.relative_to(EVALS_DIR.parent)}")

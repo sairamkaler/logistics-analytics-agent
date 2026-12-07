@@ -70,7 +70,8 @@ def _rows(call: CallResult) -> dict[str, Any] | None:
     return {"columns": data.get("columns") or [], "rows": data.get("rows") or []}
 
 
-def build_trace(result, calls: list[CallResult], seconds: float) -> dict[str, Any]:
+def build_trace(result, calls: list[CallResult], seconds: float,
+                usage: dict[str, int] | None = None) -> dict[str, Any]:
     """Turn an AgentResult and the recorded calls into the Trace dict the scorers read."""
     return {
         "plan": [{"id": s.id, "tool_domain": s.tool_domain, "sub_question": s.sub_question,
@@ -89,6 +90,7 @@ def build_trace(result, calls: list[CallResult], seconds: float) -> dict[str, An
         "errors": result.errors,
         "limit_hit": result.limit_hit,
         "seconds": round(seconds, 1),
+        **(usage or {}),                       # llm_calls, input_tokens, output_tokens for this query
     }
 
 
@@ -98,12 +100,14 @@ async def agent_session(no_metrics: bool = False):
     settings = HostSettings()
     async with McpHub.from_settings(settings) as hub:
         recorder = RecordingHub(hub, no_metrics)
-        agent = Agent(recorder, make_llm(settings), settings)
+        llm = make_llm(settings)
+        agent = Agent(recorder, llm, settings)
 
         async def run(query: str) -> dict[str, Any]:
             recorder.calls = []
+            llm.usage = {"llm_calls": 0, "input_tokens": 0, "output_tokens": 0}
             started = time.perf_counter()
             result = await agent.ask(query)
-            return build_trace(result, recorder.calls, time.perf_counter() - started)
+            return build_trace(result, recorder.calls, time.perf_counter() - started, dict(llm.usage))
 
         yield run

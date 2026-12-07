@@ -64,3 +64,13 @@ def test_provider_switch_and_key_from_plain_env_var(monkeypatch):
     assert isinstance(make_llm(s), AnthropicProvider) and model_name(s) == "claude-haiku-5-5"
     local = HostSettings(llm_provider="local")
     assert isinstance(make_llm(local), OpenAICompatProvider) and model_name(local) == local.llm_model
+
+
+async def test_usage_accumulates_across_calls_including_refusals():
+    provider, _ = _provider(_reply("ok"))
+    await provider.complete("sys", "hi")
+    await provider.complete("sys", "hi")
+    provider._client.messages.create = _provider(_reply("", stop_reason="refusal"))[0]._client.messages.create
+    with pytest.raises(LLMError):
+        await provider.complete("sys", "hi")                                # a refused reply is still billed
+    assert provider.usage == {"llm_calls": 3, "input_tokens": 30, "output_tokens": 15}

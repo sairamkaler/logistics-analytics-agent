@@ -32,6 +32,7 @@ class OpenAICompatProvider:
     def __init__(self, settings: HostSettings) -> None:
         """Store the settings; no connection is made."""
         self._s = settings
+        self.usage = {"llm_calls": 0, "input_tokens": 0, "output_tokens": 0}   # running totals; callers may reset
 
     def _url(self, path: str) -> str:
         """Join `path` onto the configured base URL."""
@@ -94,15 +95,21 @@ class OpenAICompatProvider:
                     json=body, 
                     headers=self._headers())
             resp.raise_for_status()
-            content = resp.json()["choices"][0]["message"]["content"] or ""
+            payload = resp.json()
+            content = payload["choices"][0]["message"]["content"] or ""
         except (httpx.HTTPError, KeyError, IndexError, ValueError) as exc:
             raise LLMError(
                 f"LLM call failed ({self._s.llm_base_url}): {type(exc).__name__}: {exc}"
                 ) from exc
         
+        usage = payload.get("usage") or {}
+        self.usage["llm_calls"] += 1
+        self.usage["input_tokens"] += usage.get("prompt_tokens") or 0
+        self.usage["output_tokens"] += usage.get("completion_tokens") or 0
         log.info("llm call", extra={
             "model": self._s.llm_model,
-            "latency_ms": round((time.perf_counter() - started) * 1000, 1)})
+            "latency_ms": round((time.perf_counter() - started) * 1000, 1),
+            "input_tokens": usage.get("prompt_tokens"), "output_tokens": usage.get("completion_tokens")})
         
         return re.sub(r"<think>.*?</think>", "", content, flags=re.DOTALL).strip()
 

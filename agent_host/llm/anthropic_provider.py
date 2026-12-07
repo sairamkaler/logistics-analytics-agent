@@ -25,6 +25,7 @@ class AnthropicProvider:
     def __init__(self, settings: HostSettings) -> None:
         """Store the settings and build the async client."""
         self._s = settings
+        self.usage = {"llm_calls": 0, "input_tokens": 0, "output_tokens": 0}   # running totals; callers may reset
         key = settings.anthropic_api_key.get_secret_value() if settings.anthropic_api_key else None
         self._client = anthropic.AsyncAnthropic(api_key=key, timeout=settings.llm_timeout_seconds)
 
@@ -86,6 +87,9 @@ class AnthropicProvider:
             "input_tokens": response.usage.input_tokens,
             "output_tokens": response.usage.output_tokens,
             "request_id": response._request_id})
+        self.usage["llm_calls"] += 1          # counted before the checks below: refused/truncated replies are billed too
+        self.usage["input_tokens"] += response.usage.input_tokens
+        self.usage["output_tokens"] += response.usage.output_tokens
 
         if response.stop_reason == "refusal":
             category = response.stop_details.category if response.stop_details else None
